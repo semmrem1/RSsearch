@@ -277,6 +277,7 @@ export interface Baugesuch {
   notiz: string | null;
   neubauprojekt_id: string | null;
   erfasst_am: string;
+  aktualisiert_am?: string | null;
   kategorie: BaugesuchKategorie | null;
   bauherr_typ: BauherrTyp | null;
   vermarktung: BaugesuchVermarktung | null;

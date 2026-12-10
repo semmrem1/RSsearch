@@ -651,3 +651,7 @@ table.list th.sterne-spalte .th-sort { justify-content: center; }
 }
 
 .radar-gemeinde .chip { cursor: pointer; font: inherit; font-size: 12px; }
+/* Radar: Sortierung und Filter der Projektliste */
+.radar-projektfelder { flex-basis: 100%; }
+@media (max-width: 720px) { .radar-projektfelder > .linkbtn { grid-column: 1 / -1; justify-self: start; width: auto !important; } }
+@media (max-width: 720px) { .filter-felder > .radar-breit { grid-column: 1 / -1; } }

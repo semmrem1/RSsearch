@@ -20,6 +20,55 @@ type KartenPhase = 'aktiv' | 'geplant' | 'vermarktung';
 type EinFilter = 'relevant' | 'fokus' | 'pruefen' | 'ausgeblendet';
 type StatusFilter = 'offen' | 'beobachten' | 'alle';
 
+// ---------- Sortierung und Zeitfilter (Projekte und Baugesuche) ----------
+type ProjektSort = 'empfohlen' | 'erfasst_neu' | 'erfasst_alt' | 'geaendert_neu' | 'geaendert_alt' | 'ort' | 'score';
+type Gruppierung = 'phase' | 'ort' | 'keine';
+type GesuchSort = 'empfohlen' | 'publiziert_neu' | 'publiziert_alt' | 'erfasst_neu' | 'geaendert_neu' | 'ort';
+type Zeitraum = '' | '1' | '7' | '30' | '90' | '365';
+const PROJEKT_SORT: { code: ProjektSort; name: string }[] = [
+  { code: 'empfohlen', name: 'Empfohlen (Kontakt, gemerkt)' },
+  { code: 'erfasst_neu', name: 'Erfasst: neuste zuerst' },
+  { code: 'erfasst_alt', name: 'Erfasst: älteste zuerst' },
+  { code: 'geaendert_neu', name: 'Geändert: neuste zuerst' },
+  { code: 'geaendert_alt', name: 'Geändert: älteste zuerst' },
+  { code: 'ort', name: 'Ortschaft A–Z' },
+  { code: 'score', name: 'Passt zu uns (Score)' },
+];
+const GESUCH_SORT: { code: GesuchSort; name: string }[] = [
+  { code: 'empfohlen', name: 'Empfohlen (Fokus zuerst)' },
+  { code: 'publiziert_neu', name: 'Publiziert: neuste zuerst' },
+  { code: 'publiziert_alt', name: 'Publiziert: älteste zuerst' },
+  { code: 'erfasst_neu', name: 'Erfasst: neuste zuerst' },
+  { code: 'geaendert_neu', name: 'Geändert: neuste zuerst' },
+  { code: 'ort', name: 'Ortschaft A–Z' },
+];
+const ZEITRAEUME: { code: Zeitraum; name: string }[] = [
+  { code: '1', name: 'heute' }, { code: '7', name: '7 Tage' }, { code: '30', name: '30 Tage' },
+  { code: '90', name: '3 Monate' }, { code: '365', name: '12 Monate' },
+];
+/** true, wenn iso innerhalb des Zeitraums liegt (heute zählt als Tag 1) */
+function imZeitraum(iso: string | null | undefined, z: Zeitraum): boolean {
+  if (z === '') { return true; }
+  if (!iso) { return false; }
+  const grenze = new Date(); grenze.setHours(0, 0, 0, 0); grenze.setDate(grenze.getDate() - (Number(z) - 1));
+  return new Date(iso).getTime() >= grenze.getTime();
+}
+function spaeter(a: string | null | undefined, b: string | null | undefined): string | null {
+  if (!a) { return b || null; }
+  if (!b) { return a; }
+  return new Date(a).getTime() >= new Date(b).getTime() ? a : b;
+}
+const zeit = (iso: string | null | undefined): number => (iso ? new Date(iso).getTime() : 0);
+const ortVergleich = (a: string | null | undefined, b: string | null | undefined): number => {
+  if (!a && !b) { return 0; }
+  if (!a) { return 1; }
+  if (!b) { return -1; }
+  return a.localeCompare(b, 'de-CH');
+};
+function lokal<T extends string>(key: string, erlaubt: readonly T[], standard: T): T {
+  try { const v = localStorage.getItem(key); return v !== null && (erlaubt as readonly string[]).includes(v) ? (v as T) : standard; } catch { return standard; }
+}
+
 const BUDGET = 2500000;
 
 interface ProjektInserat { id: string; zimmer: number | null; flaeche_m2: number | null; preis_chf: number | null; markt_status: string; neubauprojekt_id: string }
@@ -249,8 +298,8 @@ function KontaktHinweis({ p, gesuche, leser, onKontaktiert }: { p: Neubauprojekt
 }
 
 // ---------- Projektkarte ----------
-function ProjektKarte({ p, gesuche, ereignisse, inserate, leser, hervorgehoben, profiles, meId, bewertungen, ueberwacht, onSterne, onMerken, onNotiz, onKontaktiert, onEdit, onPhase, onInteressent }: {
-  p: Neubauprojekt; gesuche: Baugesuch[]; ereignisse: NeubauEreignis[]; inserate: ProjektInserat[]; leser: boolean; hervorgehoben: boolean;
+function ProjektKarte({ p, geaendert, gesuche, ereignisse, inserate, leser, hervorgehoben, profiles, meId, bewertungen, ueberwacht, onSterne, onMerken, onNotiz, onKontaktiert, onEdit, onPhase, onInteressent }: {
+  p: Neubauprojekt; geaendert: string | null; gesuche: Baugesuch[]; ereignisse: NeubauEreignis[]; inserate: ProjektInserat[]; leser: boolean; hervorgehoben: boolean;
   profiles: Profile[]; meId: string | null; bewertungen: NeubauBewertung[]; ueberwacht: boolean; onSterne: (n: number) => void;
   onMerken: (gemerkt: boolean) => void; onNotiz: (text: string) => Promise<boolean>; onKontaktiert: () => void;
   onEdit: () => void; onPhase: (ph: NeubauPhase) => void; onInteressent: () => void;
@@ -323,7 +372,7 @@ function ProjektKarte({ p, gesuche, ereignisse, inserate, leser, hervorgehoben, 
         <button type="button" className="linkbtn small" onClick={() => setOffen(!offen)} aria-expanded={offen}>
           {offen ? 'Verlauf ausblenden' : 'Verlauf' + (gesuche.length > 0 ? ' · ' + gesuche.length + ' Baugesuch' + (gesuche.length > 1 ? 'e' : '') : '')}
         </button>
-        <span className="muted xs">Erfasst {dateLong(p.erfasst_am)}{p.zuletzt_geprueft ? ' · geprüft ' + dateShort(p.zuletzt_geprueft) : ''}</span>
+        <span className="muted xs">Erfasst {dateLong(p.erfasst_am)}{geaendert && dateLong(geaendert) !== dateLong(p.erfasst_am) ? ' · geändert ' + dateLong(geaendert) : ''}{p.zuletzt_geprueft ? ' · geprüft ' + dateShort(p.zuletzt_geprueft) : ''}</span>
         {!leser ? (
           <div className="radar-aktionen">
             {!p.interessent_seit && p.phase !== 'ausverkauft' && p.phase !== 'uninteressant' ? <button type="button" className="btn sm" onClick={onInteressent}>Vorgemerkt</button> : null}
@@ -365,6 +414,16 @@ export default function Radar() {
   // Filter für Projekte und Karte: alle, nur von mir gemerkte, nur «Kontakt sinnvoll»; Suche auch in der Kurznotiz
   const [projFilter, setProjFilter] = useState<ProjektFilter>(() => (params.get('filter') === 'kontakt' ? 'kontakt' : 'alle'));
   const [projSuche, setProjSuche] = useState('');
+  // Sortierung und Gruppierung werden gemerkt, Filter nicht (sonst fehlen später unbemerkt Projekte)
+  const [projSort, setProjSort] = useState<ProjektSort>(() => lokal('radar-sort', PROJEKT_SORT.map((x) => x.code), 'empfohlen'));
+  const [gruppierung, setGruppierung] = useState<Gruppierung>(() => lokal('radar-gruppierung', ['phase', 'ort', 'keine'] as const, 'phase'));
+  const [projPhase, setProjPhase] = useState<'' | NeubauPhase>('');
+  const [projKanton, setProjKanton] = useState('');
+  const [projGemeinde, setProjGemeinde] = useState('');
+  const [projErfasst, setProjErfasst] = useState<Zeitraum>('');
+  const [projGeaendert, setProjGeaendert] = useState<Zeitraum>('');
+  const [gesuchSort, setGesuchSort] = useState<GesuchSort>(() => lokal('radar-gesuch-sort', GESUCH_SORT.map((x) => x.code), 'empfohlen'));
+  const [gesuchErfasst, setGesuchErfasst] = useState<Zeitraum>('');
   const [kartenPhase, setKartenPhase] = useState<KartenPhase>('geplant');
   const [projekte, setProjekte] = useState<Neubauprojekt[]>([]);
   const [gesuche, setGesuche] = useState<Baugesuch[]>([]);
@@ -389,6 +448,8 @@ export default function Radar() {
   const [neueGemeinde, setNeueGemeinde] = useState({ name: '', kanton: 'ZH', bfs: '' });
 
   useEffect(() => { try { localStorage.setItem('radar-tab', tab); } catch { /* egal */ } }, [tab]);
+  useEffect(() => { try { localStorage.setItem('radar-sort', projSort); localStorage.setItem('radar-gruppierung', gruppierung); localStorage.setItem('radar-gesuch-sort', gesuchSort); } catch { /* egal */ } }, [projSort, gruppierung, gesuchSort]);
+  const projFilterZuruecksetzen = () => { setProjFilter('alle'); setProjSuche(''); setProjPhase(''); setProjKanton(''); setProjGemeinde(''); setProjErfasst(''); setProjGeaendert(''); };
   // Link aus dem Push «Kontakt sinnvoll»: /radar?filter=kontakt
   useEffect(() => {
     if (params.get('filter') === 'kontakt') { setTab('projekte'); setProjFilter('kontakt'); setParams({}, { replace: true }); }
@@ -423,7 +484,7 @@ export default function Radar() {
     if (ziel === null) { return; }
     if (geteiltProjekt !== null) {
       setTab('projekte');
-      setProjFilter('alle'); setProjSuche('');
+      projFilterZuruecksetzen();
       const p = projekte.find((x) => x.id === geteiltProjekt);
       if (p !== undefined && !AKTIVE_PHASEN.includes(p.phase)) { setZeigeAlte(true); }
       if (p === undefined) { setMeldung('Das geteilte Projekt wurde nicht gefunden.'); }
@@ -456,14 +517,24 @@ export default function Radar() {
       if (stat === 'beobachten' && b.status !== 'beobachten' && b.neubauprojekt_id === null) { return false; }
       if (kanton !== '' && b.kanton !== kanton) { return false; }
       if (gemeinde !== '' && b.gemeinde !== gemeinde) { return false; }
+      if (!imZeitraum(b.erfasst_am, gesuchErfasst)) { return false; }
       if (s !== '' && ![b.adresse, b.beschreibung, b.bauherr, b.projektverfasser, b.gemeinde, b.ortsteil, b.begruendung].join(' ').toLowerCase().includes(s)) { return false; }
       return true;
     }).sort((x, y) => {
-      // Geteiltes Gesuch zuoberst, dann Fokus vor Prüfen, innerhalb nach Publikationsdatum
-      const r = (b: Baugesuch) => (b.id === geteiltGesuch ? -1 : einstufungVon(b) === 'fokus' ? 0 : einstufungVon(b) === 'pruefen' ? 1 : 2);
-      return r(x) - r(y) || String(y.publiziert_am || '').localeCompare(String(x.publiziert_am || ''));
+      // Geteiltes Gesuch immer zuoberst
+      const g = (x.id === geteiltGesuch ? -1 : 0) - (y.id === geteiltGesuch ? -1 : 0);
+      if (g !== 0) { return g; }
+      const pub = String(y.publiziert_am || '').localeCompare(String(x.publiziert_am || ''));
+      if (gesuchSort === 'publiziert_neu') { return pub; }
+      if (gesuchSort === 'publiziert_alt') { return -pub; }
+      if (gesuchSort === 'erfasst_neu') { return zeit(y.erfasst_am) - zeit(x.erfasst_am) || pub; }
+      if (gesuchSort === 'geaendert_neu') { return zeit(spaeter(y.aktualisiert_am, y.erfasst_am)) - zeit(spaeter(x.aktualisiert_am, x.erfasst_am)) || pub; }
+      if (gesuchSort === 'ort') { return ortVergleich(x.gemeinde, y.gemeinde) || pub; }
+      // Empfohlen: Fokus vor Prüfen, innerhalb nach Publikationsdatum
+      const r = (b: Baugesuch) => (einstufungVon(b) === 'fokus' ? 0 : einstufungVon(b) === 'pruefen' ? 1 : 2);
+      return r(x) - r(y) || pub;
     });
-  }, [gesuche, ein, kat, typ, stat, kanton, gemeinde, suche, geteiltGesuch]);
+  }, [gesuche, ein, kat, typ, stat, kanton, gemeinde, suche, geteiltGesuch, gesuchSort, gesuchErfasst]);
 
   const anzahlEin = useMemo(() => {
     const offenOk = (b: Baugesuch) => stat !== 'offen' || !(b.status === 'gesichtet' || b.neubauprojekt_id !== null);
@@ -584,18 +655,65 @@ export default function Radar() {
   const meId = me !== null ? me.id : null;
   const ichMerke = (p: Neubauprojekt) => bewertungen.some((b) => b.neubauprojekt_id === p.id && b.user_id === meId && b.gemerkt === true);
   const ueberwacht = (p: Neubauprojekt) => p.phase === 'geplant' && istMehrfamilien(p, gesuche);
+  // Geändert = letzte Änderung am Projekt selbst, an der Kurznotiz, «kontaktiert» oder ein Ereignis im Verlauf
+  const geaendertAm = useMemo(() => {
+    const m = new Map<string, string | null>();
+    projekte.forEach((p) => { m.set(p.id, spaeter(spaeter(spaeter(p.aktualisiert_am, p.erfasst_am), p.kurznotiz_am), p.kontaktiert_am)); });
+    ereignisse.forEach((e) => { if (m.has(e.neubauprojekt_id)) { m.set(e.neubauprojekt_id, spaeter(m.get(e.neubauprojekt_id), e.datum)); } });
+    return m;
+  }, [projekte, ereignisse]);
+  const geaendert = (p: Neubauprojekt): string | null => { const g = geaendertAm.get(p.id); return g !== undefined ? g : p.aktualisiert_am; };
   const passtFilter = (p: Neubauprojekt): boolean => {
     if (p.id === geteiltProjekt) { return true; }
     if (projFilter === 'gemerkt' && !ichMerke(p)) { return false; }
     if (projFilter === 'kontakt' && !kontaktSinnvoll(p)) { return false; }
+    if (projKanton !== '' && p.kanton !== projKanton) { return false; }
+    if (projGemeinde !== '' && p.gemeinde !== projGemeinde) { return false; }
+    if (!imZeitraum(p.erfasst_am, projErfasst)) { return false; }
+    if (!imZeitraum(geaendert(p), projGeaendert)) { return false; }
     const q = projSuche.trim().toLowerCase();
     if (q !== '' && ![p.name, p.gemeinde, p.adresse, p.kurznotiz, p.bauherr, p.vermarkter, p.notiz].join(' ').toLowerCase().includes(q)) { return false; }
     return true;
   };
-  // Geplant: zuerst «Kontakt sinnvoll» (noch nicht kontaktiert), dann von mir gemerkte, dann neuste
+  // Empfohlen: zuerst «Kontakt sinnvoll» (noch nicht kontaktiert), dann von mir gemerkte, dann zuletzt geändert
   const rang = (p: Neubauprojekt) => (kontaktSinnvoll(p) && !schonKontaktiert(p) ? 0 : ichMerke(p) ? 1 : 2);
-  const aktiv = projekte.filter((p) => AKTIVE_PHASEN.includes(p.phase) && passtFilter(p)).sort((a, b) => rang(a) - rang(b));
-  const alt = projekte.filter((p) => !AKTIVE_PHASEN.includes(p.phase) && passtFilter(p));
+  const sortieren = (a: Neubauprojekt, b: Neubauprojekt): number => {
+    const ga = zeit(geaendert(a)); const gb = zeit(geaendert(b));
+    switch (projSort) {
+      case 'erfasst_neu': return zeit(b.erfasst_am) - zeit(a.erfasst_am);
+      case 'erfasst_alt': return zeit(a.erfasst_am) - zeit(b.erfasst_am);
+      case 'geaendert_neu': return gb - ga;
+      case 'geaendert_alt': return ga - gb;
+      case 'ort': return ortVergleich(a.gemeinde, b.gemeinde) || a.name.localeCompare(b.name, 'de-CH');
+      case 'score': {
+        const sa = a.claude_score !== undefined && a.claude_score !== null ? a.claude_score : -1;
+        const sb = b.claude_score !== undefined && b.claude_score !== null ? b.claude_score : -1;
+        return sb - sa || gb - ga;
+      }
+      default: return rang(a) - rang(b) || gb - ga;
+    }
+  };
+  // Phase-Filter: leer = alle aktiven (die übrigen unten einklappbar), sonst genau diese Phase
+  const aktiv = projekte.filter((p) => (projPhase === '' ? AKTIVE_PHASEN.includes(p.phase) : p.phase === projPhase || p.id === geteiltProjekt) && passtFilter(p)).sort(sortieren);
+  const alt = projPhase === '' ? projekte.filter((p) => !AKTIVE_PHASEN.includes(p.phase) && passtFilter(p)).sort(sortieren) : [];
+  const projFilterAktiv = projFilter !== 'alle' || projSuche.trim() !== '' || projPhase !== '' || projKanton !== '' || projGemeinde !== '' || projErfasst !== '' || projGeaendert !== '';
+  const projektGemeinden = Array.from(new Set(projekte.filter((p) => projKanton === '' || p.kanton === projKanton).map((p) => p.gemeinde).filter(Boolean) as string[]))
+    .sort((a, b) => a.localeCompare(b, 'de-CH'));
+  const anzahlInGemeinde = (g: string) => projekte.filter((p) => p.gemeinde === g && (projPhase === '' ? AKTIVE_PHASEN.includes(p.phase) : p.phase === projPhase)).length;
+  // Gruppen für die Projektliste: nach Phase (wie bisher), nach Ortschaft oder eine einzige Liste
+  const gruppen: { key: string; titel: string; hinweis: string; liste: Neubauprojekt[] }[] = (() => {
+    if (gruppierung === 'phase') {
+      return PHASEN.filter((ph) => (projPhase === '' ? AKTIVE_PHASEN.includes(ph.code) : ph.code === projPhase)).map((ph) => ({
+        key: ph.code, titel: ph.name, liste: aktiv.filter((p) => p.phase === ph.code),
+        hinweis: ph.code === 'geplant' ? 'Mehrfamilienhäuser, Überbauungen und Reihenhäuser. Täglicher Abgleich mit dem Gebäuderegister (GWR): sobald bewilligt, im Bau oder ein Vermarkter auftaucht, heisst es «Kontakt sinnvoll».' : ph.hinweis,
+      }));
+    }
+    if (gruppierung === 'ort') {
+      const orte = Array.from(new Set(aktiv.map((p) => p.gemeinde || ''))).sort((a, b) => ortVergleich(a || null, b || null));
+      return orte.map((o) => ({ key: 'ort-' + o, titel: o || 'Ohne Gemeinde', hinweis: '', liste: aktiv.filter((p) => (p.gemeinde || '') === o) }));
+    }
+    return [{ key: 'alle', titel: '', hinweis: '', liste: aktiv }];
+  })();
   const anzahlAktiv = projekte.filter((p) => AKTIVE_PHASEN.includes(p.phase)).length;
   const kpiKontakt = projekte.filter((p) => kontaktSinnvoll(p) && !schonKontaktiert(p)).length;
   const anzahlGemerkt = projekte.filter((p) => AKTIVE_PHASEN.includes(p.phase) && ichMerke(p)).length;
@@ -608,7 +726,7 @@ export default function Radar() {
   const ohnePosition = kartenProjekte.filter((p) => p.lat === undefined || p.lat === null);
 
   const karteFuer = (p: Neubauprojekt) => (
-    <ProjektKarte key={p.id} p={p} leser={leser} hervorgehoben={p.id === geteiltProjekt}
+    <ProjektKarte key={p.id} p={p} geaendert={geaendert(p)} leser={leser} hervorgehoben={p.id === geteiltProjekt}
       gesuche={gesuche.filter((g) => g.neubauprojekt_id === p.id)}
       ereignisse={ereignisse.filter((e) => e.neubauprojekt_id === p.id)}
       inserate={inserate.filter((o) => o.neubauprojekt_id === p.id)}
@@ -627,6 +745,42 @@ export default function Radar() {
         <button type="button" aria-pressed={projFilter === 'kontakt'} onClick={() => setProjFilter('kontakt')} title="Bewilligt, im Bau oder Vermarkter gefunden">Kontakt sinnvoll <span className="tnum muted">{anzahlKontakt}</span></button>
       </div>
       <input className="input radar-suche" type="search" aria-label="Projekte durchsuchen" placeholder="Suche: Kurznotiz, Gemeinde, Strasse …" value={projSuche} onChange={(e) => setProjSuche(e.target.value)} />
+      <div className="filter-felder radar-projektfelder">
+        <select className="select" aria-label="Kanton" value={projKanton} onChange={(e) => { setProjKanton(e.target.value); setProjGemeinde(''); }}>
+          <option value="">Alle Kantone</option><option value="ZH">ZH</option><option value="SZ">SZ</option><option value="SG">SG</option>
+        </select>
+        <select className="select" aria-label="Ortschaft" value={projGemeinde} onChange={(e) => setProjGemeinde(e.target.value)}>
+          <option value="">Alle Ortschaften</option>
+          {projektGemeinden.map((g) => <option key={g} value={g}>{g} ({anzahlInGemeinde(g)})</option>)}
+        </select>
+        {tab === 'projekte' ? (
+          <select className="select" aria-label="Phase" value={projPhase} onChange={(e) => setProjPhase(e.target.value as '' | NeubauPhase)}>
+            <option value="">Aktive Phasen</option>
+            {PHASEN.map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}
+          </select>
+        ) : null}
+        <select className="select" aria-label="Erfasst" value={projErfasst} onChange={(e) => setProjErfasst(e.target.value as Zeitraum)}>
+          <option value="">Erfasst: jederzeit</option>
+          {ZEITRAEUME.map((z) => <option key={z.code} value={z.code}>Erfasst: {z.name}</option>)}
+        </select>
+        <select className="select" aria-label="Geändert" value={projGeaendert} onChange={(e) => setProjGeaendert(e.target.value as Zeitraum)}>
+          <option value="">Geändert: jederzeit</option>
+          {ZEITRAEUME.map((z) => <option key={z.code} value={z.code}>Geändert: {z.name}</option>)}
+        </select>
+        {tab === 'projekte' ? (
+          <>
+            <select className="select radar-breit" aria-label="Sortierung" value={projSort} onChange={(e) => setProjSort(e.target.value as ProjektSort)}>
+              {PROJEKT_SORT.map((x) => <option key={x.code} value={x.code}>Sortierung: {x.name}</option>)}
+            </select>
+            <select className="select" aria-label="Gruppierung" value={gruppierung} onChange={(e) => setGruppierung(e.target.value as Gruppierung)}>
+              <option value="phase">Gruppiert nach Phase</option>
+              <option value="ort">Gruppiert nach Ortschaft</option>
+              <option value="keine">Ohne Gruppen</option>
+            </select>
+          </>
+        ) : null}
+        {projFilterAktiv ? <button type="button" className="linkbtn small" onClick={projFilterZuruecksetzen}>Filter zurücksetzen</button> : null}
+      </div>
     </div>
   );
   const gemeindenMitGesuchen = Array.from(new Set(gesuche.map((b) => b.gemeinde).filter(Boolean) as string[])).sort();
@@ -670,19 +824,19 @@ export default function Radar() {
       {!laden && tab === 'projekte' ? (
         <>
           {projektFilterLeiste}
-          {PHASEN.filter((ph) => AKTIVE_PHASEN.includes(ph.code)).map((ph) => {
-            const liste = aktiv.filter((p) => p.phase === ph.code);
-            if (liste.length === 0) { return null; }
+          <div className="small muted">{aktiv.length} Projekte{projFilterAktiv ? ' (gefiltert)' : ''} · sortiert nach {(PROJEKT_SORT.find((x) => x.code === projSort) || PROJEKT_SORT[0]).name}</div>
+          {gruppen.map((gr) => {
+            if (gr.liste.length === 0) { return null; }
             return (
-              <section key={ph.code} className="radar-gruppe">
-                <div className="radar-gruppe-kopf"><h2>{ph.name} <span className="muted">({liste.length})</span></h2><span className="xs muted">{ph.code === 'geplant' ? 'Mehrfamilienhäuser, Überbauungen und Reihenhäuser. Täglicher Abgleich mit dem Gebäuderegister (GWR): sobald bewilligt, im Bau oder ein Vermarkter auftaucht, heisst es «Kontakt sinnvoll».' : ph.hinweis}</span></div>
+              <section key={gr.key} className="radar-gruppe">
+                {gr.titel !== '' ? <div className="radar-gruppe-kopf"><h2>{gr.titel} <span className="muted">({gr.liste.length})</span></h2>{gr.hinweis !== '' ? <span className="xs muted">{gr.hinweis}</span> : null}</div> : null}
                 <div className="radar-projekte">
-                  {liste.map(karteFuer)}
+                  {gr.liste.map(karteFuer)}
                 </div>
               </section>
             );
           })}
-          {aktiv.length === 0 && anzahlAktiv > 0 ? <div className="card empty">Keine Projekte für diesen Filter.</div> : null}
+          {aktiv.length === 0 && (anzahlAktiv > 0 || projPhase !== '') ? <div className="card empty">Keine Projekte für diesen Filter.{projFilterAktiv ? <> <button type="button" className="linkbtn" onClick={projFilterZuruecksetzen}>Filter zurücksetzen</button></> : null}</div> : null}
           {anzahlAktiv === 0 ? <div className="card empty">Noch keine aktiven Projekte. Der tägliche Lauf erfasst Neubauprojekte von Vermarktern und Banken, ihr könnt Projekte auch selbst erfassen oder aus einem Baugesuch anlegen.</div> : null}
           {alt.length > 0 ? (
             <section className="radar-gruppe">
@@ -763,6 +917,13 @@ export default function Radar() {
                 <option value="">Alle Gemeinden</option>
                 {gemeindenMitGesuchen.map((g) => <option key={g} value={g}>{g}</option>)}
               </select>
+              <select className="select" aria-label="Erfasst" value={gesuchErfasst} onChange={(e) => setGesuchErfasst(e.target.value as Zeitraum)}>
+                <option value="">Erfasst: jederzeit</option>
+                {ZEITRAEUME.map((z) => <option key={z.code} value={z.code}>Erfasst: {z.name}</option>)}
+              </select>
+              <select className="select radar-breit" aria-label="Sortierung" value={gesuchSort} onChange={(e) => setGesuchSort(e.target.value as GesuchSort)}>
+                {GESUCH_SORT.map((x) => <option key={x.code} value={x.code}>Sortierung: {x.name}</option>)}
+              </select>
               <input className="input radar-suche" type="search" aria-label="Suche" placeholder="Adresse, Bauherr, Architekt …" value={suche} onChange={(e) => setSuche(e.target.value)} />
             </div>
           </div>
@@ -789,6 +950,7 @@ export default function Radar() {
                       'Bauherr: ' + (b.bauherr ? b.bauherr : b.bauherr_typ !== null ? BAUHERR[b.bauherr_typ] : 'unbekannt') + (b.bauherr && b.bauherr_typ !== null && b.bauherr_typ !== 'firma' && b.bauherr_typ !== 'unbekannt' ? ' (' + BAUHERR[b.bauherr_typ] + ')' : ''),
                       b.projektverfasser ? 'Projekt: ' + b.projektverfasser : null,
                       b.vermarktung !== null ? VERMARKTUNG[b.vermarktung] : null,
+                      'erfasst ' + dateLong(b.erfasst_am),
                     ].filter(Boolean).join(' · ')}
                   </div>
                   {b.begruendung ? (
