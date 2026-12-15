@@ -402,6 +402,11 @@ mark.erwaehnung { background: var(--accent-soft); color: var(--accent-dark); bor
 @media (max-width: 720px) {
   .header-right .run-status { display: none; }
 }
+/* Header bleibt einzeilig: auf mittleren Breiten nur der Punkt des Lauf-Status (Text als Tooltip) und engere Nav */
+@media (max-width: 1500px) {
+  .run-status span:not(.dot) { display: none; }
+  .nav a { padding: 10px 11px; }
+}
 
 /* Budget */
 .budget { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
@@ -665,3 +670,22 @@ table.list th.sterne-spalte .th-sort { justify-content: center; }
 .radar-projektfelder { flex-basis: 100%; }
 @media (max-width: 720px) { .radar-projektfelder > .linkbtn { grid-column: 1 / -1; justify-self: start; width: auto !important; } }
 @media (max-width: 720px) { .filter-felder > .radar-breit { grid-column: 1 / -1; } }
+
+/* Parzellen-Radar */
+.parzelle.aus { opacity: .7; }
+.parzelle-kpi { text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.parzelle-kpi.aktiv { box-shadow: 0 0 0 2px var(--accent); }
+.parzellen-filter { padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+.parzellen-filter .seg { align-self: flex-start; }
+.parzellen-filter-zeile { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.parzellen-filter-zeile .select, .parzellen-filter-zeile .input { width: auto; min-width: 160px; }
+.parzelle-kontakt { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line-soft); padding-top: 12px; }
+.parzelle-eigentuemer { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px 12px; align-items: end; }
+.parzelle-eigentuemer label { display: flex; flex-direction: column; gap: 4px; color: var(--ink-3); font-weight: 600; }
+.parzelle-eigentuemer .radar-aktionen { grid-column: 1 / -1; }
+.parzelle-brief { font-family: var(--font); font-size: 13px; line-height: 1.5; white-space: pre-wrap; resize: vertical; }
+@media (max-width: 720px) {
+  .parzellen-filter { padding: 12px; }
+  .parzellen-filter .seg { width: 100%; overflow-x: auto; flex-wrap: nowrap !important; }
+  .parzellen-filter-zeile .select, .parzellen-filter-zeile .input { flex: 1 1 140px; min-width: 0; }
+}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, NavLink, useSearchParams } from 'react-router-dom';
 import Karte from '../components/KarteLazy';
 import type { KartenPunkt } from '../components/Karte';
 import { GWR_TEXT, istMehrfamilien, kontaktSinnvoll, schonKontaktiert, zuRadarPunkt } from '../lib/radarkarte';
@@ -792,6 +792,10 @@ export default function Radar() {
           <h1>Neubau-Radar</h1>
           <p className="sub">Neubauprojekte rund um den Zürichsee, bevor sie auf den Portalen erscheinen. Baugesuche aus den Amtsblättern ZH, SZ und SG werden täglich um 07:15 geladen.</p>
         </div>
+        <nav className="seg" aria-label="Radar">
+          <NavLink to="/radar">Neubauprojekte</NavLink>
+          <NavLink to="/parzellen">Parzellen</NavLink>
+        </nav>
         {!leser ? (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {tab === 'baugesuche' ? <button type="button" className="btn" onClick={jetztAbrufen}>Jetzt abrufen</button> : null}

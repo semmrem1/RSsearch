@@ -16,6 +16,7 @@ import Lauf from './pages/Lauf';
 import Radar from './pages/Radar';
 import Steuern from './pages/Steuern';
 import Bauland from './pages/Bauland';
+import Parzellen from './pages/Parzellen';
 
 export default function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
@@ -42,6 +43,7 @@ export default function App() {
           <Route path="/radar" element={<Radar />} />
           <Route path="/steuern" element={<Steuern />} />
           <Route path="/bauland" element={<Bauland />} />
+          <Route path="/parzellen" element={<Parzellen />} />
           <Route path="/einstellungen" element={<Einstellungen />} />
           <Route path="/lauf" element={<Lauf />} />
           <Route path="/dokumente" element={<Dokumente />} />

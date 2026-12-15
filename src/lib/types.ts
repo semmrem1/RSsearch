@@ -358,3 +358,49 @@ export interface DomainFund {
   id: string; domain: string; stichwort: string | null; gemeinde: string | null; zertifikat_ab: string | null; erstmals_gesehen: string;
   quelle: string; status: 'neu' | 'neubau' | 'irrelevant'; neubauprojekt_id: string | null; notiz: string | null; geprueft_am: string | null;
 }
+
+// ---------- Parzellen-Radar (Migration 20261215_parzellen.sql) ----------
+export type ParzellenTyp = 'unbebaut' | 'abbruch' | 'abparzellierung';
+export type ParzellenStatus = 'neu' | 'pruefen' | 'eigentuemer' | 'brief' | 'antwort' | 'besichtigung' | 'verhandlung' | 'gekauft' | 'absage' | 'uninteressant';
+export interface ParzellenGebaeude { egid: string | null; flaeche: number; baujahr: number | null; periode: number | null; wohnungen: number | null; klasse: number | null; kategorie: number | null; geschosse: number | null; adresse: string | null }
+export interface Parzelle {
+  id: string;
+  egrid: string;
+  typ: ParzellenTyp;
+  bfs: number;
+  gemeinde: string;
+  ortschaft: string | null;
+  plz: number | null;
+  nummer: string | null;
+  adresse: string | null;
+  flaeche: number | null;
+  teilflaeche: number | null;
+  zone: string | null;
+  zone_bez: string | null;
+  az: number | null;
+  bmz: number | null;
+  geschosse: number | null;
+  ueberbauung: string | null;
+  gebaeude: ParzellenGebaeude[];
+  lat: number | null;
+  lng: number | null;
+  umriss: { type: string; coordinates: unknown } | null;
+  landwert: number | null;
+  m2_preis: number | null;
+  budget: 'im_budget' | 'knapp' | 'darueber' | null;
+  score: number | null;
+  score_detail: ScoreDetail | null;
+  status: ParzellenStatus;
+  aktiv: boolean;
+  kurznotiz: string | null;
+  kurznotiz_von: string | null;
+  kurznotiz_am: string | null;
+  kontakt_am: string | null;
+  nachfassen_am: string | null;
+  gefunden_am: string;
+  zuletzt_gesehen_am: string;
+  aktualisiert_am: string;
+}
+export interface ParzellenBewertung { parzelle_id: string; user_id: string; sterne: number; gemerkt: boolean; aktualisiert_am: string }
+export interface ParzellenEigentuemer { parzelle_id: string; name: string | null; adresse: string | null; abgefragt_am: string | null; quelle: string | null; aktualisiert_von: string | null; aktualisiert_am: string }
+export interface ParzellenVerlauf { id: number; parzelle_id: string; art: string; text: string | null; user_id: string | null; am: string }

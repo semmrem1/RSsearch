@@ -56,13 +56,13 @@ export default function Layout() {
             <NavLink to="/inserate">Inserate</NavLink>
             <NavLink to="/miete">Miete</NavLink>
             <NavLink to="/karte">Karte</NavLink>
-            <NavLink to="/radar">Radar</NavLink>
+            <NavLink to="/radar" className={({ isActive }) => (isActive || ort.pathname === '/parzellen' ? 'active' : '')}>Radar</NavLink>
             <NavLink to="/steuern">Steuern</NavLink>
             <NavLink to="/bauland">Bauland</NavLink>
             <NavLink to="/dokumente">Dokumente</NavLink>
           </nav>
           <div className="header-right">
-            <Link to="/lauf" className="run-status" style={{ textDecoration: 'none' }} title="Lauf-Protokoll">
+            <Link to="/lauf" className="run-status" style={{ textDecoration: 'none' }} title={'Lauf-Protokoll: ' + runText}>
               <span className="dot" style={{ background: runOk ? 'var(--green)' : 'var(--amber)' }} />
               <span>{runText}</span>
             </Link>
@@ -96,7 +96,8 @@ export default function Layout() {
         <NavLink to="/karte">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z" /><path d="M9 4v14M15 6v14" /></svg>Karte
         </NavLink>
-        <NavLink to="/radar">
+        {/* Parzellen hat auf dem Handy keinen eigenen Tab: Umschalter Neubauprojekte / Parzellen oben auf beiden Seiten */}
+        <NavLink to="/radar" className={({ isActive }) => (isActive || ort.pathname === '/parzellen' ? 'active' : '')}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><path d="M12 12l6-6" /></svg>Radar
         </NavLink>
         {/* Bauland hat auf dem Handy keinen eigenen Tab: Umschalter Steuern / Bauland auf beiden Seiten */}
