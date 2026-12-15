@@ -373,6 +373,8 @@ export interface Parzelle {
   plz: number | null;
   nummer: string | null;
   adresse: string | null;
+  /** Strassen mit Gebäudeadressen bis 30 m um die Parzelle, nach Abstand sortiert */
+  strassen: string[] | null;
   flaeche: number | null;
   teilflaeche: number | null;
   zone: string | null;

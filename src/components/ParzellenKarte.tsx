@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { Parzelle } from '../lib/types';
-import { typInfo } from '../lib/parzellen';
+import { parzellenName, typInfo, weitereStrassen } from '../lib/parzellen';
 import { chf } from '../lib/format';
 
 interface Props {
@@ -22,7 +22,7 @@ function escape(s: string): string {
 function popup(p: Parzelle): string {
   const t = typInfo(p.typ);
   const zeilen = [
-    '<b>' + escape(p.adresse !== null ? p.adresse : p.gemeinde) + '</b>',
+    '<b>' + escape(p.adresse !== null ? parzellenName(p) : p.gemeinde) + '</b>' + (weitereStrassen(p).length > 0 ? '<br><span style="color:#666">im Bereich ' + escape(weitereStrassen(p).join(', ')) + '</span>' : ''),
     '<span style="color:' + t.farbe + ';font-weight:600">' + escape(t.name) + '</span> · Score ' + (p.score !== null ? p.score : '–'),
     escape((p.flaeche !== null ? p.flaeche + ' m²' : '') + (p.teilflaeche !== null ? ', teilbar ca. ' + p.teilflaeche + ' m²' : '') + (p.zone !== null ? ' · ' + p.zone : '')),
     p.landwert !== null ? 'Landwert ca. ' + escape(chf(p.landwert, true)) : '',

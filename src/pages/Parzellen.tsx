@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase';
 import { useApp } from '../state/AppContext';
 import { chf, dateLong, dateShort } from '../lib/format';
 import type { Parzelle, ParzellenBewertung, ParzellenEigentuemer, ParzellenStatus, ParzellenTyp, ParzellenVerlauf, Profile } from '../lib/types';
-import { ausgeschieden, baujahrText, BUDGET_TEXT, briefVorlage, eigentuemerAbfrage, inBearbeitung, kartenLink, nutzflaeche, STATUS, statusName, teilenText, titel, typInfo, TYPEN } from '../lib/parzellen';
+import { ausgeschieden, baujahrText, BUDGET_TEXT, briefVorlage, eigentuemerAbfrage, inBearbeitung, kartenLink, nutzflaeche, parzellenName, STATUS, statusName, teilenText, titel, typInfo, TYPEN, weitereStrassen } from '../lib/parzellen';
 import { ScoreBadge } from '../components/ScoreInfo';
 import { StarsInput, StarsText } from '../components/Stars';
 import TeilenButton from '../components/TeilenButton';
@@ -110,8 +110,8 @@ function ParzelleKarte({ p, profiles, meId, leser, bewertungen, eigentuemer, her
             {!p.aktiv ? <span className="chip warm" title="Beim letzten Abgleich nicht mehr als Kandidat gefunden (z.B. inzwischen überbaut)">nicht mehr gefunden</span> : null}
             {p.nachfassen_am !== null && p.status === 'brief' && p.nachfassen_am <= heute() ? <span className="chip warm">nachfassen</span> : null}
           </div>
-          <h3 className="radar-projekt-name">{p.adresse !== null ? p.adresse : 'Parzelle ' + (p.nummer || '')}</h3>
-          <div className="muted small">{titel(p)}</div>
+          <h3 className="radar-projekt-name">{parzellenName(p)}</h3>
+          <div className="muted small">{titel(p)}{weitereStrassen(p).length > 0 ? ' · im Bereich ' + weitereStrassen(p).join(', ') : ''}</div>
         </div>
         <div className="radar-aktionen" style={{ flexShrink: 0 }}>
           <button type="button" className="btn sm" onClick={onAufKarte} title="In der Karte zeigen">Karte</button>
@@ -253,7 +253,7 @@ export default function Parzellen() {
       if (statusF === 'gemerkt' && !gemerktVonJemand.has(p.id)) { return false; }
       if (statusF === 'aus' && !ausgeschieden(p)) { return false; }
       if (s !== '') {
-        const text = [p.adresse, p.nummer, p.gemeinde, p.ortschaft, p.zone, p.kurznotiz, p.egrid].filter(Boolean).join(' ').toLowerCase();
+        const text = [p.adresse, (p.strassen || []).join(' '), p.nummer, p.gemeinde, p.ortschaft, p.zone, p.kurznotiz, p.egrid].filter(Boolean).join(' ').toLowerCase();
         if (!text.includes(s)) { return false; }
       }
       return true;

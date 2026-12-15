@@ -47,6 +47,38 @@ export function titel(p: Parzelle): string {
   return ort + (p.nummer !== null ? ', Parzelle ' + p.nummer : '');
 }
 
+/** Strassenname ohne Hausnummer, z.B. "Hasenbühlstrasse 4" → "Hasenbühlstrasse" */
+function strasseVon(adresse: string): string {
+  return adresse.replace(/^bei /, '').replace(/\s+[0-9][0-9a-zA-Z.]*$/, '');
+}
+
+/** Hausnummer ohne GWR-Zusatz ".1" (Nebengebäude), z.B. "Falmenstrasse 31.1" → "Falmenstrasse 31" */
+function adresseSauber(adresse: string): string {
+  return adresse.replace(/^bei /, '').replace(/(\s[0-9]+[a-zA-Z]?)\.[0-9]+$/, '$1');
+}
+
+/** Überschrift: unbebaute Parzellen haben keine eigene Adresse, daher "Neben <nächste Adresse>" */
+export function parzellenName(p: Parzelle): string {
+  if (p.adresse === null) { return 'Parzelle ' + (p.nummer !== null ? p.nummer : ''); }
+  if (p.typ === 'unbebaut') { return 'Neben ' + adresseSauber(p.adresse); }
+  return adresseSauber(p.adresse);
+}
+
+/** Weitere Strassen in der Nähe (ohne die Strasse aus der Überschrift), z.B. "Winikerstrasse" */
+export function weitereStrassen(p: Parzelle): string[] {
+  if (p.strassen === null) { return []; }
+  const eigene = p.adresse !== null ? strasseVon(p.adresse) : '';
+  return p.strassen.filter((s) => s !== eigene).slice(0, 2);
+}
+
+/** Lagebeschreibung für Karte, Teilen und Brief, z.B. "neben Hasenbühlstrasse 4, im Bereich Winikerstrasse" */
+export function lageText(p: Parzelle): string {
+  const weitere = weitereStrassen(p);
+  const basis = p.adresse !== null ? (p.typ === 'unbebaut' ? 'neben ' : '') + adresseSauber(p.adresse) : '';
+  const zusatz = weitere.length > 0 ? 'im Bereich ' + weitere.join(' und ') : '';
+  return [basis, zusatz].filter((x) => x !== '').join(', ');
+}
+
 /** Link auf map.geo.admin.ch mit Katasterplan, zentriert auf die Parzelle */
 export function kartenLink(p: Parzelle): string | null {
   if (p.lat === null || p.lng === null) { return null; }
@@ -58,21 +90,29 @@ export function eigentuemerAbfrage(p: Parzelle): { text: string; url: string } {
   if (p.bfs === 3340) {
     return { text: 'Grundbuchamt Rapperswil-Jona (telefonisch oder schriftlich, Parzelle ' + (p.nummer || '?') + ', EGRID ' + p.egrid + ')', url: 'https://www.rapperswil-jona.ch/' };
   }
-  return { text: 'GIS-Browser Kanton Zürich, öffentliches Grundbuch (max. 5 Abfragen pro Tag, SMS-Code)', url: 'https://www.zh.ch/de/planen-bauen/geoinformation/kataster/grundbuch.html' };
+  // Direkt die Eigentümerauskunft des Kantons für diese Parzelle (gleiche Seite wie aus dem GIS-Browser)
+  return {
+    text: 'Eigentümerauskunft Kanton Zürich für Parzelle ' + (p.nummer || '?') + ' (Handynummer und SMS-Code, max. 5 Abfragen pro Tag)',
+    url: 'https://portal.objektwesen.zh.ch/aks/detail?egrid=' + encodeURIComponent(p.egrid) + '&bfsNr=' + p.bfs,
+  };
 }
 
 /** Briefvorlage für die Erstanfrage an die Eigentümerschaft */
 export function briefVorlage(p: Parzelle, anrede: string, absender: string[]): string {
   const name = anrede.trim() !== '' ? anrede.trim() : 'Sehr geehrte Damen und Herren';
   const gruss = name.startsWith('Sehr geehrte') || name.startsWith('Liebe') || name.startsWith('Guten Tag') ? name : 'Guten Tag ' + name;
-  const ort = p.adresse !== null && !p.adresse.startsWith('bei ') ? ' an der ' + p.adresse : p.adresse !== null ? ' (' + p.adresse + ')' : '';
+  const lage = lageText(p);
   const nr = p.nummer !== null ? 'Nr. ' + p.nummer : '';
   let anliegen: string;
   if (p.typ === 'unbebaut') {
-    anliegen = 'Bei unserer Suche sind wir auf Ihre unbebaute Parzelle ' + nr + ort + ' in ' + p.gemeinde + ' gestossen. Falls Sie sich vorstellen können, sie zu verkaufen, würden wir uns sehr über eine Kontaktaufnahme freuen.';
+    // Unbebaut: keine eigene Adresse, darum Lage über das Nachbarhaus und die Strasse beschreiben, damit sie nicht mit dem Nachbarhaus verwechselt wird
+    const wo = lage !== '' ? ' (' + lage.replace(/^neben /, 'gleich neben der Liegenschaft ') + ')' : '';
+    anliegen = 'Bei unserer Suche sind wir auf Ihre unbebaute Parzelle ' + nr + ' in ' + p.gemeinde + wo + ' gestossen. Falls Sie sich vorstellen können, sie zu verkaufen, würden wir uns sehr über eine Kontaktaufnahme freuen.';
   } else if (p.typ === 'abbruch') {
+    const ort = p.adresse !== null ? ' an der ' + adresseSauber(p.adresse) : '';
     anliegen = 'Bei unserer Suche sind wir auf Ihre Liegenschaft' + ort + ' (Parzelle ' + nr + ') in ' + p.gemeinde + ' gestossen. Falls ein Verkauf für Sie heute oder in den nächsten Jahren ein Thema ist, würden wir uns sehr über eine Kontaktaufnahme freuen.';
   } else {
+    const ort = p.adresse !== null ? ' an der ' + adresseSauber(p.adresse) : '';
     anliegen = 'Bei unserer Suche sind wir auf Ihr Grundstück' + ort + ' (Parzelle ' + nr + ') in ' + p.gemeinde + ' gestossen. Falls Sie sich vorstellen können, einen Teil des Gartens abzutrennen und zu verkaufen (rund ' + (p.teilflaeche !== null ? p.teilflaeche : 450) + ' m²), würden wir uns sehr über eine Kontaktaufnahme freuen. Die Kosten für Vermessung und Teilung würden wir übernehmen.';
   }
   return [
@@ -93,5 +133,5 @@ export function briefVorlage(p: Parzelle, anrede: string, absender: string[]): s
 }
 
 export function teilenText(p: Parzelle): string {
-  return [typInfo(p.typ).name, p.flaeche !== null ? p.flaeche + ' m²' : null, p.landwert !== null ? 'Landwert ca. ' + chf(p.landwert, true) : null].filter(Boolean).join(' · ');
+  return [typInfo(p.typ).name, lageText(p) !== '' ? lageText(p) : null, p.flaeche !== null ? p.flaeche + ' m²' : null, p.landwert !== null ? 'Landwert ca. ' + chf(p.landwert, true) : null].filter(Boolean).join(' · ');
 }
