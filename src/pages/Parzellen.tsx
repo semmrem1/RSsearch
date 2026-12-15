@@ -201,13 +201,27 @@ export default function Parzellen() {
   const kartenBox = useRef<HTMLElement | null>(null);
 
   const laden = useCallback(async () => {
+    // PostgREST liefert höchstens 1000 Zeilen pro Abfrage: seitenweise laden, sonst fehlen Parzellen
+    const alleParzellen = async (): Promise<{ data: Parzelle[]; error: { message: string } | null }> => {
+      const seite = 1000;
+      const daten: Parzelle[] = [];
+      for (let von = 0; von < 20000; von += seite) {
+        const r = await supabase.from('parzellen').select('*').or('aktiv.eq.true,status.neq.neu')
+          .order('score', { ascending: false }).order('id', { ascending: true }).range(von, von + seite - 1);
+        if (r.error) { return { data: daten, error: r.error }; }
+        const zeilen = (r.data || []) as Parzelle[];
+        daten.push(...zeilen);
+        if (zeilen.length < seite) { break; }
+      }
+      return { data: daten, error: null };
+    };
     const [pz, bw, ei] = await Promise.all([
-      supabase.from('parzellen').select('*').or('aktiv.eq.true,status.neq.neu').order('score', { ascending: false }),
+      alleParzellen(),
       supabase.from('parzellen_bewertungen').select('*'),
       leser ? Promise.resolve({ data: [], error: null }) : supabase.from('parzellen_eigentuemer').select('*'),
     ]);
     if (pz.error) { setFehler(pz.error.message); return; }
-    setParzellen((pz.data || []) as Parzelle[]);
+    setParzellen(pz.data);
     setBewertungen((bw.data || []) as ParzellenBewertung[]);
     setEigentuemer((ei.data || []) as ParzellenEigentuemer[]);
   }, [leser]);
@@ -372,7 +386,7 @@ export default function Parzellen() {
           </Suspense>
           <div className="karte-legende">
             {TYPEN.map((t) => <span key={t.code}><i style={{ background: t.farbe, borderRadius: 999 }} />{t.name}</span>)}
-            <span>Grösserer Punkt = von mir gemerkt · Grundstücksgrenzen ab Zoom 15 einblendbar (Ebenen oben rechts)</span>
+            <span>Grösserer Punkt = von mir gemerkt · Hineinzoomen zeigt die Umrisse, ab Zoom 15 auch die Grundstücksgrenzen</span>
           </div>
         </section>
       ) : gefiltert.length === 0 ? <div className="card empty">Keine Parzellen für diese Filter.</div> : (

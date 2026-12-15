@@ -36,6 +36,8 @@ export default function ParzellenKarte({ parzellen, hoehe, markiert, gemerkt, on
   const karte = useRef<L.Map | null>(null);
   const ebene = useRef<L.LayerGroup | null>(null);
   const formen = useRef<Map<string, L.Layer>>(new Map());
+  const grenzenRef = useRef<L.LatLngBounds | null>(null);
+  const benutzt = useRef(false);
   const waehlenRef = useRef(onWaehlen);
   useEffect(() => { waehlenRef.current = onWaehlen; });
 
@@ -46,6 +48,7 @@ export default function ParzellenKarte({ parzellen, hoehe, markiert, gemerkt, on
     const luft = L.tileLayer('https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg', { attribution: ATTRIBUTION, maxNativeZoom: 20, maxZoom: 20 });
     const kataster = L.tileLayer('https://wmts.geo.admin.ch/1.0.0/ch.kantone.cadastralwebmap-farbe/default/current/3857/{z}/{x}/{y}.png', { attribution: ATTRIBUTION, maxNativeZoom: 20, maxZoom: 20, minZoom: 15, opacity: 0.8 });
     grau.addTo(m);
+    kataster.addTo(m);
     L.control.layers({ 'Karte grau': grau, Luftbild: luft }, { 'Grundstücke (ab Zoom 15)': kataster }, { position: 'topright' }).addTo(m);
     ebene.current = L.layerGroup().addTo(m);
     m.getContainer().addEventListener('click', (e) => {
@@ -54,8 +57,15 @@ export default function ParzellenKarte({ parzellen, hoehe, markiert, gemerkt, on
       if (id !== null) { waehlenRef.current(id); }
     });
     karte.current = m;
+    // Erst wenn der Container seine Höhe hat, stimmt fitBounds: bei jeder Grössenänderung neu einpassen,
+    // solange niemand die Karte selbst verschoben oder gezoomt hat
+    m.on('dragstart', () => { benutzt.current = true; });
+    m.getContainer().addEventListener('wheel', () => { benutzt.current = true; }, { passive: true });
     const el = box.current;
-    const ro = new ResizeObserver(() => m.invalidateSize());
+    const ro = new ResizeObserver(() => {
+      m.invalidateSize();
+      if (!benutzt.current && grenzenRef.current !== null) { m.fitBounds(grenzenRef.current, { padding: [16, 16] }); }
+    });
     ro.observe(el);
     return () => { ro.disconnect(); m.remove(); karte.current = null; ebene.current = null; };
   }, []);
@@ -76,13 +86,19 @@ export default function ParzellenKarte({ parzellen, hoehe, markiert, gemerkt, on
       if (p.umriss !== null) {
         L.geoJSON(p.umriss as GeoJSON.GeoJsonObject, { style: { color: t.farbe, weight: 2, fillColor: t.farbe, fillOpacity: 0.25 } }).addTo(gruppe);
       }
-      L.circleMarker([p.lat, p.lng], { radius: merk ? 7 : 5, color: '#fff', weight: merk ? 2.5 : 1.5, fillColor: t.farbe, fillOpacity: 1 }).addTo(gruppe);
+      L.circleMarker([p.lat, p.lng], { radius: merk ? 8 : 6, color: '#fff', weight: merk ? 2.5 : 1.5, fillColor: t.farbe, fillOpacity: 1 }).addTo(gruppe);
       gruppe.bindPopup(popup(p));
       gruppe.addTo(g);
       formen.current.set(p.id, gruppe);
       grenzen.push(L.latLng(p.lat, p.lng));
     }
-    if (grenzen.length > 0 && markiert === null) { m.fitBounds(L.latLngBounds(grenzen).pad(0.05)); }
+    grenzenRef.current = grenzen.length > 0 ? L.latLngBounds(grenzen).pad(0.05) : null;
+    if (grenzenRef.current !== null && markiert === null) {
+      m.invalidateSize();
+      m.fitBounds(grenzenRef.current, { padding: [16, 16] });
+      const b = grenzenRef.current;
+      window.setTimeout(() => { if (karte.current !== null && !benutzt.current) { karte.current.invalidateSize(); karte.current.fitBounds(b, { padding: [16, 16] }); } }, 150);
+    }
   }, [parzellen, gemerkt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -91,6 +107,8 @@ export default function ParzellenKarte({ parzellen, hoehe, markiert, gemerkt, on
     const p = parzellen.find((x) => x.id === markiert);
     const f = formen.current.get(markiert);
     if (p === undefined || p.lat === null || p.lng === null || f === undefined) { return; }
+    benutzt.current = true;
+    m.invalidateSize();
     m.setView([p.lat, p.lng], Math.max(m.getZoom(), 17));
     (f as L.FeatureGroup).openPopup([p.lat, p.lng]);
   }, [markiert]); // eslint-disable-line react-hooks/exhaustive-deps
