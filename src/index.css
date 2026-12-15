@@ -643,6 +643,16 @@ table.list th.sterne-spalte .th-sort { justify-content: center; }
 .steuer-tabelle tbody tr:hover td { background: var(--col-bg); }
 .steuer-tabelle tr.unsere td:first-child { font-weight: 700; }
 .steuer-tabelle tr.aktiv td { background: var(--accent-soft); }
+.bauland-eingabe { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-3); font-weight: 600; }
+.bauland-eingabe .input { width: 90px; min-height: 36px; padding: 0 10px; }
+.bauland-chip { margin-left: 8px; font-size: 11px; padding: 2px 8px; vertical-align: 1px; }
+.bauland-tabelle td.neg { color: var(--red, #B42318); }
+.bauland-angebote td:last-child { white-space: normal; min-width: 220px; color: var(--ink-2); }
+@media (max-width: 720px) {
+  .bauland-tabelle th:nth-child(4), .bauland-tabelle td:nth-child(4), .bauland-tabelle th:nth-child(6), .bauland-tabelle td:nth-child(6) { display: none; }
+  .bauland-angebote th:nth-child(5), .bauland-angebote td:nth-child(5) { display: none; }
+  .bauland-eingabe .input { width: 110px; }
+}
 .steuer-punkt { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; border: 1px solid rgba(0, 0, 0, 0.08); }
 @media (max-width: 720px) {
   .leaflet-tooltip.steuer-tip { white-space: normal; width: 230px; }

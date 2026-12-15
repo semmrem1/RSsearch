@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useApp } from '../state/AppContext';
 import { chf } from '../lib/format';
@@ -87,6 +87,10 @@ export default function Steuern() {
           <h1>Steuern</h1>
           <p className="sub">Steuerfüsse {STEUERJAHR} der Gemeinden rund um den Zürichsee. Hell = tief, dunkel = hoch. Über eine Gemeinde fahren (auf dem Handy antippen) zeigt den genauen Wert.</p>
         </div>
+        <nav className="seg" aria-label="Gemeindevergleich">
+          <NavLink to="/steuern">Steuern</NavLink>
+          <NavLink to="/bauland">Bauland</NavLink>
+        </nav>
       </div>
 
       <div className="seg" role="tablist" aria-label="Wert auf der Karte" style={{ alignSelf: 'flex-start', flexWrap: 'wrap' }}>

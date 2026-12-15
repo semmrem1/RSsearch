@@ -61,6 +61,15 @@ Alle Verbesserungsvorschläge, die Budgetrechnung und der «Entscheid auf einen 
 - Scheduled Task "Neubau-Frühwarnung (Wunsch-Gemeinden)" `trig_01TKsZHVkpPzR3TKrxaYfW4f`, täglich 07:37 Europe/Zurich, automatische Freigabe, Push an. Ablauf: Prognose aktualisieren, Domain-Funde öffnen und einordnen, pro täglich geprüftem Projekt Bauherren-Projektseite (einmal suchen, dann täglich abrufen) plus 1 bis 2 Websuchen, 1 Websuche pro Wunsch-Gemeinde; bei Fund `neubauprojekt_melden`, Push, Gmail-Entwurf (nie senden) an die publizierte Verkaufsadresse für die Interessentenliste, `mail_entwurf_am`; Protokoll "Neubau-Frühwarnung". Läuft vor der Migration im eingeschränkten Modus und meldet das. Der Tageslauf (10:00, Schritt 4b) bleibt unverändert
 - Freigabe am 26.11. erteilt: Migration angewendet (9 Wunsch-Gemeinden, 43 Projekte täglich, 48 wöchentlich), `baugesuche-abruf` v5 und `domain-radar` v5 deployt. Task-Prompt am 26.11. angepasst (Domain-Radar pausiert, 2 Websuchen nur im Hauptfenster Prognose -6 bis +1 Monat, sonst 1)
 
+## Stand 15.12.2026: Reiter «Bauland» (LIVE)
+- Route `/bauland`, Nav-Eintrag Desktop; auf dem Handy kein eigener Tab, Umschalter «Steuern | Bauland» oben auf beiden Seiten (Tab «Steuern» ist auch auf `/bauland` aktiv). Keine DB-Änderung
+- Dateien: `src/pages/Bauland.tsx`, `src/components/GemeindeKarte.tsx` (generische Gemeindekarte im Stil der Steuern-Karte, Färbung und Tooltip per Prop, startet auf die Fokus-Gemeinden gezoomt), `src/lib/baulandkarte.ts`, `src/data/bauland.ts` (Daten von Hand, recherchiert 15.12.2026)
+- Nur Uster, Stäfa, Rapperswil-Jona (Entscheid Remo: Recherche aufwändig). Übrige Gemeinden grau «nicht recherchiert»
+- Werte: ZH = Statistisches Amt Kanton Zürich, Handänderungsstatistik (Median, 25/75 %, Fälle, 2016 bis 2025, via heimster.ch; CSV von statistik.zh.ch ist aus der Sandbox und per WebFetch gesperrt). SG = keine öffentliche Gemeindestatistik, Rapperswil-Jona als Schätzung 2'800 CHF/m² (2'300 bis 3'300) aus Angeboten (Frohbergstrasse 77: 2'902, Jona 2 Parzellen: 3'198) und Grundbuchamt 2016 (W3/W4 1'700 bis 2'500)
+- Umschalter: Ø 3 Jahre (gewichtet nach Fällen, Standard), Neustes Jahr, Landpreis Parzelle (Eingabe m², Standard 400, plus Gesamtbudget, Standard 2.25 Mio., beides in localStorage `primmo.bauland`). Feste Farbstufen 2'000/2'400/2'800/3'200/3'600 CHF/m²
+- Tabellen: Vergleich (inkl. Veränderung vs. Ø 2016 bis 2018, Land für Parzelle, Rest Budget), Verlauf 2016 bis 2025, aktuelle Angebote (u.a. Winikerstrasse Uster 382 m², CHF 1.25 Mio. = 3'272/m²)
+- Nachführen: neue Jahreswerte bzw. Angebote direkt in `src/data/bauland.ts`; weitere Gemeinden = neuer Eintrag in `BAULAND` (BFS-Nummer aus `public/geo/steuern-region.json`)
+
 ## Noch zu tun (nächste Session)
 0. Neubau-Frühwarnung live schalten: "Freigabe" für Migration `20261126_neubau_fruehwarnung.sql` und Deploy `domain-radar` + `baugesuche-abruf`, dann Tests (siehe Abschnitt 26.11.) und optional SG-Backfill seit 01.05.2026 mit `protokoll: true`
 1. Live-Test nach Deploy: Inserat öffnen, Zins effektiv ändern (speichert mit 400 ms Verzögerung), Pensum ändern, Ampel in der Übersicht prüfen
