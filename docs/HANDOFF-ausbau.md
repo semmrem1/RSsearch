@@ -92,6 +92,8 @@ Alle Verbesserungsvorschläge, die Budgetrechnung und der «Entscheid auf einen 
 - Hinweis: Dieselbe Statistik ergibt für Uster 2023 bis 2025 gepoolt 3358 (11 Fälle) und für Stäfa 3324 (12 Fälle); in `landpreise` stehen weiter 2437 bzw. 3451 (Ø der Jahreswerte via heimster.ch). Nicht geändert, Entscheid Remo offen
 - Reiter «Bauland»: `src/data/bauland.ts` mit den 12 neuen Gemeinden (Feld `pool` = gepoolter Median, ersetzt den Ø 3 Jahre), `src/lib/baulandkarte.ts` nutzt `pool`
 - Eigentümer SZ: WebGIS Kanton Schwyz `https://map.geo.sz.ch/s/sz_webgis_SmNMxL` (Parzellennummer suchen, anklicken, «Eigentumsinformation», Captcha; kein Stockwerkeigentum), rechtsgültig: Grundbuchamt Höfe bzw. March (Lachen). In `eigentuemerAbfrage()` (`src/lib/parzellen.ts`)
+- Lauf 16.12.: 3755 Kandidaten total (408 unbebaut, 2635 Abbruch, 712 Abparzellierung), 2592 neu; Uster, Stäfa, RJ unverändert
+- pg_net blieb beim Laden einmal stehen (Queue nicht abgearbeitet, keine neuen Antworten in `net._http_response`): `select net.worker_restart();`, abgebrochene Kette mit `{ bfs, schicht, von: <letzte Kachel> }` neu starten
 - `geo-probe` v3: zusätzlich Host sz.ch und Option `xlsx: true, zeilen: <Regex>` (liest XLSX mit SheetJS und gibt passende Zeilen zurück)
 
 ## Noch zu tun (nächste Session)
