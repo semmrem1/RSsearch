@@ -1,6 +1,9 @@
 /**
- * Baulandpreise (CHF pro m² Grundstück, unüberbautes Wohnbauland) für Uster, Stäfa und Rapperswil-Jona.
- * Recherchiert am 15.12.2026. Nur diese drei Gemeinden, weil die Recherche pro Gemeinde aufwändig ist.
+ * Baulandpreise (CHF pro m² Grundstück, unüberbautes Wohnbauland) für die Gemeinden im Parzellen-Radar.
+ * Uster, Stäfa, Rapperswil-Jona recherchiert am 15.12.2026; Pfäffikon ZH, Meilen bis Hombrechtikon und Horgen bis Lachen SZ
+ * am 16.12.2026 (ZH: Statistisches Amt, «Effektive Quadratmeterpreise von Wohnbauland pro Gemeinde», Stand 2025/Q4,
+ * Median über 3 bzw. 5 Jahre gepoolt; SZ: Schätzung aus den Richtwerten der Steuerverwaltung 2023).
+ * Die Werte für die Parzellen-Auswertung stehen zusätzlich in der Tabelle public.landpreise (gleiche Zahlen).
  *
  * ZH: Statistisches Amt Kanton Zürich, Handänderungsstatistik (Freihandverkäufe Wohn- und Mischzonen,
  *     Median mit 25 % / 75 %, provisorisch für die letzten 3 Jahre), abgerufen über heimster.ch.
@@ -20,6 +23,8 @@ export interface BaulandGemeinde {
   reihe: BaulandJahr[];
   /** Nur bei Schätzung: Mittelwert und Spanne */
   schaetzung?: { wert: number; von: number; bis: number; stand: string };
+  /** Median über mehrere Jahre gepoolt (Statistisches Amt ZH), ersetzt den Ø 3 Jahre bei wenigen Fällen pro Jahr */
+  pool?: { wert: number; zeitraum: string; faelle: number; q25: number | null; q75: number | null };
   herleitung: string;
   quelle: string;
   quelle_url: string;
@@ -39,7 +44,7 @@ export interface BaulandAngebot {
   stand: string;
 }
 
-export const BAULAND_STAND = '15.12.2026';
+export const BAULAND_STAND = '16.12.2026';
 
 /** Kanton Zürich, Bauland pro m² Grundstück (Vergleichswert auf heimster.ch, Statistisches Amt Kanton Zürich) */
 export const KANTON_ZH_M2 = 1742;
@@ -97,6 +102,181 @@ export const BAULAND: BaulandGemeinde[] = [
     herleitung: 'Der Kanton St. Gallen veröffentlicht keine Baulandpreise pro Gemeinde. Schätzung aus den aktuellen Angeboten (Frohbergstrasse 77: CHF 2\'902/m², zwei Parzellen in Jona: CHF 3\'198/m², Angebotspreise liegen meist etwas über dem Abschluss) und dem Marktwert laut Grundbuchamt Rapperswil-Jona von 2016 (W3/W4: CHF 1\'700 bis 2\'500/m²), hochgerechnet mit der Entwicklung in den Zürcher Vergleichsgemeinden. Altstadt Rapperswil laut Stadt bis CHF 4\'500/m² (2019).',
     quelle: 'Schätzung PRimmo aus Angeboten homegate.ch (Dez. 2026), Stadt Rapperswil-Jona «Preisgünstiger Wohnraum» (2016), nau.ch (2019)',
     quelle_url: 'https://www.rapperswil-jona.ch/_docn/1841854/Bericht_Preisgunstiger_Wohnraum.pdf',
+  },
+  {
+    bfs: 177,
+    name: 'Pfäffikon ZH',
+    kanton: 'ZH',
+    art: 'statistik',
+    reihe: [
+      { jahr: 2016, median: 800, q25: null, q75: null, faelle: 4 },
+      { jahr: 2017, median: 1199, q25: null, q75: null, faelle: 4 },
+      { jahr: 2019, median: 1678, q25: null, q75: null, faelle: 7 },
+      { jahr: 2021, median: 1948, q25: null, q75: null, faelle: 6 },
+    ],
+    pool: { wert: 1800, zeitraum: '2021 bis 2025', faelle: 11, q25: 1519, q75: 2500 },
+    herleitung: 'Zu wenige Verkäufe für einen 3-Jahres-Wert; massgebend ist der Median 2021 bis 2025 zusammen (gepoolt).',
+    quelle: 'Statistisches Amt Kanton Zürich, Handänderungsstatistik (Stand 2025/Q4)',
+    quelle_url: 'https://www.zh.ch/de/planen-bauen/raumplanung/immobilienmarkt/bodenpreise.html',
+  },
+  {
+    bfs: 156,
+    name: 'Meilen',
+    kanton: 'ZH',
+    art: 'statistik',
+    reihe: [
+      { jahr: 2016, median: 1600, q25: null, q75: null, faelle: 5 },
+      { jahr: 2017, median: 2048, q25: null, q75: null, faelle: 9 },
+      { jahr: 2018, median: 2137, q25: null, q75: null, faelle: 7 },
+      { jahr: 2019, median: 1227, q25: null, q75: null, faelle: 7 },
+      { jahr: 2020, median: 1418, q25: null, q75: null, faelle: 6 },
+      { jahr: 2021, median: 2340, q25: null, q75: null, faelle: 4 },
+      { jahr: 2022, median: 4555, q25: null, q75: null, faelle: 4 },
+      { jahr: 2024, median: 4252, q25: null, q75: null, faelle: 5 },
+    ],
+    pool: { wert: 4252, zeitraum: '2023 bis 2025', faelle: 7, q25: 2081, q75: 4933 },
+    herleitung: 'Wenige Verkäufe pro Jahr; massgebend ist der Median über die Jahre 2023 bis 2025 zusammen (gepoolt). Seit 2022 deutlich höher als früher; die mittlere Hälfte der Verkäufe 2023 bis 2025 liegt zwischen ca. 2\'100 und 4\'900.',
+    quelle: 'Statistisches Amt Kanton Zürich, Handänderungsstatistik (Stand 2025/Q4)',
+    quelle_url: 'https://www.zh.ch/de/planen-bauen/raumplanung/immobilienmarkt/bodenpreise.html',
+  },
+  {
+    bfs: 159,
+    name: 'Uetikon am See',
+    kanton: 'ZH',
+    art: 'statistik',
+    reihe: [
+      { jahr: 2020, median: 3586, q25: null, q75: null, faelle: 4 },
+    ],
+    pool: { wert: 2800, zeitraum: '2021 bis 2025', faelle: 4, q25: null, q75: null },
+    herleitung: 'Zu wenige Verkäufe für einen 3-Jahres-Wert; massgebend ist der Median 2021 bis 2025 zusammen (gepoolt). Nur 4 Fälle, deshalb unsicher.',
+    quelle: 'Statistisches Amt Kanton Zürich, Handänderungsstatistik (Stand 2025/Q4)',
+    quelle_url: 'https://www.zh.ch/de/planen-bauen/raumplanung/immobilienmarkt/bodenpreise.html',
+  },
+  {
+    bfs: 155,
+    name: 'Männedorf',
+    kanton: 'ZH',
+    art: 'statistik',
+    reihe: [
+      { jahr: 2017, median: 1799, q25: null, q75: null, faelle: 6 },
+      { jahr: 2022, median: 2224, q25: null, q75: null, faelle: 7 },
+    ],
+    pool: { wert: 2315, zeitraum: '2023 bis 2025', faelle: 6, q25: 1374, q75: 3299 },
+    herleitung: 'Wenige Verkäufe pro Jahr; massgebend ist der Median über die Jahre 2023 bis 2025 zusammen (gepoolt).',
+    quelle: 'Statistisches Amt Kanton Zürich, Handänderungsstatistik (Stand 2025/Q4)',
+    quelle_url: 'https://www.zh.ch/de/planen-bauen/raumplanung/immobilienmarkt/bodenpreise.html',
+  },
+  {
+    bfs: 153,
+    name: 'Hombrechtikon',
+    kanton: 'ZH',
+    art: 'schaetzung',
+    reihe: [
+      { jahr: 2018, median: 710, q25: null, q75: null, faelle: 4 },
+      { jahr: 2020, median: 893, q25: null, q75: null, faelle: 4 },
+    ],
+    schaetzung: { wert: 1300, von: 1000, bis: 1800, stand: 'Dez. 2026' },
+    herleitung: 'Seit 2021 keine Werte (weniger als 4 Verkäufe pro Zeitraum). 2018 und 2020 lag Hombrechtikon bei 30 bis 40 % von Stäfa; hochgerechnet auf Stäfa 2023 bis 2025 (3\'324) ergibt das ca. 1\'300. Feldbach am See liegt eher darüber.',
+    quelle: 'Schätzung PRimmo aus der Handänderungsstatistik ZH (Werte 2018, 2020 und Stäfa)',
+    quelle_url: 'https://www.zh.ch/de/planen-bauen/raumplanung/immobilienmarkt/bodenpreise.html',
+  },
+  {
+    bfs: 295,
+    name: 'Horgen',
+    kanton: 'ZH',
+    art: 'statistik',
+    reihe: [
+      { jahr: 2016, median: 1815, q25: null, q75: null, faelle: 4 },
+      { jahr: 2017, median: 917, q25: null, q75: null, faelle: 4 },
+      { jahr: 2018, median: 1957, q25: null, q75: null, faelle: 6 },
+      { jahr: 2019, median: 1250, q25: null, q75: null, faelle: 4 },
+      { jahr: 2020, median: 1405, q25: null, q75: null, faelle: 8 },
+      { jahr: 2021, median: 2345, q25: null, q75: null, faelle: 8 },
+      { jahr: 2022, median: 1107, q25: null, q75: null, faelle: 5 },
+    ],
+    pool: { wert: 2000, zeitraum: '2023 bis 2025', faelle: 7, q25: 1184, q75: 4283 },
+    herleitung: 'Wenige Verkäufe pro Jahr; massgebend ist der Median über die Jahre 2023 bis 2025 zusammen (gepoolt). Die Gemeinde umfasst seit 2018 auch Hirzel (im Radar ausgeschlossen).',
+    quelle: 'Statistisches Amt Kanton Zürich, Handänderungsstatistik (Stand 2025/Q4)',
+    quelle_url: 'https://www.zh.ch/de/planen-bauen/raumplanung/immobilienmarkt/bodenpreise.html',
+  },
+  {
+    bfs: 293,
+    name: 'Wädenswil',
+    kanton: 'ZH',
+    art: 'schaetzung',
+    reihe: [
+      { jahr: 2016, median: 1844, q25: null, q75: null, faelle: 6 },
+      { jahr: 2018, median: 1610, q25: null, q75: null, faelle: 5 },
+      { jahr: 2019, median: 2525, q25: null, q75: null, faelle: 6 },
+      { jahr: 2020, median: 1845, q25: null, q75: null, faelle: 5 },
+      { jahr: 2021, median: 1700, q25: null, q75: null, faelle: 11 },
+      { jahr: 2024, median: 683, q25: null, q75: null, faelle: 12 },
+      { jahr: 2025, median: 735, q25: null, q75: null, faelle: 4 },
+    ],
+    schaetzung: { wert: 2000, von: 1600, bis: 2500, stand: 'Dez. 2026' },
+    herleitung: 'Die Statistik 2023 bis 2025 ergibt nur 820 (19 Fälle), weil seit 2019 Hütten und Schönenberg dazugehören und dort viel günstiges Land verkauft wird. Für das Seegebiet (Wädenswil, Au) gilt eher das Niveau 2016 bis 2021 (Ø ca. 1\'900) plus Teuerung: Schätzung ca. 2\'000.',
+    quelle: 'Schätzung PRimmo aus der Handänderungsstatistik ZH (2016 bis 2025)',
+    quelle_url: 'https://www.zh.ch/de/planen-bauen/raumplanung/immobilienmarkt/bodenpreise.html',
+  },
+  {
+    bfs: 138,
+    name: 'Richterswil',
+    kanton: 'ZH',
+    art: 'statistik',
+    reihe: [
+      { jahr: 2016, median: 1365, q25: null, q75: null, faelle: 4 },
+      { jahr: 2018, median: 1032, q25: null, q75: null, faelle: 4 },
+      { jahr: 2022, median: 1230, q25: null, q75: null, faelle: 5 },
+      { jahr: 2023, median: 2832, q25: null, q75: null, faelle: 5 },
+    ],
+    pool: { wert: 2832, zeitraum: '2023 bis 2025', faelle: 7, q25: 2125, q75: 2941 },
+    herleitung: 'Wenige Verkäufe pro Jahr; massgebend ist der Median über die Jahre 2023 bis 2025 zusammen (gepoolt). Die Gemeinde umfasst auch Samstagern.',
+    quelle: 'Statistisches Amt Kanton Zürich, Handänderungsstatistik (Stand 2025/Q4)',
+    quelle_url: 'https://www.zh.ch/de/planen-bauen/raumplanung/immobilienmarkt/bodenpreise.html',
+  },
+  {
+    bfs: 1323,
+    name: 'Wollerau',
+    kanton: 'SZ',
+    art: 'schaetzung',
+    reihe: [],
+    schaetzung: { wert: 3500, von: 1800, bis: 8500, stand: 'Dez. 2026' },
+    herleitung: 'Der Kanton Schwyz veröffentlicht keine Verkaufspreise pro Gemeinde. Die Steuerverwaltung gibt Richtwerte für Wohnzonen von 1\'800 bis 8\'500 (Stand 31.12.2023); Schätzung am unteren Viertel der Spanne (typische EFH-Lage ohne Seeanstoss).',
+    quelle: 'Steuerverwaltung Kanton Schwyz, Richtwerte 2023 für Baulandpreise (Wohnzone), Schätzung PRimmo',
+    quelle_url: 'https://www.sz.ch/public/upload/assets/81755/Richtwerte_2023_fuer_Baulandpreise.pdf',
+  },
+  {
+    bfs: 1322,
+    name: 'Freienbach',
+    kanton: 'SZ',
+    art: 'schaetzung',
+    reihe: [],
+    schaetzung: { wert: 2900, von: 1800, bis: 6000, stand: 'Dez. 2026' },
+    herleitung: 'Richtwerte Steuerverwaltung Schwyz für Wohnzonen in Freienbach, Pfäffikon, Bäch und Hurden: 1\'800 bis 6\'000, Wilen 1\'600 bis 5\'000 (Stand 31.12.2023). Schätzung am unteren Viertel der Spanne.',
+    quelle: 'Steuerverwaltung Kanton Schwyz, Richtwerte 2023 für Baulandpreise (Wohnzone), Schätzung PRimmo',
+    quelle_url: 'https://www.sz.ch/public/upload/assets/81755/Richtwerte_2023_fuer_Baulandpreise.pdf',
+  },
+  {
+    bfs: 1341,
+    name: 'Altendorf',
+    kanton: 'SZ',
+    art: 'schaetzung',
+    reihe: [],
+    schaetzung: { wert: 2300, von: 1600, bis: 4500, stand: 'Dez. 2026' },
+    herleitung: 'Richtwerte Steuerverwaltung Schwyz für Wohnzonen in Altendorf: 1\'600 bis 4\'500 (Stand 31.12.2023). Schätzung am unteren Viertel der Spanne.',
+    quelle: 'Steuerverwaltung Kanton Schwyz, Richtwerte 2023 für Baulandpreise (Wohnzone), Schätzung PRimmo',
+    quelle_url: 'https://www.sz.ch/public/upload/assets/81755/Richtwerte_2023_fuer_Baulandpreise.pdf',
+  },
+  {
+    bfs: 1344,
+    name: 'Lachen',
+    kanton: 'SZ',
+    art: 'schaetzung',
+    reihe: [],
+    schaetzung: { wert: 2300, von: 1600, bis: 4500, stand: 'Dez. 2026' },
+    herleitung: 'Richtwerte Steuerverwaltung Schwyz für Wohnzonen in Lachen: 1\'600 bis 4\'500 (Stand 31.12.2023). Schätzung am unteren Viertel der Spanne.',
+    quelle: 'Steuerverwaltung Kanton Schwyz, Richtwerte 2023 für Baulandpreise (Wohnzone), Schätzung PRimmo',
+    quelle_url: 'https://www.sz.ch/public/upload/assets/81755/Richtwerte_2023_fuer_Baulandpreise.pdf',
   },
 ];
 

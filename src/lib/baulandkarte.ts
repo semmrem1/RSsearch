@@ -46,13 +46,16 @@ export function baulandWerte(parzelleM2: number): BaulandWert[] {
     }
     const letztes = g.reihe[g.reihe.length - 1];
     const drei = g.reihe.slice(-3).map((j) => j.jahr);
-    const mittel = gewichtet(g, drei) as number;
-    const frueh = gewichtet(g, [2016, 2017, 2018]);
     const faelle3 = g.reihe.slice(-3).reduce((s, j) => s + j.faelle, 0);
+    // Gepoolter Median (mehrere Jahre zusammen) ist bei wenigen Verkäufen robuster als der Ø einzelner Jahre
+    const pool = g.pool !== undefined ? g.pool : null;
+    const mittel = pool !== null ? pool.wert : gewichtet(g, drei) as number;
+    const mittelText = pool !== null ? 'Median ' + pool.zeitraum + ' (gepoolt), ' + pool.faelle + ' Verkäufe' : 'Ø ' + drei[0] + ' bis ' + drei[drei.length - 1] + ', ' + faelle3 + ' Verkäufe';
+    const frueh = gewichtet(g, [2016, 2017, 2018]);
     return {
       bfs: g.bfs, name: g.name, kanton: g.kanton, art: g.art,
       aktuell: letztes.median, aktuellJahr: letztes.jahr, aktuellFaelle: letztes.faelle, von: letztes.q25, bis: letztes.q75,
-      mittel, mittelText: 'Ø ' + drei[0] + ' bis ' + drei[drei.length - 1] + ', ' + faelle3 + ' Verkäufe',
+      mittel, mittelText,
       trend: frueh !== null ? Math.round((mittel / frueh - 1) * 100) : null,
       parzelle: Math.round(mittel * parzelleM2), quelle: g.quelle, quelle_url: g.quelle_url, herleitung: g.herleitung,
     };
@@ -74,7 +77,7 @@ export function formatBauland(w: BaulandWert, mass: BaulandMass): string {
   return m2(baulandWertVon(w, mass)) + (w.art === 'schaetzung' ? ' (Schätzung)' : '');
 }
 
-/** Hell (günstig) bis dunkel (teuer), feste Grenzen, damit die drei Gemeinden vergleichbar bleiben. */
+/** Hell (günstig) bis dunkel (teuer), feste Grenzen, damit die Gemeinden vergleichbar bleiben. */
 export const BAULAND_FARBEN = ['#EAF2EC', '#C9E0CF', '#9CC6A8', '#6AA67D', '#3F8457', '#22603A'];
 export const BAULAND_GRENZEN_M2 = [2000, 2400, 2800, 3200, 3600];
 

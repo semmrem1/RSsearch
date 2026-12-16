@@ -1,13 +1,14 @@
-// Edge Function: Rohdaten für den Parzellen-Radar laden (Uster, Stäfa, Rapperswil-Jona).
-// Body: { bfs: 198 | 158 | 3340, schicht: 'parzellen' | 'gebaeude' | 'zonen' | 'gwr' | 'plz', von?: number (erste Kachel), kette?: boolean (Standard true),
+// Edge Function: Rohdaten für den Parzellen-Radar laden (Gemeinden siehe GEBIET).
+// Body: { bfs: <BFS-Nr. aus GEBIET>, schicht: 'parzellen' | 'gebaeude' | 'zonen' | 'gwr' | 'plz', von?: number (erste Kachel), kette?: boolean (Standard true),
 //         nur?: number[] (nur diese Kacheln, ohne Kette) }
 //
 // Quellen (alle offen, ohne Schlüssel):
 // - parzellen: amtliche Vermessung, Liegenschaften (geodienste.ch WFS av_0, ms:RESF)
 // - gebaeude:  amtliche Vermessung, Bodenbedeckung Art «Gebaeude» (ms:LCSF, mit GWR_EGID)
-// - zonen:     ZH: Zonenplan mit Überbauungsstand (maps.zh.ch OGDZHWFS, ogd-0066); SG: Nutzungsplanung Grundnutzung (geodienste.ch npl)
+// - zonen:     ZH: Zonenplan mit Überbauungsstand (maps.zh.ch OGDZHWFS, ogd-0066); SG und SZ: Nutzungsplanung Grundnutzung (geodienste.ch npl)
 // - gwr:       Gebäude- und Wohnungsregister (api3.geo.admin.ch identify, Layer ch.bfs.gebaeude_wohnungs_register)
-// - plz:       Ortschaften, die ausgeschlossen werden (Uster: 8606 Nänikon, 8615 Wermatswil)
+// - plz:       Ortschaften, die ausgeschlossen werden (Uster: 8606 Nänikon, 8615 Wermatswil; Horgen: 8816 Hirzel;
+//              Wädenswil: 8824 Schönenberg, 8825 Hütten)
 // Die Gemeinde wird in Kacheln à 600 m geladen, eine Kachel pro Aufruf (CPU-Limit). Danach ruft sich die Funktion über
 // public.edge_aufruf mit der nächsten Kachel selbst wieder auf. Auswertung danach: select public.parzellen_analysieren();
 import { admin, berechtigt, cors, json, leseBody } from './auth.ts';
@@ -18,12 +19,26 @@ const KACHEL = 600;
 const KACHELN_PRO_AUFRUF = 1;
 
 /** Grosszügige Umrisse der Gemeinden (LV95). Gefiltert wird danach über die BFS-Nummer der Objekte. */
-const GEBIET: Record<number, { name: string; bbox: [number, number, number, number]; kanton: 'ZH' | 'SG' }> = {
+const GEBIET: Record<number, { name: string; bbox: [number, number, number, number]; kanton: 'ZH' | 'SG' | 'SZ' }> = {
   198: { name: 'Uster', bbox: [2692500, 1240000, 2701500, 1249500], kanton: 'ZH' },
   158: { name: 'Stäfa', bbox: [2694000, 1229500, 2702000, 1237000], kanton: 'ZH' },
   3340: { name: 'Rapperswil-Jona', bbox: [2702500, 1228500, 2714500, 1236500], kanton: 'SG' },
+  // Ausbau 16.12.2026: Pfäffikon ZH, rechtes Ufer Meilen bis Rapperswil, linkes Ufer Horgen bis Lachen SZ
+  // (Umrisse aus swissBOUNDARIES3D, auf 100 m gerundet und etwas vergrössert)
+  177: { name: 'Pfäffikon ZH', bbox: [2699100, 1243800, 2706000, 1251100], kanton: 'ZH' },
+  156: { name: 'Meilen', bbox: [2688600, 1235200, 2694200, 1239700], kanton: 'ZH' },
+  159: { name: 'Uetikon am See', bbox: [2692900, 1234800, 2695300, 1237800], kanton: 'ZH' },
+  155: { name: 'Männedorf', bbox: [2693800, 1233500, 2696700, 1236700], kanton: 'ZH' },
+  153: { name: 'Hombrechtikon', bbox: [2697700, 1232200, 2703800, 1236400], kanton: 'ZH' },
+  295: { name: 'Horgen', bbox: [2683000, 1228200, 2690500, 1236400], kanton: 'ZH' },
+  293: { name: 'Wädenswil', bbox: [2689100, 1223800, 2695100, 1234200], kanton: 'ZH' },
+  138: { name: 'Richterswil', bbox: [2692700, 1226400, 2696600, 1230700], kanton: 'ZH' },
+  1323: { name: 'Wollerau', bbox: [2694100, 1224700, 2697700, 1228800], kanton: 'SZ' },
+  1322: { name: 'Freienbach', bbox: [2697200, 1225500, 2703800, 1231000], kanton: 'SZ' },
+  1341: { name: 'Altendorf', bbox: [2702700, 1220700, 2707600, 1228800], kanton: 'SZ' },
+  1344: { name: 'Lachen', bbox: [2706400, 1226800, 2708700, 1229200], kanton: 'SZ' },
 };
-const PLZ_AUS: Record<number, number[]> = { 198: [8606, 8615] };
+const PLZ_AUS: Record<number, number[]> = { 198: [8606, 8615], 295: [8816], 293: [8824, 8825] };
 
 type Pos = number[];
 interface Geo { type: string; coordinates: unknown }
@@ -115,18 +130,47 @@ async function ladeKachel(schicht: string, bfs: number, b: number[]): Promise<{ 
         const p = f.properties;
         const abk = String(p.typ_gde_abkuerzung || '');
         const az = zahl(p.ausnuetzungsziffer_max);
-        const m = abk.match(/^[A-Z]+\d\/(\d+[.,]\d+)/);
-        const bmz = az === null && m !== null ? Number(m[1].replace(',', '.')) : null;
+        // Zwei Schreibweisen: «W2/1.5» (Geschosse/Baumassenziffer, z.B. Stäfa) und «W 1.4», «W/1.1», «W1.25», «WG 2.4»
+        // (nur Baumassenziffer, z.B. Meilen, Männedorf, Uetikon, Pfäffikon). Bei der zweiten fehlt die Geschosszahl:
+        // grobe Schätzung aus der BMZ (bis 1.8 = 2 Geschosse, bis 2.8 = 3, darüber 4)
+        const kurz = abk.replace(/\s+/g, '');
+        const m = kurz.match(/^[A-Z]+\d\/(\d+[.,]\d+)/);
+        const nurBmz = m === null ? kurz.match(/^(?:W|WG|L)\/?(\d+[.,]\d+)/) : null;
+        const bmzText = m !== null ? m[1] : nurBmz !== null ? nurBmz[1] : null;
+        const bmz = az === null && bmzText !== null ? Number(bmzText.replace(',', '.')) : null;
+        let geschosse = zahl(p.vollgeschosse_max);
+        if (geschosse === null && nurBmz !== null && bmz !== null) { geschosse = bmz <= 1.8 ? 2 : bmz <= 2.8 ? 3 : 4; }
         return {
           id: 'zh:' + String(p.geodb_oid), bfs, quelle: 'ZH ogd-0066', abk, bezeichnung: p.typ_gde_bezeichnung ? String(p.typ_gde_bezeichnung) : null,
-          wohn: /^(W|WG|L)\d/.test(abk), az, bmz, geschosse: zahl(p.vollgeschosse_max), ueberbauung: p.bclab ? String(p.bclab) : null,
+          wohn: /^(W|WG|L)\/?\d/.test(kurz), az, bmz, geschosse, ueberbauung: p.bclab ? String(p.bclab) : null,
           geom: ewkt(f.geometry), geladen_am: new Date().toISOString(),
         };
       }).filter((z) => z.geom !== null);
       return { tabelle: 'geo_zonen', zeilen };
     }
+    const kt = GEBIET[bfs].kanton;
     const j = await holeJson(wfs(NPL, 'ms:grundnutzung', b)) as { features?: Feat[] } | null;
-    const zeilen = (j !== null && j.features ? j.features : []).filter((f) => f.properties.kanton === 'SG').map((f) => {
+    const alle = j !== null && j.features ? j.features : [];
+    if (kt === 'SZ') {
+      // SZ: Gemeindebezeichnungen sind uneinheitlich («Wohnzone W2», «Wohnzone 2 Geschosse», «Landhauszone 1»),
+      // deshalb über den kantonalen Typ: 11.x = Wohnzone x, 13.x = Wohn- und Gewerbezone (Geschosse in der Bezeichnung)
+      const zeilen = alle.filter((f) => f.properties.kanton === 'SZ').map((f) => {
+        const p = f.properties;
+        const code = String(p.typ_kantonal_code || '');
+        const kant = String(p.typ_kantonal_bezeichnung || '');
+        const g = kant.match(/(\d)\s*$/);
+        const geschosse = g !== null ? Number(g[1]) : null;
+        const wohn = /^1[13]\./.test(code);
+        const abk = code.startsWith('11.') ? 'W' + (geschosse !== null ? geschosse : '') : code.startsWith('13.') ? 'WG' + (geschosse !== null ? geschosse : '') : code;
+        return {
+          id: 'sz:' + ersterPunkt(f.geometry) + ':' + String(p.typ_kommunal_code || ''), bfs, quelle: 'SZ npl Grundnutzung',
+          abk, bezeichnung: String(p.typ_kommunal_bezeichnung || kant), wohn, az: null, bmz: null, geschosse, ueberbauung: null,
+          geom: ewkt(f.geometry), geladen_am: new Date().toISOString(),
+        };
+      }).filter((z) => z.geom !== null);
+      return { tabelle: 'geo_zonen', zeilen };
+    }
+    const zeilen = alle.filter((f) => f.properties.kanton === 'SG').map((f) => {
       const p = f.properties;
       const bez = String(p.typ_kommunal_bezeichnung || '').replace(/^BauG[ _]/, '');
       const g = bez.match(/(?:^|[^\d])(\d)(?:[^\d]|$)/);

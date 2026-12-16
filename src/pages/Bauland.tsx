@@ -10,7 +10,7 @@ import type { GemeindeProps, SteuerGeo } from '../components/SteuerKarte';
 const GemeindeKarte = lazy(() => import('../components/GemeindeKarte'));
 
 const MASSE: { id: BaulandMass; label: string; hinweis: string }[] = [
-  { id: 'mittel', label: 'Ø 3 Jahre', hinweis: 'Mittel der letzten drei Jahre, gewichtet nach Anzahl Verkäufen. Robuster als ein einzelnes Jahr, weil pro Gemeinde nur wenige Parzellen pro Jahr verkauft werden.' },
+  { id: 'mittel', label: 'Ø 3 Jahre', hinweis: 'Mittel der letzten drei Jahre, gewichtet nach Anzahl Verkäufen. Robuster als ein einzelnes Jahr, weil pro Gemeinde nur wenige Parzellen pro Jahr verkauft werden. Bei sehr wenigen Verkäufen gilt der Median über 3 bzw. 5 Jahre zusammen (gepoolt, Statistik Kanton Zürich).' },
   { id: 'aktuell', label: 'Neustes Jahr', hinweis: 'Median der effektiv bezahlten Preise im neusten Jahr der Statistik (ZH: 2025, provisorisch). Bei wenigen Verkäufen stark zufallsabhängig.' },
   { id: 'parzelle', label: 'Landpreis Parzelle', hinweis: 'Landpreis für die eingegebene Parzellengrösse (Basis Ø 3 Jahre) und was vom Budget für Bau, Umgebung und Nebenkosten bleibt.' },
 ];
@@ -99,7 +99,7 @@ export default function Bauland() {
       <div className="page-head">
         <div>
           <h1>Bauland</h1>
-          <p className="sub">Preise pro m² Grundstück für unüberbautes Wohnbauland in Uster, Stäfa und Rapperswil-Jona. Hell = günstig, dunkel = teuer. Über eine Gemeinde fahren (auf dem Handy antippen) zeigt den genauen Wert.</p>
+          <p className="sub">Preise pro m² Grundstück für unüberbautes Wohnbauland in den Gemeinden des Parzellen-Radars (Uster, Pfäffikon ZH, Meilen bis Rapperswil-Jona, Horgen bis Lachen SZ). Hell = günstig, dunkel = teuer. Über eine Gemeinde fahren (auf dem Handy antippen) zeigt den genauen Wert.</p>
         </div>
         <nav className="seg" aria-label="Gemeindevergleich">
           <NavLink to="/steuern">Steuern</NavLink>
@@ -201,7 +201,7 @@ export default function Bauland() {
             </tbody>
           </table>
         </div>
-        <p className="xs muted" style={{ padding: '12px 22px 16px', margin: 0 }}>Für Rapperswil-Jona gibt es keine öffentliche Zeitreihe (Kanton St. Gallen publiziert keine Baulandpreise pro Gemeinde).</p>
+        <p className="xs muted" style={{ padding: '12px 22px 16px', margin: 0 }}>Für Rapperswil-Jona und die Schwyzer Gemeinden gibt es keine öffentliche Zeitreihe (St. Gallen und Schwyz publizieren keine Verkaufspreise pro Gemeinde; Schwyz: Richtwerte der Steuerverwaltung). «–» = weniger als 4 Verkäufe, aus Datenschutzgründen nicht ausgewiesen.</p>
       </section>
 
       <section className="card">

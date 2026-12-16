@@ -325,7 +325,7 @@ export default function Parzellen() {
       <div className="page-head">
         <div>
           <h1>Parzellen</h1>
-          <p className="sub">Bauland-Opportunitäten in Uster (ohne Nänikon und Wermatswil), Stäfa (mit Uerikon) und Rapperswil-Jona, aus amtlicher Vermessung, Zonenplan und Gebäuderegister. Ziel: eine Parzelle für ein EFH mit 5.5 Zi für ca. CHF 1 Mio.</p>
+          <p className="sub">Bauland-Opportunitäten in Uster (ohne Nänikon und Wermatswil), Pfäffikon ZH, am rechten Ufer von Meilen bis Rapperswil-Jona (inkl. Uerikon und Feldbach) und am linken Ufer von Horgen bis Lachen SZ (ohne Hirzel, Hütten und Schönenberg), aus amtlicher Vermessung, Zonenplan und Gebäuderegister. Ziel: eine Parzelle für ein EFH mit 5.5 Zi für ca. CHF 1 Mio.</p>
         </div>
         <nav className="seg" aria-label="Radar">
           <NavLink to="/radar">Neubauprojekte</NavLink>
@@ -407,8 +407,8 @@ export default function Parzellen() {
       <section className="card" style={{ padding: '14px 22px' }}>
         <div className="xs muted" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span>{TYPEN.map((t) => t.name + ': ' + t.hinweis).join(' ')}</span>
-          <span>Platz für ein EFH: Ausnützung × Fläche mind. 140 m² Geschossfläche (ZH mit AZ), Baumasse × Fläche mind. 600 m³ (ZH mit BMZ, z.B. Stäfa), sonst mind. 350 m² (Rapperswil-Jona). Nur Wohnzonen mit höchstens 3 Geschossen. Landwert = Fläche × Ø-Landpreis der Gemeinde, grobe Schätzung ohne Lage, Hang und Aussicht.</span>
-          <span>Quellen: amtliche Vermessung (geodienste.ch), Zonenplan mit Überbauungsstand Kanton Zürich, Nutzungsplanung Kanton St. Gallen, Gebäude- und Wohnungsregister (BFS). Eigentümer stehen nicht in diesen Daten: pro Parzelle einzeln beim Grundbuch abfragen.</span>
+          <span>Platz für ein EFH: Ausnützung × Fläche mind. 140 m² Geschossfläche (ZH mit AZ), Baumasse × Fläche mind. 600 m³ (ZH mit BMZ, z.B. Stäfa), sonst mind. 350 m² (Rapperswil-Jona, Kanton Schwyz). Nur Wohnzonen mit höchstens 3 Geschossen. Landwert = Fläche × Ø-Landpreis der Gemeinde, grobe Schätzung ohne Lage, Hang und Aussicht.</span>
+          <span>Quellen: amtliche Vermessung (geodienste.ch), Zonenplan mit Überbauungsstand Kanton Zürich, Nutzungsplanung Kantone St. Gallen und Schwyz (geodienste.ch), Gebäude- und Wohnungsregister (BFS). Eigentümer stehen nicht in diesen Daten: pro Parzelle einzeln beim Grundbuch abfragen.</span>
         </div>
       </section>
     </>

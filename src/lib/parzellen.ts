@@ -85,10 +85,21 @@ export function kartenLink(p: Parzelle): string | null {
   return 'https://map.geo.admin.ch/#/map?lang=de&swisssearch=' + p.lat.toFixed(6) + ',' + p.lng.toFixed(6) + '&layers=ch.kantone.cadastralwebmap-farbe&bgLayer=ch.swisstopo.swissimage';
 }
 
+/** Gemeinden im Kanton Schwyz im Parzellen-Radar (Wollerau, Freienbach, Altendorf, Lachen) */
+const SZ_GEMEINDEN = [1323, 1322, 1341, 1344];
+
 /** Wo man die Eigentümerschaft erfährt (grundstücksbezogene Einzelabfrage, Art. 970 ZGB) */
 export function eigentuemerAbfrage(p: Parzelle): { text: string; url: string } {
   if (p.bfs === 3340) {
     return { text: 'Grundbuchamt Rapperswil-Jona (telefonisch oder schriftlich, Parzelle ' + (p.nummer || '?') + ', EGRID ' + p.egrid + ')', url: 'https://www.rapperswil-jona.ch/' };
+  }
+  if (SZ_GEMEINDEN.includes(p.bfs)) {
+    // Kanton Schwyz: Eigentümerabfrage im WebGIS (Parzellennummer suchen, Parzelle anklicken, Link «Eigentumsinformation», Captcha)
+    const amt = p.bfs === 1341 || p.bfs === 1344 ? 'Grundbuchamt March (Lachen)' : 'Grundbuchamt Höfe';
+    return {
+      text: 'WebGIS Kanton Schwyz: Parzelle ' + (p.nummer || '?') + ' in ' + p.gemeinde + ' suchen, anklicken, «Eigentumsinformation» öffnen (Captcha). Stockwerkeigentum und rechtsgültige Angaben: ' + amt,
+      url: 'https://map.geo.sz.ch/s/sz_webgis_SmNMxL',
+    };
   }
   // Direkt die Eigentümerauskunft des Kantons für diese Parzelle (gleiche Seite wie aus dem GIS-Browser)
   return {
