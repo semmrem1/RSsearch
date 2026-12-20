@@ -100,6 +100,14 @@ Alle Verbesserungsvorschläge, die Budgetrechnung und der «Entscheid auf einen 
 - Oberrieden (137) ergänzt, damit 16 Gemeinden: `parzellen-laden` v8 (`GEBIET`), Migration `20261220_parzellen_oberrieden.sql`, Landpreis 3733 CHF/m² (Statistisches Amt, Median 2023 bis 2025 gepoolt, 7 Fälle), Reiter «Bauland» ergänzt
 - Lauf 20.12.: 3796 Kandidaten total, 41 neu, alle in Oberrieden (3 unbebaut, 34 Abbruch, 4 Abparzellierung). Keine im Budget, 4 Abbruchobjekte knapp. Parzellen über CHF 2 Mio. Landwert (in Oberrieden ab ca. 535 m²) erscheinen wie überall nicht
 
+## Stand 20.12.2026: Baucheck-Rating für unbebaute Parzellen (LIVE)
+- Alle 411 unbebauten (grünen) Parzellen haben ein Rating 1 bis 100: Auf jede Parzelle wird rechnerisch ein EFH gesetzt. Abzüge: Grenzabstand klein/gross, Strassenabstand (ZH 6 m, SZ/SG 4 m angenommen), Baulinien, Waldabstand, Gewässerraum, Ausnützung (AZ/BMZ)
+- Unter 75 m² pro Geschoss, bereits Wohnhaus im GWR oder gemeinsame Fläche: Rating unter 10 (Vorgabe Remo). Sonst Haus 35, Spielraum 20, Form 15, Garten 10, Budget 15, Baureife 5
+- Tabelle `parzellen_baucheck` (Migration `20261220_parzellen_baucheck.sql`), Trigger `parzellen_baucheck_score` übersteuert `score` und `score_detail`, auch nach `parzellen_analysieren()`. `score_detail.haus` enthält Beispielhaus und Baubereich (GeoJSON), die Karte zeichnet beides
+- Ergebnis 20.12.: 237 unter 10 (davon 58 bereits mit Wohnhaus im GWR), 67 ab 80, 21 Grenzfälle
+- Grenzabstände belegt: Horgen, Wädenswil (alte und neue BZO), Stäfa, Richterswil, Pfäffikon ZH, Uster W2/40. Angenommen: übrige Uster-Zonen, Meilen, Uetikon, Männedorf, Hombrechtikon, Oberrieden, SZ, Rapperswil-Jona (Regeln in `scripts/baucheck/rechnen.py`, Funktion `regel`)
+- Neu rechnen: ÖREB-Auszüge und Bodenbedeckung per pg_net laden (Kanton ZH höchstens ca. 30 pro Minute, sonst 429), exportieren, `rechnen.py`, `export.py`, Tabelle upserten. Neue Parzellen ohne Baucheck behalten den alten Score
+
 ## Noch zu tun (nächste Session)
 0. Neubau-Frühwarnung live schalten: "Freigabe" für Migration `20261126_neubau_fruehwarnung.sql` und Deploy `domain-radar` + `baugesuche-abruf`, dann Tests (siehe Abschnitt 26.11.) und optional SG-Backfill seit 01.05.2026 mit `protokoll: true`
 1. Live-Test nach Deploy: Inserat öffnen, Zins effektiv ändern (speichert mit 400 ms Verzögerung), Pensum ändern, Ampel in der Übersicht prüfen
