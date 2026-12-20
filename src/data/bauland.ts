@@ -1,7 +1,7 @@
 /**
  * Baulandpreise (CHF pro m² Grundstück, unüberbautes Wohnbauland) für die Gemeinden im Parzellen-Radar.
  * Uster, Stäfa, Rapperswil-Jona recherchiert am 15.12.2026; Pfäffikon ZH, Meilen bis Hombrechtikon und Horgen bis Lachen SZ
- * am 16.12.2026 (ZH: Statistisches Amt, «Effektive Quadratmeterpreise von Wohnbauland pro Gemeinde», Stand 2025/Q4,
+ * am 16.12.2026, Oberrieden am 20.12.2026 (ZH: Statistisches Amt, «Effektive Quadratmeterpreise von Wohnbauland pro Gemeinde», Stand 2025/Q4,
  * Median über 3 bzw. 5 Jahre gepoolt; SZ: Schätzung aus den Richtwerten der Steuerverwaltung 2023).
  * Die Werte für die Parzellen-Auswertung stehen zusätzlich in der Tabelle public.landpreise (gleiche Zahlen).
  *
@@ -44,7 +44,7 @@ export interface BaulandAngebot {
   stand: string;
 }
 
-export const BAULAND_STAND = '16.12.2026';
+export const BAULAND_STAND = '20.12.2026';
 
 /** Kanton Zürich, Bauland pro m² Grundstück (Vergleichswert auf heimster.ch, Statistisches Amt Kanton Zürich) */
 export const KANTON_ZH_M2 = 1742;
@@ -178,6 +178,20 @@ export const BAULAND: BaulandGemeinde[] = [
     schaetzung: { wert: 1300, von: 1000, bis: 1800, stand: 'Dez. 2026' },
     herleitung: 'Seit 2021 keine Werte (weniger als 4 Verkäufe pro Zeitraum). 2018 und 2020 lag Hombrechtikon bei 30 bis 40 % von Stäfa; hochgerechnet auf Stäfa 2023 bis 2025 (3\'324) ergibt das ca. 1\'300. Feldbach am See liegt eher darüber.',
     quelle: 'Schätzung PRimmo aus der Handänderungsstatistik ZH (Werte 2018, 2020 und Stäfa)',
+    quelle_url: 'https://www.zh.ch/de/planen-bauen/raumplanung/immobilienmarkt/bodenpreise.html',
+  },
+  {
+    bfs: 137,
+    name: 'Oberrieden',
+    kanton: 'ZH',
+    art: 'statistik',
+    reihe: [
+      { jahr: 2020, median: 2370, q25: 615, q75: 3276, faelle: 5 },
+      { jahr: 2023, median: 4000, q25: 3733, q75: 4269, faelle: 5 },
+    ],
+    pool: { wert: 3733, zeitraum: '2023 bis 2025', faelle: 7, q25: 3360, q75: 4135 },
+    herleitung: 'Wenige Verkäufe pro Jahr; massgebend ist der Median über die Jahre 2023 bis 2025 zusammen (gepoolt).',
+    quelle: 'Statistisches Amt Kanton Zürich, Handänderungsstatistik (Stand 2025/Q4)',
     quelle_url: 'https://www.zh.ch/de/planen-bauen/raumplanung/immobilienmarkt/bodenpreise.html',
   },
   {

@@ -96,6 +96,10 @@ Alle Verbesserungsvorschläge, die Budgetrechnung und der «Entscheid auf einen 
 - pg_net blieb beim Laden einmal stehen (Queue nicht abgearbeitet, keine neuen Antworten in `net._http_response`): `select net.worker_restart();`, abgebrochene Kette mit `{ bfs, schicht, von: <letzte Kachel> }` neu starten
 - `geo-probe` v3: zusätzlich Host sz.ch und Option `xlsx: true, zeilen: <Regex>` (liest XLSX mit SheetJS und gibt passende Zeilen zurück)
 
+## Stand 20.12.2026: Oberrieden im Parzellen-Radar (LIVE)
+- Oberrieden (137) ergänzt, damit 16 Gemeinden: `parzellen-laden` v8 (`GEBIET`), Migration `20261220_parzellen_oberrieden.sql`, Landpreis 3733 CHF/m² (Statistisches Amt, Median 2023 bis 2025 gepoolt, 7 Fälle), Reiter «Bauland» ergänzt
+- Lauf 20.12.: 3796 Kandidaten total, 41 neu, alle in Oberrieden (3 unbebaut, 34 Abbruch, 4 Abparzellierung). Keine im Budget, 4 Abbruchobjekte knapp. Parzellen über CHF 2 Mio. Landwert (in Oberrieden ab ca. 535 m²) erscheinen wie überall nicht
+
 ## Noch zu tun (nächste Session)
 0. Neubau-Frühwarnung live schalten: "Freigabe" für Migration `20261126_neubau_fruehwarnung.sql` und Deploy `domain-radar` + `baugesuche-abruf`, dann Tests (siehe Abschnitt 26.11.) und optional SG-Backfill seit 01.05.2026 mit `protokoll: true`
 1. Live-Test nach Deploy: Inserat öffnen, Zins effektiv ändern (speichert mit 400 ms Verzögerung), Pensum ändern, Ampel in der Übersicht prüfen

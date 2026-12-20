@@ -31,6 +31,7 @@ const GEBIET: Record<number, { name: string; bbox: [number, number, number, numb
   155: { name: 'Männedorf', bbox: [2693800, 1233500, 2696700, 1236700], kanton: 'ZH' },
   153: { name: 'Hombrechtikon', bbox: [2697700, 1232200, 2703800, 1236400], kanton: 'ZH' },
   295: { name: 'Horgen', bbox: [2683000, 1228200, 2690500, 1236400], kanton: 'ZH' },
+  137: { name: 'Oberrieden', bbox: [2684000, 1234800, 2688200, 1238400], kanton: 'ZH' }, // 20.12.2026
   293: { name: 'Wädenswil', bbox: [2689100, 1223800, 2695100, 1234200], kanton: 'ZH' },
   138: { name: 'Richterswil', bbox: [2692700, 1226400, 2696600, 1230700], kanton: 'ZH' },
   1323: { name: 'Wollerau', bbox: [2694100, 1224700, 2697700, 1228800], kanton: 'SZ' },

@@ -99,7 +99,7 @@ export default function Bauland() {
       <div className="page-head">
         <div>
           <h1>Bauland</h1>
-          <p className="sub">Preise pro m² Grundstück für unüberbautes Wohnbauland in den Gemeinden des Parzellen-Radars (Uster, Pfäffikon ZH, Meilen bis Rapperswil-Jona, Horgen bis Lachen SZ). Hell = günstig, dunkel = teuer. Über eine Gemeinde fahren (auf dem Handy antippen) zeigt den genauen Wert.</p>
+          <p className="sub">Preise pro m² Grundstück für unüberbautes Wohnbauland in den Gemeinden des Parzellen-Radars (Uster, Pfäffikon ZH, Meilen bis Rapperswil-Jona, Oberrieden bis Lachen SZ). Hell = günstig, dunkel = teuer. Über eine Gemeinde fahren (auf dem Handy antippen) zeigt den genauen Wert.</p>
         </div>
         <nav className="seg" aria-label="Gemeindevergleich">
           <NavLink to="/steuern">Steuern</NavLink>
