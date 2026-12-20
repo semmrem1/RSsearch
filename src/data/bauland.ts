@@ -1,6 +1,6 @@
 /**
  * Baulandpreise (CHF pro m² Grundstück, unüberbautes Wohnbauland) für die Gemeinden im Parzellen-Radar.
- * Uster, Stäfa, Rapperswil-Jona recherchiert am 15.12.2026; Pfäffikon ZH, Meilen bis Hombrechtikon und Horgen bis Lachen SZ
+ * Uster, Stäfa, Rapperswil-Jona recherchiert am 15.12.2026; Pfäffikon ZH, Meilen bis Männedorf und Horgen bis Lachen SZ
  * am 16.12.2026, Oberrieden am 20.12.2026 (ZH: Statistisches Amt, «Effektive Quadratmeterpreise von Wohnbauland pro Gemeinde», Stand 2025/Q4,
  * Median über 3 bzw. 5 Jahre gepoolt; SZ: Schätzung aus den Richtwerten der Steuerverwaltung 2023).
  * Die Werte für die Parzellen-Auswertung stehen zusätzlich in der Tabelle public.landpreise (gleiche Zahlen).
@@ -164,20 +164,6 @@ export const BAULAND: BaulandGemeinde[] = [
     pool: { wert: 2315, zeitraum: '2023 bis 2025', faelle: 6, q25: 1374, q75: 3299 },
     herleitung: 'Wenige Verkäufe pro Jahr; massgebend ist der Median über die Jahre 2023 bis 2025 zusammen (gepoolt).',
     quelle: 'Statistisches Amt Kanton Zürich, Handänderungsstatistik (Stand 2025/Q4)',
-    quelle_url: 'https://www.zh.ch/de/planen-bauen/raumplanung/immobilienmarkt/bodenpreise.html',
-  },
-  {
-    bfs: 153,
-    name: 'Hombrechtikon',
-    kanton: 'ZH',
-    art: 'schaetzung',
-    reihe: [
-      { jahr: 2018, median: 710, q25: null, q75: null, faelle: 4 },
-      { jahr: 2020, median: 893, q25: null, q75: null, faelle: 4 },
-    ],
-    schaetzung: { wert: 1300, von: 1000, bis: 1800, stand: 'Dez. 2026' },
-    herleitung: 'Seit 2021 keine Werte (weniger als 4 Verkäufe pro Zeitraum). 2018 und 2020 lag Hombrechtikon bei 30 bis 40 % von Stäfa; hochgerechnet auf Stäfa 2023 bis 2025 (3\'324) ergibt das ca. 1\'300. Feldbach am See liegt eher darüber.',
-    quelle: 'Schätzung PRimmo aus der Handänderungsstatistik ZH (Werte 2018, 2020 und Stäfa)',
     quelle_url: 'https://www.zh.ch/de/planen-bauen/raumplanung/immobilienmarkt/bodenpreise.html',
   },
   {

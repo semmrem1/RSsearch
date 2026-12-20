@@ -108,6 +108,9 @@ Alle Verbesserungsvorschläge, die Budgetrechnung und der «Entscheid auf einen 
 - Grenzabstände belegt: Horgen, Wädenswil (alte und neue BZO), Stäfa, Richterswil, Pfäffikon ZH, Uster W2/40. Angenommen: übrige Uster-Zonen, Meilen, Uetikon, Männedorf, Hombrechtikon, Oberrieden, SZ, Rapperswil-Jona (Regeln in `scripts/baucheck/rechnen.py`, Funktion `regel`)
 - Neu rechnen: ÖREB-Auszüge und Bodenbedeckung per pg_net laden (Kanton ZH höchstens ca. 30 pro Minute, sonst 429), exportieren, `rechnen.py`, `export.py`, Tabelle upserten. Neue Parzellen ohne Baucheck behalten den alten Score
 
+## Stand 20.12.2026: Hombrechtikon ausgeschlossen (Wunsch Remo)
+- `landpreise.m2_preis = 0` für 153 (Auswertung überspringt die Gemeinde), alle Parzellen `aktiv = false`, Status `neu` (damit ausgeblendet, nichts gelöscht; Eigentümer 375 und 7727 bleiben gespeichert). Reiter «Bauland» ohne Hombrechtikon. Zurückholen: m2_preis 1300 setzen, `parzellen_analysieren()`
+
 ## Noch zu tun (nächste Session)
 0. Neubau-Frühwarnung live schalten: "Freigabe" für Migration `20261126_neubau_fruehwarnung.sql` und Deploy `domain-radar` + `baugesuche-abruf`, dann Tests (siehe Abschnitt 26.11.) und optional SG-Backfill seit 01.05.2026 mit `protokoll: true`
 1. Live-Test nach Deploy: Inserat öffnen, Zins effektiv ändern (speichert mit 400 ms Verzögerung), Pensum ändern, Ampel in der Übersicht prüfen

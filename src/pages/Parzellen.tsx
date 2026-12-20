@@ -328,7 +328,7 @@ export default function Parzellen() {
       <div className="page-head">
         <div>
           <h1>Parzellen</h1>
-          <p className="sub">Bauland-Opportunitäten in Uster (ohne Nänikon und Wermatswil), Pfäffikon ZH, am rechten Ufer von Meilen bis Rapperswil-Jona (inkl. Uerikon und Feldbach) und am linken Ufer von Oberrieden bis Lachen SZ (ohne Hirzel, Hütten und Schönenberg), aus amtlicher Vermessung, Zonenplan und Gebäuderegister. Ziel: eine Parzelle für ein EFH mit 5.5 Zi für ca. CHF 1 Mio.</p>
+          <p className="sub">Bauland-Opportunitäten in Uster (ohne Nänikon und Wermatswil), Pfäffikon ZH, am rechten Ufer von Meilen bis Rapperswil-Jona (inkl. Uerikon, ohne Hombrechtikon) und am linken Ufer von Oberrieden bis Lachen SZ (ohne Hirzel, Hütten und Schönenberg), aus amtlicher Vermessung, Zonenplan und Gebäuderegister. Ziel: eine Parzelle für ein EFH mit 5.5 Zi für ca. CHF 1 Mio.</p>
         </div>
         <nav className="seg" aria-label="Radar">
           <NavLink to="/radar">Neubauprojekte</NavLink>
