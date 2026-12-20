@@ -18,6 +18,8 @@ type Sort = 'score' | 'landwert' | 'flaeche' | 'neu';
 
 const SCORE_FUSS = 'Objektive Einschätzung aus den Geodaten: Budget (Landwert bis CHF 1 Mio. = volle Punkte), Grösse (380 bis 650 m² ideal für ein EFH mit 5.5 Zi), Typ (unbebaut vor Abbruch vor Abparzellierung), Zone (2-geschossig bevorzugt) und Form der Fläche. Landwert = Fläche × Ø-Landpreis der Gemeinde (Reiter Bauland).';
 
+const BAUCHECK_FUSS = 'Baucheck: Auf die Parzelle wird rechnerisch ein EFH gesetzt, mit Grenzabständen der Gemeinde, Strassenabstand, Baulinien, Wald, Gewässern und Ausnützung. Unter 75 m² pro Geschoss oder bereits bebaut: Rating unter 10. Vorabklärung, verbindlich ist nur das Bauamt.';
+
 function lokal<T extends string>(key: string, erlaubt: readonly T[], standard: T): T {
   try { const v = window.localStorage.getItem(key); if (v !== null && (erlaubt as readonly string[]).includes(v)) { return v as T; } } catch { /* egal */ }
   return standard;
@@ -123,7 +125,7 @@ function ParzelleKarte({ p, profiles, meId, leser, bewertungen, eigentuemer, her
       <div className="radar-bewertung">
         <div className="radar-bewertung-feld">
           <span className="xs muted">Passt zu uns</span>
-          <ScoreBadge score={p.score} detail={p.score_detail} titel="Parzelle" fuss={SCORE_FUSS} className="score-trigger" />
+          <ScoreBadge score={p.score} detail={p.score_detail} titel="Parzelle" fuss={p.score_detail !== null && p.score_detail.haus !== undefined ? BAUCHECK_FUSS : SCORE_FUSS} className="score-trigger" />
         </div>
         {profiles.map((pr) => {
           const bw = bewertungen.find((x) => x.user_id === pr.id);
@@ -161,6 +163,7 @@ function ParzelleKarte({ p, profiles, meId, leser, bewertungen, eigentuemer, her
         <div><dt>Landwert ca.</dt><dd className="tnum">{p.landwert !== null ? chf(p.landwert, true) : '–'}</dd></div>
         <div><dt>Zone</dt><dd>{p.zone || '–'}{p.az !== null ? ' · AZ ' + p.az + ' %' : p.bmz !== null ? ' · BMZ ' + p.bmz : ''}</dd></div>
         {hg !== null ? <div><dt>Gebäude</dt><dd>{[baujahrText(hg.baujahr, hg.periode) !== null ? 'Baujahr ' + baujahrText(hg.baujahr, hg.periode) : null, hg.wohnungen !== null ? hg.wohnungen + ' Whg.' : null, hg.flaeche + ' m² Grundfläche'].filter(Boolean).join(', ')}</dd></div> : null}
+        {p.score_detail !== null && p.score_detail.haus !== undefined ? <div><dt>Haus pro Geschoss</dt><dd>{p.score_detail.haus.form !== null ? p.score_detail.haus.breite + ' x ' + p.score_detail.haus.tiefe + ' m, max. ca. ' + p.score_detail.haus.max_geschoss + ' m²' : 'max. ca. ' + p.score_detail.haus.max_geschoss + ' m²'}{p.score_detail.haus.grenzfall ? ' (Grenzfall)' : ''}</dd></div> : null}
         {p.ueberbauung !== null && p.typ === 'unbebaut' ? <div><dt>Zonenplan</dt><dd>{p.ueberbauung === 'Ueberbaut' ? 'überbaut' : p.ueberbauung}</dd></div> : null}
       </dl>
 

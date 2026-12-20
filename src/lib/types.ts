@@ -69,7 +69,9 @@ export interface KriteriumGewicht { user_id: string; kriterium: string; gewicht:
 
 /** Automatischer Score 0..100 (objekte.score_auto_detail, gerechnet in der DB) */
 export interface ScoreFaktor { name: string; punkte: number; max: number; text: string }
-export interface ScoreDetail { score: number | null; punkte_roh?: number; max?: number; faktoren: ScoreFaktor[]; hinweise: string[]; steuer?: Record<string, number | string> | null; fazit?: string; stand: string; manuell?: boolean; score_berechnet?: number | null; manuell_grund?: string | null }
+/** Baucheck einer unbebauten Parzelle: Beispielhaus und Baubereich (GeoJSON, WGS84) */
+export interface BaucheckHaus { breite: number | null; tiefe: number | null; max_geschoss: number; baubereich: number; klein: number; gross: number; belegt: boolean; grenzfall: boolean; form: GeoJSON.Geometry | null; bereich: GeoJSON.Geometry | null }
+export interface ScoreDetail { haus?: BaucheckHaus; score: number | null; punkte_roh?: number; max?: number; faktoren: ScoreFaktor[]; hinweise: string[]; steuer?: Record<string, number | string> | null; fazit?: string; stand: string; manuell?: boolean; score_berechnet?: number | null; manuell_grund?: string | null }
 
 export interface Kriterium { code: string; name: string; beschreibung: string | null; sort: number }
 export interface KriterienBewertung { objekt_id: string; user_id: string; kriterium: string; wert: number }

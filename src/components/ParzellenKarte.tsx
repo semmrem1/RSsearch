@@ -25,6 +25,7 @@ function popup(p: Parzelle): string {
     '<b>' + escape(p.adresse !== null ? parzellenName(p) : p.gemeinde) + '</b>' + (weitereStrassen(p).length > 0 ? '<br><span style="color:#666">im Bereich ' + escape(weitereStrassen(p).join(', ')) + '</span>' : ''),
     '<span style="color:' + t.farbe + ';font-weight:600">' + escape(t.name) + '</span> · Score ' + (p.score !== null ? p.score : '–'),
     escape((p.flaeche !== null ? p.flaeche + ' m²' : '') + (p.teilflaeche !== null ? ', teilbar ca. ' + p.teilflaeche + ' m²' : '') + (p.zone !== null ? ' · ' + p.zone : '')),
+    p.score_detail !== null && p.score_detail.haus !== undefined && p.score_detail.fazit !== undefined ? escape(p.score_detail.fazit) : '',
     p.landwert !== null ? 'Landwert ca. ' + escape(chf(p.landwert, true)) : '',
     '<button type="button" class="linkbtn small" data-parzelle="' + escape(p.id) + '">Zur Parzelle</button>',
   ];
@@ -85,6 +86,13 @@ export default function ParzellenKarte({ parzellen, hoehe, markiert, gemerkt, on
       const gruppe = L.featureGroup();
       if (p.umriss !== null) {
         L.geoJSON(p.umriss as GeoJSON.GeoJsonObject, { style: { color: t.farbe, weight: 2, fillColor: t.farbe, fillOpacity: 0.25 } }).addTo(gruppe);
+      }
+      const haus = p.score_detail !== null && p.typ === 'unbebaut' ? p.score_detail.haus : undefined;
+      if (haus !== undefined && haus.bereich !== null) {
+        L.geoJSON(haus.bereich, { style: { color: '#0097B5', weight: 1, dashArray: '4 3', fillColor: '#00B7DB', fillOpacity: 0.2 } }).addTo(gruppe);
+      }
+      if (haus !== undefined && haus.form !== null) {
+        L.geoJSON(haus.form, { style: { color: '#111', weight: 2, fillColor: '#fff', fillOpacity: 0.85 } }).addTo(gruppe);
       }
       L.circleMarker([p.lat, p.lng], { radius: merk ? 8 : 6, color: '#fff', weight: merk ? 2.5 : 1.5, fillColor: t.farbe, fillOpacity: 1 }).addTo(gruppe);
       gruppe.bindPopup(popup(p));
