@@ -764,3 +764,82 @@ table.list th.sterne-spalte .th-sort { justify-content: center; }
   .header-right .btn-text { display: none; }
   .header-right .btn-icon { display: inline-flex; }
 }
+
+/* ---------- Liquid Glass ----------
+   Glas nur für die Bedienebene (Kopfzeile, Tab-Leiste, Umschalter, Popover, Dialoge).
+   Inhalte (Tabellen, Zahlen, Formulare) bleiben auf deckenden Flächen, damit sie gut lesbar sind.
+   .card bekommt bewusst keinen backdrop-filter: Er würde das fixierte Ortschaften-Panel auf dem Handy einsperren. */
+:root {
+  --glas: rgba(255, 255, 255, 0.66);
+  --glas-dicht: rgba(255, 255, 255, 0.84);
+  --glas-filter: blur(20px) saturate(1.9);
+  --glas-kante: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 1px 0 0 rgba(255, 255, 255, 0.5), inset 0 -1px 1px rgba(255, 255, 255, 0.55), inset 0 -10px 18px -14px rgba(29, 91, 132, 0.28);
+  --glas-schatten: 0 0 0 0.5px rgba(18, 32, 43, 0.16), 0 8px 28px rgba(18, 48, 72, 0.16);
+  --feder: linear(0, 0.3 8%, 0.72 18%, 0.98 29%, 1.06 38%, 1.05 46%, 1.01 60%, 0.995 74%, 1);
+  --radius: 22px;
+  --radius-s: 13px;
+}
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60vmax 46vmax at 4% -6%, #BFDDF0 0%, transparent 70%),
+    radial-gradient(52vmax 44vmax at 104% 14%, #CFE9E2 0%, transparent 70%),
+    radial-gradient(60vmax 50vmax at 70% 108%, #C9D9F0 0%, transparent 72%),
+    #EDF2F6;
+}
+body { background: #EDF2F6; }
+#root { isolation: isolate; }
+
+.app-header, .mobile-tabs, .ampel-pop, .modal, .ort-panel, .karte.leaflet-container .leaflet-popup-content-wrapper { border: none; }
+
+/* Kopfzeile: schwebende Kapsel */
+.app-header { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; top: 0; padding: calc(10px + env(safe-area-inset-top)) 20px 0; pointer-events: none; }
+.app-header .inner { pointer-events: auto; max-width: 1760px; min-height: 58px; padding: 0 14px 0 18px; border-radius: 29px; background: var(--glas); -webkit-backdrop-filter: var(--glas-filter); backdrop-filter: var(--glas-filter); box-shadow: var(--glas-kante), var(--glas-schatten); }
+.nav { align-self: center; }
+.nav a { min-height: 40px; border-radius: 999px; color: var(--ink-2); }
+.nav a:hover { background: rgba(255, 255, 255, 0.5); }
+.nav a:focus-visible { border-radius: 999px; outline-offset: -2px; }
+.nav a.active { background: rgba(255, 255, 255, 0.78); color: var(--accent-dark); font-weight: 600; box-shadow: inset 0 1px 0 #fff, 0 1px 4px rgba(18, 48, 72, 0.16); }
+.nav a.active::after { content: none; }
+.app-header .btn { background: rgba(255, 255, 255, 0.5); border-color: transparent; box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgba(18, 32, 43, 0.12); }
+main { padding-top: 24px; }
+
+/* Bedienelemente als Kapseln */
+.btn { border-radius: 999px; transition: transform 0.35s var(--feder), background-color 0.15s; }
+.btn:active:not(:disabled), .seg button:active, .f-toggle:active { transform: scale(0.96); }
+.btn.primary { border-color: transparent; background: linear-gradient(180deg, #2C75A5, #1D5B84 58%, #1A5379); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -1px 1px rgba(255, 255, 255, 0.14), 0 4px 14px rgba(29, 91, 132, 0.28); }
+.btn.primary:hover:not(:disabled) { background: linear-gradient(180deg, #235F88, #174B6D); border-color: transparent; }
+.seg { border-radius: 999px; background: rgba(120, 145, 165, 0.2); box-shadow: inset 0 1px 3px rgba(18, 48, 72, 0.12), 0 1px 0 rgba(255, 255, 255, 0.7); }
+.seg button, .seg a { border-radius: 999px; transition: transform 0.35s var(--feder), background-color 0.2s; }
+.seg button[aria-pressed="true"], .seg a.active { background: rgba(255, 255, 255, 0.94); box-shadow: inset 0 1px 0 #fff, 0 2px 8px rgba(18, 48, 72, 0.18); }
+
+/* Inhaltsflächen: deckend genug für Zahlen, mit feiner Lichtkante */
+.card, .kpis, .ek-strip { border-color: rgba(255, 255, 255, 0.9); box-shadow: 0 0 0 0.5px rgba(18, 32, 43, 0.12), 0 6px 22px rgba(18, 48, 72, 0.06); }
+
+/* Schwebende Flächen */
+.ampel-pop, .ort-panel, .karte.leaflet-container .leaflet-popup-content-wrapper { background: var(--glas-dicht); -webkit-backdrop-filter: var(--glas-filter); backdrop-filter: var(--glas-filter); box-shadow: var(--glas-kante), var(--glas-schatten), var(--schatten); border-radius: 20px; }
+.modal-bg { background: rgba(18, 40, 56, 0.28); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.modal { background: rgba(255, 255, 255, 0.93); border-radius: 30px; box-shadow: var(--glas-kante), var(--glas-schatten), 0 30px 80px rgba(18, 40, 56, 0.3); }
+.karte .leaflet-bar, .karte .leaflet-control-layers { border: none !important; border-radius: 14px !important; overflow: hidden; background: var(--glas-dicht); -webkit-backdrop-filter: var(--glas-filter); backdrop-filter: var(--glas-filter); box-shadow: var(--glas-kante), var(--glas-schatten) !important; }
+.karte .leaflet-bar a { background-color: transparent; }
+
+.tab-marke { display: none; }
+@media (max-width: 720px) {
+  .app-header { padding: calc(8px + env(safe-area-inset-top)) 10px 0; }
+  .app-header .inner { min-height: 52px; padding: 0 8px 0 14px; border-radius: 26px; }
+  main { padding-top: 16px; padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+  .card, .kpis, .ek-strip { border-radius: 20px; }
+  .modal { border-radius: 0; }
+  .ort-panel { border-radius: 26px 26px 0 0; }
+
+  /* Tab-Leiste: schwebende Glaskapsel mit gleitender Marke */
+  .mobile-tabs { left: 10px; right: 10px; bottom: max(10px, calc(env(safe-area-inset-bottom) - 8px)); padding: 5px; border-radius: 32px; background: var(--glas); -webkit-backdrop-filter: var(--glas-filter); backdrop-filter: var(--glas-filter); box-shadow: var(--glas-kante), var(--glas-schatten); }
+  .mobile-tabs a { position: relative; justify-content: center; min-height: 50px; color: var(--ink-2); }
+  .mobile-tabs a svg { padding: 0; }
+  .mobile-tabs a.active svg { background: none; }
+  .tab-marke { display: block; position: absolute; left: 5px; top: 5px; bottom: 5px; width: calc((100% - 10px) / 7); border-radius: 27px; background: rgba(255, 255, 255, 0.72); box-shadow: inset 0 1px 0 #fff, inset 0 -1px 2px rgba(29, 91, 132, 0.14), 0 2px 8px rgba(18, 48, 72, 0.18); transition: transform 0.55s var(--feder), opacity 0.2s; }
+}
+
+/* Weniger Transparenz gewünscht oder nicht unterstützt: deckende Flächen */
+@media (prefers-reduced-transparency: reduce) { :root { --glas: #FFFFFF; --glas-dicht: #FFFFFF; --glas-filter: none; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root { --glas: rgba(255, 255, 255, 0.96); --glas-dicht: #FFFFFF; } }

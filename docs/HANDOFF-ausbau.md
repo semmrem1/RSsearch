@@ -137,3 +137,8 @@ Alle Verbesserungsvorschläge, die Budgetrechnung und der «Entscheid auf einen 
 - Vorschaubilder in «Neu & geändert» und auf den Pipeline-Karten (`ObjektBild`)
 - Handy: `FilterBar` eingeklappt hinter «Filter» (Anzahl abweichender Felder in Klammern); ohne Suchfeld bleiben die Felder sichtbar
 - Dialoge liegen über der Kopfzeile (z-index 1200); Service-Worker-Cache `rssearch-v3`
+
+## Stand 23.12.2026: Liquid-Glass-Stil
+- Letzter Abschnitt in `src/index.css` («Liquid Glass»): Glas nur für die Bedienebene (Kopfzeile, Tab-Leiste, Umschalter, Popover, Dialoge), Inhalte deckend. Werte über `--glas*`
+- Gleitende Marke in der Handy-Leiste: `TABS`/`tabIndex` in `Layout.tsx`; bei neuen Reitern dort und die Breite `/ 7` in `.tab-marke` anpassen
+- `.card` ohne `backdrop-filter` lassen (sonst wird das fixierte Ortschaften-Panel eingesperrt). Deckende Variante bei `prefers-reduced-transparency`. Service-Worker-Cache `rssearch-v4`

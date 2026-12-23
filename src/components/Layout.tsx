@@ -25,9 +25,16 @@ export function Avatar({ id, size }: { id: string | null; size?: 'sm' }) {
   return <span className={cls} style={{ background: p.farbe }} title={p.name}>{p.kuerzel}</span>;
 }
 
+/** Reiter der unteren Leiste in Anzeigereihenfolge, für die gleitende Glasmarke */
+const TABS: string[][] = [['/'], ['/pipeline'], ['/inserate', '/miete'], ['/karte'], ['/radar', '/parzellen'], ['/steuern', '/bauland'], ['/dokumente']];
+function tabIndex(pfad: string): number {
+  return TABS.findIndex((t) => t.some((p) => (p === '/' ? pfad === '/' : pfad === p || pfad.startsWith(p + '/'))));
+}
+
 export default function Layout() {
   const { me, profiles, leser } = useApp();
   const ort = useLocation();
+  const tab = tabIndex(ort.pathname);
   const [lastRun, setLastRun] = useState<LaufProtokoll[] | null>(null);
 
   useEffect(() => {
@@ -83,6 +90,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <nav className="mobile-tabs" aria-label="Tabs">
+        <span className="tab-marke" aria-hidden="true" style={{ transform: 'translateX(' + Math.max(0, tab) * 100 + '%)', opacity: tab === -1 ? 0 : 1 }} />
         <NavLink to="/" end>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 12h16M4 6h16M4 18h10" /></svg>Feed
         </NavLink>
