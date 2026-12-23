@@ -5,6 +5,7 @@ import { useApp } from '../state/AppContext';
 import { useObjekte } from '../hooks/useObjekte';
 import { chf, relative } from '../lib/format';
 import { StarsText } from '../components/Stars';
+import ObjektBild from '../components/ObjektBild';
 import type { ObjektUebersicht, Stufe } from '../lib/types';
 
 export default function Pipeline() {
@@ -58,14 +59,13 @@ export default function Pipeline() {
 
       <div className="board">
         <div className="board-inner">
-          {phases.map(([phase, phaseName], idx) => {
+          {phases.map(([phase, phaseName]) => {
             const ps = stufen.filter((s) => s.phase === phase);
             const total = ps.reduce((n, s) => n + cardsFor(s).length, 0);
             return (
               <section key={phase} className={'col' + (phase === 9 ? ' out' : '')} aria-label={phaseName}>
                 <div className="col-head">
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span className="mono xs muted">{phase === 9 ? '×' : String(idx + 1).padStart(2, '0')}</span>
                     <h2 style={{ fontSize: 15 }}>{phaseName}</h2>
                   </div>
                   <span className="count tnum">{total}</span>
@@ -83,7 +83,7 @@ export default function Pipeline() {
                     >
                       <div className="stage-head" title={s.hinweis || ''}>
                         <span>{s.name}</span>
-                        <span className="tnum" style={{ fontWeight: 400, textTransform: 'none', letterSpacing: 0 }}>{cards.length}</span>
+                        <span className="tnum" style={{ fontWeight: 400}}>{cards.length}</span>
                       </div>
                       {cards.length === 0 ? <div className="stage-empty">leer</div> : null}
                       {cards.map((o) => {
@@ -97,6 +97,7 @@ export default function Pipeline() {
                             onDragStart={(e) => { e.dataTransfer.setData('text/objekt', o.id); e.dataTransfer.effectAllowed = 'move'; setDragId(o.id); }}
                             onDragEnd={() => { setDragId(null); setOver(null); }}
                           >
+                            <ObjektBild o={o} className="kcard-bild" />
                             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'baseline' }}>
                               <Link to={'/inserate/' + o.id} style={{ fontWeight: 600, textDecoration: 'none', color: 'inherit' }}>{o.ort}{o.adresse ? ', ' + o.adresse : ''}</Link>
                               <span className="xs muted" style={{ whiteSpace: 'nowrap' }}>{relative(o.stufe_geaendert_am)}</span>
@@ -135,7 +136,7 @@ export default function Pipeline() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 20, marginTop: 16 }}>
           {phases.filter(([p]) => p !== 9).map(([phase, phaseName], idx) => (
             <div key={phase} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <span style={{ fontWeight: 600 }}>{String(idx + 1).padStart(2, '0')} {phaseName}</span>
+              <span style={{ fontWeight: 600 }}>{idx + 1}. {phaseName}</span>
               {stufen.filter((s) => s.phase === phase).map((s) => (
                 <div key={s.code} style={{ display: 'flex', gap: 10 }}>
                   <span className="mono" style={{ flex: '0 0 22px', height: 22, borderRadius: 6, background: 'var(--bg)', fontSize: 11, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ink-2)' }}>{s.sort / 10}</span>

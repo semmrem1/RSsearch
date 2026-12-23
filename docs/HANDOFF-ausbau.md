@@ -130,3 +130,10 @@ Alle Verbesserungsvorschläge, die Budgetrechnung und der «Entscheid auf einen 
 - ZH-Steuerfuss-CSV (web.statistik.zh.ch) ist aus der Sandbox nicht erreichbar; Gemeindewebsites nutzen oder CSV von https://www.zh.ch/steuerfuesse manuell laden
 - MoneyPark API: `GET /mpre-search-api/pub/v1/property/<id>/` (Slash nötig), Felder images[], url (Originalportal)
 - RE/MAX-Galerie: Splide-Carousel, 1920px-Varianten erst nach Klick auf «next»; Chrome javascript_tool blockiert Ausgaben mit Query-Strings
+
+## Stand 23.12.2026: UI modernisiert (nur Darstellung, keine DB-Änderung)
+- Schrift Geist kommt aus `@fontsource-variable/geist` (kein Google-Fonts-Aufruf, offline verfügbar); Farben und Radien weiterhin als Variablen in `src/index.css`
+- `.kpis` und `.ek-strip` sind zusammenhängende Flächen mit Trennlinien; `ScoreBadge` getönt statt umrandet; Sortierpfeile nur bei Hover, Fokus oder aktiver Spalte
+- Vorschaubilder in «Neu & geändert» und auf den Pipeline-Karten (`ObjektBild`)
+- Handy: `FilterBar` eingeklappt hinter «Filter» (Anzahl abweichender Felder in Klammern); ohne Suchfeld bleiben die Felder sichtbar
+- Dialoge liegen über der Kopfzeile (z-index 1200); Service-Worker-Cache `rssearch-v3`

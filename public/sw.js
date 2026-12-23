@@ -1,5 +1,5 @@
 // PRimmo Service Worker: App-Shell offline, Objektbilder cache-first, Web Push.
-const CACHE = 'rssearch-v2';
+const CACHE = 'rssearch-v3';
 const BILDER = 'rssearch-bilder-v1';
 const BILDER_MAX = 400;
 

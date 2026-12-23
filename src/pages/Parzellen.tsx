@@ -341,9 +341,9 @@ export default function Parzellen() {
         {TYPEN.map((t) => {
           const z = zaehler(t.code);
           return (
-            <button key={t.code} type="button" className={'kpi parzelle-kpi' + (typ === t.code ? ' aktiv' : '')} style={{ borderTop: '3px solid ' + t.farbe }} title={t.hinweis}
+            <button key={t.code} type="button" className={'kpi parzelle-kpi' + (typ === t.code ? ' aktiv' : '')} title={t.hinweis}
               onClick={() => { const v: TypFilter = typ === t.code ? 'alle' : t.code; setTyp(v); merke('parz.typ', v); setAnzahl(40); }}>
-              <span className="muted small">{t.mehrzahl}</span>
+              <span className="muted small"><i className="kpi-farbe" style={{ background: t.farbe }} aria-hidden="true" />{t.mehrzahl}</span>
               <span className="v tnum">{parzellen === null ? '…' : z.total}</span>
               <span className="muted small">{z.budget} im Budget (bis CHF 1.1 Mio.)</span>
             </button>

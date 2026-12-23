@@ -20,7 +20,7 @@ export function Avatar({ id, size }: { id: string | null; size?: 'sm' }) {
   const p = profileById(id);
   const cls = 'avatar' + (size === 'sm' ? ' sm' : '');
   if (p === null) {
-    return <span className={cls} style={{ background: '#EFEFEC', color: '#3E454C' }} title="System">⚙</span>;
+    return <span className={cls} style={{ background: 'var(--neutral-soft)', color: 'var(--ink-2)' }} title="System">⚙</span>;
   }
   return <span className={cls} style={{ background: p.farbe }} title={p.name}>{p.kuerzel}</span>;
 }

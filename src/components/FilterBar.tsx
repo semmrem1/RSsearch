@@ -83,11 +83,21 @@ export default function FilterBar({ objekte, wert, onChange, treffer, standard, 
   const zeige = (k: FilterFeld) => ohne === undefined || ohne.indexOf(k) === -1;
   const set = (patch: Partial<ObjektFilter>) => onChange({ ...wert, ...patch });
 
+  // Auf dem Handy sind die Felder eingeklappt; ohne Suchfeld bleiben sie sichtbar
+  const [offen, setOffen] = useState(false);
+  const feldAnzahl = (Object.keys(std) as (keyof ObjektFilter)[]).filter((k) => k !== 'q' && JSON.stringify(wert[k]) !== JSON.stringify(std[k])).length;
+
   return (
-    <div className="filterbar">
+    <div className={'filterbar' + (zeige('q') ? ' hat-suche zu' : '') + (offen ? ' offen' : '')}>
       <div className="filter-felder">
         {zeige('q') ? (
           <input className="input f-suche" type="search" placeholder="Suche: Adresse, Makler, ID" aria-label="Suche" value={wert.q} onChange={(e) => set({ q: e.target.value })} />
+        ) : null}
+        {zeige('q') ? (
+          <button type="button" className="btn f-mehr" aria-expanded={offen} onClick={() => setOffen(!offen)}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4" /></svg>
+            {offen ? 'Filter schliessen' : 'Filter' + (feldAnzahl > 0 ? ' (' + feldAnzahl + ')' : '')}
+          </button>
         ) : null}
         <OrtAuswahl objekte={objekte} gewaehlt={wert.orte} onChange={(orte) => set({ orte })} />
         {zeige('markt') ? (

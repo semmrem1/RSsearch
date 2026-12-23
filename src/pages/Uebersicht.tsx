@@ -5,13 +5,14 @@ import { useApp } from '../state/AppContext';
 import { useObjekte } from '../hooks/useObjekte';
 import { dateTime } from '../lib/format';
 import ObjektTable from '../components/ObjektTable';
+import ObjektBild from '../components/ObjektBild';
 import ObjektForm from '../components/ObjektForm';
 import FilterBar from '../components/FilterBar';
 import { filtern, uneinig, useObjektFilter } from '../lib/filter';
 import { chf, pct, dateShort, relative, dow, dayNum, isToday } from '../lib/format';
-import type { Aktivitaet, Snapshot } from '../lib/types';
+import type { Aktivitaet, ObjektUebersicht, Snapshot } from '../lib/types';
 
-interface FeedItem { key: string; when: string; kind: string; cls: string; title: string; detail: string; objektId: string }
+interface FeedItem { key: string; when: string; kind: string; cls: string; title: string; detail: string; objektId: string; objekt: ObjektUebersicht | null }
 
 export default function Uebersicht() {
   const { profiles, me, haushalt, budgetPosten, leser } = useApp();
@@ -64,7 +65,7 @@ export default function Uebersicht() {
       }
       else if (s.typ === 'neue_quelle') { kind = 'Neue Quelle'; cls = 'neutral'; detail = s.neu || detail; }
       else if (s.typ === 'dublette') { kind = 'Dublette'; cls = 'neutral'; }
-      return { key: 'snap' + s.id, when: relative(s.datum) === 'heute' ? new Date(s.datum).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) : dateShort(s.datum), kind, cls, title: name, detail, objektId: s.objekt_id };
+      return { key: 'snap' + s.id, when: relative(s.datum) === 'heute' ? new Date(s.datum).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) : dateShort(s.datum), kind, cls, title: name, detail, objektId: s.objekt_id, objekt: o !== undefined ? o : null };
     });
 
   const filtered = filtern(objekte, filter, { me: me !== null ? me.id : null, haushalt, profiles, posten: budgetPosten });
@@ -97,13 +98,16 @@ export default function Uebersicht() {
           <div className="rows">
             {feed.length === 0 ? <div className="empty">Noch keine Ereignisse.</div> : null}
             {feed.map((f) => (
-              <Link key={f.key} to={'/inserate/' + f.objektId} style={{ display: 'flex', gap: 14, alignItems: 'flex-start', padding: '12px 0', textDecoration: 'none', color: 'inherit' }}>
-                <span className="muted small tnum" style={{ flex: '0 0 72px', paddingTop: 2 }}>{f.when}</span>
-                <span className={'chip ' + f.cls}>{f.kind}</span>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-                  <span style={{ fontWeight: 600 }}>{f.title}</span>
-                  <span className="muted small">{f.detail}</span>
-                </div>
+              <Link key={f.key} to={'/inserate/' + f.objektId} className="feed-zeile">
+                {f.objekt !== null ? <ObjektBild o={f.objekt} className="thumb" /> : <span className="objbild thumb" />}
+                <span className="feed-text">
+                  <span className="feed-titel">{f.title}</span>
+                  <span className="muted small tnum">{f.detail}</span>
+                </span>
+                <span className="feed-rechts">
+                  <span className={'chip ' + f.cls}>{f.kind}</span>
+                  <span className="muted xs tnum">{f.when}</span>
+                </span>
               </Link>
             ))}
           </div>
@@ -117,15 +121,15 @@ export default function Uebersicht() {
               const o = byId.get(t.objekt_id);
               const who = profiles.find((p) => p.id === t.user_id);
               return (
-                <Link key={t.id} to={'/inserate/' + t.objekt_id} style={{ display: 'flex', gap: 14, padding: '12px 0', textDecoration: 'none', color: 'inherit' }}>
-                  <div style={{ flex: '0 0 52px', height: 52, borderRadius: 10, background: 'var(--bg)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                    <span className="xs muted" style={{ textTransform: 'uppercase', letterSpacing: '0.04em' }}>{dow(t.faellig_am as string)}</span>
-                    <span className="tnum" style={{ fontSize: 18, fontWeight: 700 }}>{dayNum(t.faellig_am as string)}</span>
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-                    <span style={{ fontWeight: 600 }}>{t.titel}</span>
+                <Link key={t.id} to={'/inserate/' + t.objekt_id} className="schritt-zeile">
+                  <span className="schritt-datum">
+                    <span className="xs">{dow(t.faellig_am as string)}</span>
+                    <span className="tnum">{dayNum(t.faellig_am as string)}</span>
+                  </span>
+                  <span className="feed-text">
+                    <span className="feed-titel">{t.titel}</span>
                     <span className="muted small">{o ? o.ort : ''}{who ? ' · ' + who.name.split(' ')[0] : ''}</span>
-                  </div>
+                  </span>
                 </Link>
               );
             })}
