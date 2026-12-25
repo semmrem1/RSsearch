@@ -403,7 +403,7 @@ struct Parzelle: Codable, Identifiable, Sendable, Hashable {
     /// Unbebaute Parzellen haben keine eigene Adresse, daher "Neben <nächste Adresse>"
     var name: String {
         guard let a = adresse else { return "Parzelle " + (nummer ?? "") }
-        let sauber = a.replacing(/^bei /, with: "").replacing(/(\s[0-9]+[a-zA-Z]?)\.[0-9]+$/) { String($0.output.1) }
+        let sauber = a.replacing(#/^bei /#, with: "").replacing(/(\s[0-9]+[a-zA-Z]?)\.[0-9]+$/) { String($0.output.1) }
         return typ == "unbebaut" ? "Neben " + sauber : sauber
     }
     var ortText: String {
