@@ -4,6 +4,10 @@ import { BrowserRouter } from 'react-router-dom';
 import '@fontsource-variable/geist'
 import './index.css';
 import App from './App.tsx';
+import { leistenfarbe } from './lib/thema';
+
+leistenfarbe();
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', leistenfarbe);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

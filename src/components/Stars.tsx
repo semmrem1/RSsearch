@@ -24,7 +24,7 @@ export function StarsInput({ value, onChange, color, kompakt, label }: { value: 
           className={i <= value ? 'on' : ''}
           style={i <= value ? { color } : undefined}
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); onChange(value === i ? 0 : i); }}
-        >★</button>
+        >{i <= value ? '★' : '☆'}</button>
       ))}
     </div>
   );

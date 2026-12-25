@@ -111,6 +111,14 @@ Alle Verbesserungsvorschläge, die Budgetrechnung und der «Entscheid auf einen 
 ## Stand 20.12.2026: Hombrechtikon ausgeschlossen (Wunsch Remo)
 - `landpreise.m2_preis = 0` für 153 (Auswertung überspringt die Gemeinde), alle Parzellen `aktiv = false`, Status `neu` (damit ausgeblendet, nichts gelöscht; Eigentümer 375 und 7727 bleiben gespeichert). Reiter «Bauland» ohne Hombrechtikon. Zurückholen: m2_preis 1300 setzen, `parzellen_analysieren()`
 
+## Stand 25.12.2026: Neues Design (auf `main`)
+- Nur Darstellung, keine DB-Änderung. Grundlage: Regelwerk ui-ux-pro-max, Regeln in `docs/DESIGN.md`. Ersetzt den Liquid-Glass-Abschnitt vom 23.12.
+- Seitenleiste statt Kopfzeile, Handy mit fünf Tabs (Übersicht, Inserate, Karte, Radar, Mehr); Pipeline, Steuern und Dokumente neu unter «Mehr»
+- Hell, Dunkel, Automatisch (`src/lib/thema.ts`, Variablen mit `light-dark()`), Akzent Petrol, neue App-Icons
+- Übersicht: «Neu & geändert» als Bildkarten ab 721 px, Kennzahlen teilweise verlinkt. Icon-Satz `Icon.tsx` statt Emojis, `Laden.tsx` als Platzhalter
+- Service-Worker-Cache `rssearch-v5`
+- Offen: Sichtprüfung eingeloggt mit echten Daten und Kartenkacheln, Test auf einem echten iPhone
+
 ## Noch zu tun (nächste Session)
 0. Neubau-Frühwarnung live schalten: "Freigabe" für Migration `20261126_neubau_fruehwarnung.sql` und Deploy `domain-radar` + `baugesuche-abruf`, dann Tests (siehe Abschnitt 26.11.) und optional SG-Backfill seit 01.05.2026 mit `protokoll: true`
 1. Live-Test nach Deploy: Inserat öffnen, Zins effektiv ändern (speichert mit 400 ms Verzögerung), Pensum ändern, Ampel in der Übersicht prüfen

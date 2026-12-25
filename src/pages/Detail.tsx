@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useApp } from '../state/AppContext';
 import { Avatar } from '../components/Layout';
+import Laden from '../components/Laden';
 import ObjektBild from '../components/ObjektBild';
 import Karte from '../components/KarteLazy';
 import { direktQuelle, quelleDirekt } from '../lib/links';
@@ -110,7 +111,7 @@ export default function Detail() {
   }, [o === null ? null : o.id, o === null ? null : geoSuchtext(o)]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (missing) { return <div className="empty">Objekt nicht gefunden. <Link to="/inserate">Zurück</Link></div>; }
-  if (o === null) { return <div className="empty">Lade …</div>; }
+  if (o === null) { return <Laden />; }
   // Mietobjekt: preis_chf ist die Bruttomiete pro Monat; Finanzierung, Budget, Ampel und Score gelten nur für den Kauf
   const miete = istMiete(o);
 

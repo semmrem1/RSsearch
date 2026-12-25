@@ -22,7 +22,7 @@ function escape(s: string): string {
 function popup(p: Parzelle): string {
   const t = typInfo(p.typ);
   const zeilen = [
-    '<b>' + escape(p.adresse !== null ? parzellenName(p) : p.gemeinde) + '</b>' + (weitereStrassen(p).length > 0 ? '<br><span style="color:#666">im Bereich ' + escape(weitereStrassen(p).join(', ')) + '</span>' : ''),
+    '<b>' + escape(p.adresse !== null ? parzellenName(p) : p.gemeinde) + '</b>' + (weitereStrassen(p).length > 0 ? '<br><span class="muted">im Bereich ' + escape(weitereStrassen(p).join(', ')) + '</span>' : ''),
     '<span style="color:' + t.farbe + ';font-weight:600">' + escape(t.name) + '</span> · Score ' + (p.score !== null ? p.score : '–'),
     escape((p.flaeche !== null ? p.flaeche + ' m²' : '') + (p.teilflaeche !== null ? ', teilbar ca. ' + p.teilflaeche + ' m²' : '') + (p.zone !== null ? ' · ' + p.zone : '')),
     p.score_detail !== null && p.score_detail.haus !== undefined && p.score_detail.fazit !== undefined ? escape(p.score_detail.fazit) : '',

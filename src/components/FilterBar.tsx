@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import Icon from './Icon';
 import { useApp } from '../state/AppContext';
 import { FILTER_STANDARD, filterAktiv, ortListe, type ObjektFilter } from '../lib/filter';
 import type { ObjektUebersicht } from '../lib/types';
@@ -139,7 +140,7 @@ export default function FilterBar({ objekte, wert, onChange, treffer, standard, 
           <input className="input" type="number" inputMode="numeric" min={0} max={100} step={5} placeholder="0" value={wert.scoreMin !== null ? wert.scoreMin : ''} onChange={(e) => set({ scoreMin: e.target.value === '' ? null : Math.max(0, Math.min(100, Number(e.target.value))) })} style={{ width: 70, minHeight: 36 }} />
         </label> : null}
         <label className="f-check small" title="ÖV-Pendelzeit zu meinem Arbeitsort">
-          🚆 max.
+          <Icon name="zug" size={16} />max.
           <input className="input" type="number" inputMode="numeric" min={5} max={180} step={5} placeholder="Min" value={wert.pendelMax !== null ? wert.pendelMax : ''} onChange={(e) => set({ pendelMax: e.target.value === '' ? null : Number(e.target.value) })} style={{ width: 76, minHeight: 36 }} />
           Min
         </label>

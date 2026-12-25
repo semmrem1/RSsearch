@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import Icon from '../components/Icon';
 import FilterBar from '../components/FilterBar';
 import { filtern, useObjektFilter } from '../lib/filter';
 import { useObjekte } from '../hooks/useObjekte';
@@ -75,10 +76,10 @@ export default function KartePage() {
         <FilterBar objekte={objekte} wert={filter} onChange={setFilter} treffer={sichtbar.length} />
         {loading || geoOffen > 0 ? <div className="small muted" style={{ padding: '0 22px 10px' }}>{loading ? 'Lade …' : geoOffen + ' Adressen werden auf der Karte verortet …'}</div> : null}
         {neubau.projekte.length > 0 ? (
-          <div className="small" style={{ padding: '0 22px 10px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 14px' }}>
+          <div className="small" style={{ padding: '10px 22px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 14px' }}>
             <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
               <input type="checkbox" checked={zeigeNeubau} onChange={(e) => neubauUmschalten(e.target.checked)} />
-              ⌂ Neubauprojekte im Verkauf ({neubauPunkte.length})
+              <Icon name="haus" size={16} />Neubauprojekte im Verkauf ({neubauPunkte.length})
             </label>
             {neubauOhnePosition > 0 ? <span className="muted">{neubauOhnePosition} noch ohne Position, werden beim täglichen Abgleich verortet</span> : null}
           </div>
@@ -89,7 +90,7 @@ export default function KartePage() {
           <span><i style={{ background: phasenFarbe(2) }} />Im Prozess</span>
           <span><i style={{ background: phasenFarbe(9) }} />Ausgeschieden</span>
           <span><i style={{ background: FAVORIT_FARBE, border: '1px solid #15181C' }} />★ Favorit (von mindestens einer Person)</span>
-          {zeigeNeubau && neubauPunkte.length > 0 ? <span><i className="neubau" />⌂ Neubauprojekt im Verkauf (Preis ab, antippen für Website und Radar)</span> : null}
+          {zeigeNeubau && neubauPunkte.length > 0 ? <span><i className="neubau" />Neubauprojekt im Verkauf (Preis ab, antippen für Website und Radar)</span> : null}
           <span><i className="ungenau" />Gestrichelt: genaue Adresse unbekannt ({nurOrt}), Marker steht ungefähr im Ort</span>
         </div>
       </section>

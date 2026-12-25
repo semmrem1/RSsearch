@@ -1,48 +1,77 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { NavLink, Outlet, Link, useLocation } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useApp } from '../state/AppContext';
 import { dateTime } from '../lib/format';
+import { themaLesen, themaSetzen, type Thema } from '../lib/thema';
 import type { LaufProtokoll } from '../lib/types';
-
-function Logo() {
-  return (
-    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
-      <rect x="1" y="1" width="24" height="24" rx="6" fill="#1D5B84" />
-      <path d="M7 18V11l6-4 6 4v7" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M11 18v-4h4v4" fill="none" stroke="#FFFFFF" strokeWidth="2" />
-    </svg>
-  );
-}
+import Icon, { Logo, type IconName } from './Icon';
 
 export function Avatar({ id, size }: { id: string | null; size?: 'sm' }) {
   const { profileById } = useApp();
   const p = profileById(id);
   const cls = 'avatar' + (size === 'sm' ? ' sm' : '');
   if (p === null) {
-    return <span className={cls} style={{ background: 'var(--neutral-soft)', color: 'var(--ink-2)' }} title="System">⚙</span>;
+    return <span className={cls} style={{ background: 'var(--neutral-soft)', color: 'var(--ink-2)' }} title="System"><Icon name="einstellungen" size={16} /></span>;
   }
   return <span className={cls} style={{ background: p.farbe }} title={p.name}>{p.kuerzel}</span>;
 }
 
-/** Reiter der unteren Leiste in Anzeigereihenfolge, für die gleitende Glasmarke */
-const TABS: string[][] = [['/'], ['/pipeline'], ['/inserate', '/miete'], ['/karte'], ['/radar', '/parzellen'], ['/steuern', '/bauland'], ['/dokumente']];
-function tabIndex(pfad: string): number {
-  return TABS.findIndex((t) => t.some((p) => (p === '/' ? pfad === '/' : pfad === p || pfad.startsWith(p + '/'))));
+interface Ziel { pfad: string; name: string; icon: IconName }
+const GRUPPEN: { name: string; ziele: Ziel[] }[] = [
+  { name: 'Suche', ziele: [
+    { pfad: '/', name: 'Übersicht', icon: 'uebersicht' },
+    { pfad: '/inserate', name: 'Inserate', icon: 'haus' },
+    { pfad: '/miete', name: 'Miete', icon: 'miete' },
+    { pfad: '/karte', name: 'Karte', icon: 'karte' },
+    { pfad: '/pipeline', name: 'Pipeline', icon: 'pipeline' },
+  ] },
+  { name: 'Neubau und Land', ziele: [
+    { pfad: '/radar', name: 'Radar', icon: 'radar' },
+    { pfad: '/parzellen', name: 'Parzellen', icon: 'parzellen' },
+    { pfad: '/bauland', name: 'Bauland', icon: 'bauland' },
+  ] },
+  { name: 'Grundlagen', ziele: [
+    { pfad: '/steuern', name: 'Steuern', icon: 'steuern' },
+    { pfad: '/dokumente', name: 'Dokumente', icon: 'dokumente' },
+  ] },
+];
+/** Handy: vier Haupttabs, alles Weitere unter «Mehr» */
+const TABS = ['/', '/inserate', '/karte', '/radar'];
+const ALLE_ZIELE = GRUPPEN.flatMap((g) => g.ziele);
+
+const THEMEN: { wert: Thema; name: string; icon: IconName }[] = [
+  { wert: 'system', name: 'Automatisch', icon: 'system' },
+  { wert: 'hell', name: 'Hell', icon: 'hell' },
+  { wert: 'dunkel', name: 'Dunkel', icon: 'dunkel' },
+];
+
+const LEISTE_KEY = 'primmo.leiste';
+function leisteLesen(): boolean {
+  try {
+    const v = window.localStorage.getItem(LEISTE_KEY);
+    if (v !== null) { return v === 'offen'; }
+  } catch { /* privat */ }
+  return window.innerWidth >= 1600; // darunter braucht die Inserateliste den Platz
 }
 
 export default function Layout() {
   const { me, profiles, leser } = useApp();
   const ort = useLocation();
-  const tab = tabIndex(ort.pathname);
   const [lastRun, setLastRun] = useState<LaufProtokoll[] | null>(null);
+  const [offen, setOffen] = useState(leisteLesen);
+  const [thema, setThema] = useState<Thema>(themaLesen);
+  const mehr = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     supabase.from('lauf_protokoll').select('*').order('gestartet_am', { ascending: false }).limit(20)
       .then(({ data }) => { if (data) { setLastRun(data as LaufProtokoll[]); } });
   }, []);
 
+  useEffect(() => { if (mehr.current !== null) { mehr.current.close(); } }, [ort.pathname]);
+
   let runText = 'Noch kein Lauf protokolliert';
+  let runKurz = 'Kein Lauf';
   let runOk = false;
   if (lastRun !== null && lastRun.length > 0) {
     const latestDay = lastRun[0].gestartet_am.slice(0, 10);
@@ -50,72 +79,99 @@ export default function Layout() {
     const checked = sameDay.filter((r) => r.geprueft).length;
     runOk = sameDay.every((r) => r.fehler === null);
     runText = 'Letzter Lauf ' + dateTime(lastRun[0].gestartet_am) + ' · ' + checked + ' von ' + sameDay.length + ' Maklern geprüft';
+    runKurz = 'Lauf ' + dateTime(lastRun[0].gestartet_am);
   }
 
+  function leisteUmschalten() {
+    const neu = !offen;
+    setOffen(neu);
+    try { window.localStorage.setItem(LEISTE_KEY, neu ? 'offen' : 'schmal'); } catch { /* privat */ }
+  }
+  function themaWaehlen(t: Thema) { setThema(t); themaSetzen(t); }
+  const themaNr = THEMEN.findIndex((t) => t.wert === thema);
+  const abmelden = () => { supabase.auth.signOut(); };
+  const abmeldenTitel = me !== null ? 'Abmelden (' + me.name + ')' : 'Abmelden';
+
+  const themaWahl = (
+    <div className="thema-wahl" role="group" aria-label="Farbschema">
+      {THEMEN.map((t) => (
+        <button key={t.wert} type="button" aria-pressed={thema === t.wert} aria-label={'Farbschema ' + t.name} title={t.name} onClick={() => themaWaehlen(t.wert)}><Icon name={t.icon} size={18} /></button>
+      ))}
+    </div>
+  );
+  const laufPunkt = <span className="lauf-punkt"><span className="dot" style={{ background: runOk ? 'var(--green)' : 'var(--amber)' }} /></span>;
+  const inMehr = TABS.every((t) => (t === '/' ? ort.pathname !== '/' : ort.pathname !== t && !ort.pathname.startsWith(t + '/')));
+
   return (
-    <>
-      <header className="app-header">
-        <div className="inner">
-          <Link to="/" className="brand"><Logo />PRimmo</Link>
-          <nav className="nav" aria-label="Hauptnavigation">
-            <NavLink to="/" end>Übersicht</NavLink>
-            <NavLink to="/pipeline">Pipeline</NavLink>
-            <NavLink to="/inserate">Inserate</NavLink>
-            <NavLink to="/miete">Miete</NavLink>
-            <NavLink to="/karte">Karte</NavLink>
-            <NavLink to="/radar" className={({ isActive }) => (isActive || ort.pathname === '/parzellen' ? 'active' : '')}>Radar</NavLink>
-            <NavLink to="/steuern">Steuern</NavLink>
-            <NavLink to="/bauland">Bauland</NavLink>
-            <NavLink to="/dokumente">Dokumente</NavLink>
-          </nav>
-          <div className="header-right">
-            <Link to="/lauf" className="run-status" style={{ textDecoration: 'none' }} title={'Lauf-Protokoll: ' + runText}>
-              <span className="dot" style={{ background: runOk ? 'var(--green)' : 'var(--amber)' }} />
-              <span>{runText}</span>
-            </Link>
-            {!leser ? <NavLink to="/einstellungen" className="btn sm" aria-label="Einstellungen" title="Einstellungen">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>
-            </NavLink> : <span className="chip neutral" title="Dieses Konto darf nur lesen">Nur Lesen</span>}
-            <div className="avatars">
-              {profiles.map((p) => <Avatar key={p.id} id={p.id} />)}
+    <div className={'shell' + (offen ? ' leiste-offen' : '')}>
+      <a href="#inhalt" className="sprungmarke">Zum Inhalt springen</a>
+
+      <aside className="leiste">
+        <Link to="/" className="brand" aria-label="PRimmo, zur Übersicht"><Logo /><span className="leiste-text">PRimmo</span></Link>
+        <nav className="leiste-nav" aria-label="Hauptnavigation">
+          {GRUPPEN.map((g) => (
+            <div key={g.name} className="leiste-gruppe" role="group" aria-label={g.name}>
+              <span className="leiste-titel" aria-hidden="true">{g.name}</span>
+              {g.ziele.map((z) => (
+                <NavLink key={z.pfad} to={z.pfad} end={z.pfad === '/'} className="leiste-link leiste-ziel">
+                  <Icon name={z.icon} /><span>{z.name}</span>
+                </NavLink>
+              ))}
             </div>
-            <button type="button" className="btn sm" onClick={() => supabase.auth.signOut()} title={me !== null ? 'Abmelden (' + me.name + ')' : 'Abmelden'} aria-label="Abmelden">
-              <span className="btn-text">Abmelden</span>
-              <svg className="btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4" /><path d="M10 17l5-5-5-5" /><path d="M15 12H3" /></svg>
-            </button>
+          ))}
+        </nav>
+        <div className="leiste-fuss">
+          <NavLink to="/lauf" className="leiste-link" title={'Lauf-Protokoll: ' + runText}>{laufPunkt}<span className="leiste-text">{runKurz}</span></NavLink>
+          {!leser ? <NavLink to="/einstellungen" className="leiste-link" title={offen ? undefined : 'Einstellungen'}><Icon name="einstellungen" /><span className="leiste-text">Einstellungen</span></NavLink> : null}
+          <button type="button" className="leiste-link" onClick={abmelden} title={abmeldenTitel}><Icon name="abmelden" /><span className="leiste-text">Abmelden</span></button>
+          {themaWahl}
+          <button type="button" className="leiste-knopf thema-zyklus" onClick={() => themaWaehlen(THEMEN[(themaNr + 1) % THEMEN.length].wert)} aria-label={'Farbschema: ' + THEMEN[themaNr].name + ', wechseln'} title={'Farbschema: ' + THEMEN[themaNr].name}><Icon name={THEMEN[themaNr].icon} /></button>
+          <div className="leiste-konto">
+            {leser ? <span className="chip neutral" title="Dieses Konto darf nur lesen">Nur Lesen</span> : <div className="avatars">{profiles.map((p) => <Avatar key={p.id} id={p.id} size="sm" />)}</div>}
+            <button type="button" className="leiste-knopf" onClick={leisteUmschalten} aria-expanded={offen} aria-label={offen ? 'Navigation einklappen' : 'Navigation ausklappen'} title={offen ? 'Einklappen' : 'Ausklappen'}><Icon name="leiste" /></button>
           </div>
         </div>
+      </aside>
+
+      <header className="kopf-mobil">
+        <Link to="/" className="brand"><Logo size={28} />PRimmo</Link>
+        <div className="kopf-rechts">
+          {leser ? <span className="chip neutral">Nur Lesen</span> : null}
+          <Link to="/lauf" className="kopf-lauf" aria-label={'Lauf-Protokoll: ' + runText}>{laufPunkt}</Link>
+          <div className="avatars">{profiles.map((p) => <Avatar key={p.id} id={p.id} size="sm" />)}</div>
+        </div>
       </header>
-      <main>
+
+      <main id="inhalt" tabIndex={-1}>
         <Outlet />
       </main>
-      <nav className="mobile-tabs" aria-label="Tabs">
-        <span className="tab-marke" aria-hidden="true" style={{ transform: 'translateX(' + Math.max(0, tab) * 100 + '%)', opacity: tab === -1 ? 0 : 1 }} />
-        <NavLink to="/" end>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 12h16M4 6h16M4 18h10" /></svg>Feed
-        </NavLink>
-        <NavLink to="/pipeline">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1" /><rect x="10" y="4" width="5" height="10" rx="1" /><rect x="17" y="4" width="4" height="13" rx="1" /></svg>Pipeline
-        </NavLink>
-        {/* Miete hat auf dem Handy keinen eigenen Tab: Umschalter Kauf / Miete auf der Seite Inserate */}
-        <NavLink to="/inserate" className={({ isActive }) => (isActive || ort.pathname === '/miete' ? 'active' : '')}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>Inserate
-        </NavLink>
-        <NavLink to="/karte">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z" /><path d="M9 4v14M15 6v14" /></svg>Karte
-        </NavLink>
-        {/* Parzellen hat auf dem Handy keinen eigenen Tab: Umschalter Neubauprojekte / Parzellen oben auf beiden Seiten */}
-        <NavLink to="/radar" className={({ isActive }) => (isActive || ort.pathname === '/parzellen' ? 'active' : '')}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><path d="M12 12l6-6" /></svg>Radar
-        </NavLink>
-        {/* Bauland hat auf dem Handy keinen eigenen Tab: Umschalter Steuern / Bauland auf beiden Seiten */}
-        <NavLink to="/steuern" className={({ isActive }) => (isActive || ort.pathname === '/bauland' ? 'active' : '')}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M19 5L5 19" /><circle cx="7" cy="7" r="2.5" /><circle cx="17" cy="17" r="2.5" /></svg>Steuern
-        </NavLink>
-        <NavLink to="/dokumente">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 2h8l6 6v14H6z" /><path d="M14 2v6h6" /></svg>Doku
-        </NavLink>
+
+      <nav className="tabs-mobil" aria-label="Tabs">
+        {TABS.map((t) => {
+          const z = ALLE_ZIELE.find((x) => x.pfad === t) as Ziel;
+          return <NavLink key={t} to={t} end={t === '/'}><span className="tab-icon"><Icon name={z.icon} size={22} /></span>{z.name}</NavLink>;
+        })}
+        <button type="button" className={inMehr ? 'active' : ''} aria-haspopup="dialog" onClick={() => { if (mehr.current !== null) { mehr.current.showModal(); } }}><span className="tab-icon"><Icon name="mehr" size={22} /></span>Mehr</button>
       </nav>
-    </>
+
+      {/* <dialog>: Fokusfalle, Escape und Hintergrund liefert der Browser */}
+      <dialog ref={mehr} className="mehr" aria-labelledby="mehr-h" onClick={(e: MouseEvent<HTMLDialogElement>) => { if (e.target === e.currentTarget) { e.currentTarget.close(); } }}>
+        <div className="mehr-inhalt">
+          <div className="card-head">
+            <h2 id="mehr-h">Mehr</h2>
+            <button type="button" className="leiste-knopf" aria-label="Schliessen" onClick={() => { if (mehr.current !== null) { mehr.current.close(); } }}><Icon name="schliessen" /></button>
+          </div>
+          <div className="mehr-gitter">
+            {ALLE_ZIELE.filter((z) => TABS.indexOf(z.pfad) === -1).map((z) => <NavLink key={z.pfad} to={z.pfad}><Icon name={z.icon} size={24} />{z.name}</NavLink>)}
+          </div>
+          <div className="mehr-liste">
+            {!leser ? <NavLink to="/einstellungen" className="leiste-link"><Icon name="einstellungen" />Einstellungen</NavLink> : null}
+            <NavLink to="/lauf" className="leiste-link">{laufPunkt}<span className="mehr-lauf">Lauf-Protokoll<span className="xs muted">{runText}</span></span></NavLink>
+            <div className="mehr-thema"><span>Farbschema</span>{themaWahl}</div>
+            <button type="button" className="leiste-link" onClick={abmelden}><Icon name="abmelden" />{abmeldenTitel}</button>
+          </div>
+        </div>
+      </dialog>
+    </div>
   );
 }

@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import type { BudgetPosten, Haushalt, Profile, Stufe } from '../lib/types';
+import { personenFarbe } from '../lib/thema';
 import { HAUSHALT_STANDARD } from '../lib/finanz';
 
 interface AppState {
@@ -31,7 +32,7 @@ export function AppProvider({ session, children }: { session: Session; children:
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
-    supabase.from('profiles').select('*').order('created_at').then(({ data }) => { if (data) { setAlleProfiles(data as Profile[]); } });
+    supabase.from('profiles').select('*').order('created_at').then(({ data }) => { if (data) { setAlleProfiles((data as Profile[]).map((p) => ({ ...p, farbe: personenFarbe(p.farbe) }))); } });
     supabase.from('pipeline_stufen').select('*').order('sort').then(({ data }) => { if (data) { setStufen(data as Stufe[]); } });
     supabase.from('haushalt').select('*').eq('id', 1).maybeSingle().then(({ data }) => { if (data) { setHaushalt(data as Haushalt); } });
     supabase.from('budget_posten').select('*').order('sort').then(({ data }) => { if (data) { setBudgetPosten(data as BudgetPosten[]); } });

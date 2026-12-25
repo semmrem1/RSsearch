@@ -7,6 +7,8 @@ import { dateTime } from '../lib/format';
 import ObjektTable from '../components/ObjektTable';
 import ObjektBild from '../components/ObjektBild';
 import ObjektForm from '../components/ObjektForm';
+import Icon from '../components/Icon';
+import Laden from '../components/Laden';
 import FilterBar from '../components/FilterBar';
 import { filtern, uneinig, useObjektFilter } from '../lib/filter';
 import { chf, pct, dateShort, relative, dow, dayNum, isToday } from '../lib/format';
@@ -79,14 +81,14 @@ export default function Uebersicht() {
           <h1>Übersicht</h1>
           <p className="sub">Kauf · ab 4.5 Zimmer · ab 120 m² · bis CHF 2.5 Mio · Zürichsee, Obersee, Uster, Pfäffikon ZH</p>
         </div>
-        {!leser ? <button type="button" className="btn primary" onClick={() => setShowForm(true)}>+ Inserat manuell erfassen</button> : null}
+        {!leser ? <button type="button" className="btn primary" onClick={() => setShowForm(true)}><Icon name="plus" size={18} />Inserat erfassen</button> : null}
       </div>
 
       <section className="kpis" aria-label="Kennzahlen">
-        <div className="kpi"><span className="muted small">Aktive Inserate im Suchgebiet</span><span className="v tnum">{aktiv.length}</span><span className="muted small">von {objekte.length} total</span></div>
-        <div className="kpi accent"><span className="muted small">Neu heute</span><span className="v tnum">{neuHeute}</span><span className="muted small">{feed.filter((f) => f.kind === 'Neu').length} im Feed</span></div>
-        <div className="kpi"><span className="muted small">Preisänderungen (7 Tage)</span><span className="v tnum">{preisAenderungen.length}</span><span className="muted small">{preisAenderungen.filter((s) => Number(s.neu) < Number(s.alt)).length} gesenkt</span></div>
-        <div className="kpi"><span className="muted small">Im Prozess</span><span className="v tnum">{imProzess}</span><span className="muted small">{besichtigungen} Besichtigung{besichtigungen === 1 ? '' : 'en'} geplant</span></div>
+        <Link to="/inserate" className="kpi"><span className="kpi-titel"><Icon name="haus" size={18} />Aktive Inserate</span><span className="v tnum">{aktiv.length}</span><span className="muted small">von {objekte.length} im Suchgebiet</span></Link>
+        <div className="kpi accent"><span className="kpi-titel"><Icon name="neu" size={18} />Neu heute</span><span className="v tnum">{neuHeute}</span><span className="muted small">{feed.filter((f) => f.kind === 'Neu').length} im Feed</span></div>
+        <div className="kpi"><span className="kpi-titel"><Icon name="preis" size={18} />Preisänderungen</span><span className="v tnum">{preisAenderungen.length}</span><span className="muted small">{preisAenderungen.filter((s) => Number(s.neu) < Number(s.alt)).length} gesenkt, letzte 7 Tage</span></div>
+        <Link to="/pipeline" className="kpi"><span className="kpi-titel"><Icon name="pipeline" size={18} />Im Prozess</span><span className="v tnum">{imProzess}</span><span className="muted small">{besichtigungen} Besichtigung{besichtigungen === 1 ? '' : 'en'} geplant</span></Link>
       </section>
 
       <div className="two-col">
@@ -95,7 +97,7 @@ export default function Uebersicht() {
             <h2 id="feed-h">Neu &amp; geändert</h2>
             <Link to="/inserate" className="small">Alle Inserate</Link>
           </div>
-          <div className="rows">
+          <div className="rows feed-gitter">
             {feed.length === 0 ? <div className="empty">Noch keine Ereignisse.</div> : null}
             {feed.map((f) => (
               <Link key={f.key} to={'/inserate/' + f.objektId} className="feed-zeile">
@@ -156,7 +158,7 @@ export default function Uebersicht() {
           <span className="small muted">Spaltentitel antippen zum Sortieren</span>
         </div>
         <FilterBar objekte={objekte} wert={filter} onChange={setFilter} treffer={filtered.length} />
-        {loading ? <div className="empty">Lade …</div> : <ObjektTable rows={filtered} onBewertet={reload} />}
+        {loading ? <Laden /> : <ObjektTable rows={filtered} onBewertet={reload} />}
       </section>
 
       {showForm ? <ObjektForm onClose={() => setShowForm(false)} onSaved={(id) => { setShowForm(false); reload(); nav('/inserate/' + id); }} /> : null}

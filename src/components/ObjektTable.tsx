@@ -12,6 +12,7 @@ import type { BudgetPosten, Haushalt, Profile } from '../lib/types';
 import { budget, ueberschussFarbe } from '../lib/budget';
 import { gemeindeAusZeile } from '../lib/steuern';
 import { ampel, AMPEL_FARBE, AMPEL_LABEL } from '../lib/ampel';
+import Icon from './Icon';
 import AmpelInfo from './AmpelInfo';
 import { ScoreBadge } from './ScoreInfo';
 
@@ -199,11 +200,11 @@ export default function ObjektTable({ rows, onBewertet, miete = false }: { rows:
       const m2 = m2Wert(r);
       return (
         <>
-          {neuFuerMich(r) ? <span className="chip accent">💬 neu für dich</span> : null}
+          {neuFuerMich(r) ? <span className="chip accent"><Icon name="nachricht" size={13} />neu für dich</span> : null}
           <span className={'chip ' + (r.tage_am_markt > 90 ? 'warm' : 'neutral')} title="Tage am Markt">{r.tage_am_markt} Tage</span>
           {m2 !== null ? <span className="chip neutral" title="Miete pro m² und Jahr">CHF {chf(m2)}/m² J.</span> : null}
           {r.verfuegbar_ab ? <span className="chip neutral" title="Verfügbar ab">Bezug {r.verfuegbar_ab}</span> : null}
-          {pz !== null ? <span className="chip neutral" title={'ÖV ab ' + (pz.von || '')}>🚆 {pz.minuten} Min</span> : null}
+          {pz !== null ? <span className="chip neutral" title={'ÖV ab ' + (pz.von || '')}><Icon name="zug" size={13} />{pz.minuten} Min</span> : null}
           {r.score_gesamt !== null ? <span className="chip neutral" title="Gemeinsame Objektbewertung (gewichtete Kriterien)">Bewertung {Number(r.score_gesamt).toFixed(1)}</span> : null}
         </>
       );
@@ -212,10 +213,10 @@ export default function ObjektTable({ rows, onBewertet, miete = false }: { rows:
     return (
       <>
         {(() => { const a = ampel(r, haushalt, profiles, budgetPosten); return <AmpelInfo ampel={a} className="chip neutral" style={{ color: AMPEL_FARBE[a.stufe], fontWeight: 700 }}><span className="ampel-dot" style={{ background: AMPEL_FARBE[a.stufe] }} />{AMPEL_LABEL[a.stufe]}</AmpelInfo>; })()}
-        {neuFuerMich(r) ? <span className="chip accent">💬 neu für dich</span> : null}
+        {neuFuerMich(r) ? <span className="chip accent"><Icon name="nachricht" size={13} />neu für dich</span> : null}
         <span className={'chip ' + (r.tage_am_markt > 90 ? 'warm' : 'neutral')} title="Tage am Markt">{r.tage_am_markt} Tage</span>
         {t !== null && t.quote !== null ? <span className="chip neutral" style={{ color: stufeFarbe(t.stufe), fontWeight: 700 }} title="Tragbarkeit">{t.ekZuTief ? 'EK zu tief' : 'Tragbarkeit ' + quoteText(t)}</span> : null}
-        {pz !== null ? <span className="chip neutral" title={'ÖV ab ' + (pz.von || '')}>🚆 {pz.minuten} Min</span> : null}
+        {pz !== null ? <span className="chip neutral" title={'ÖV ab ' + (pz.von || '')}><Icon name="zug" size={13} />{pz.minuten} Min</span> : null}
         {(() => { const b = budget(r.preis_chf, haushalt, profiles, budgetPosten, null, gemeindeAusZeile(r)); return b.vollstaendig ? <span className="chip neutral" style={{ color: ueberschussFarbe(b), fontWeight: 700 }} title="Budget-Überschuss pro Monat mit Standardwerten">{b.ueberschuss < 0 ? '−' : '+'}{chf(Math.abs(b.ueberschuss))}/Mt</span> : null; })()}
         <ScoreBadge score={r.score_auto} detail={r.score_auto_detail} className="chip neutral" style={{ gap: 6, fontWeight: 700 }} />
         {r.score_gesamt !== null ? <span className="chip neutral" title="Gemeinsame Objektbewertung (gewichtete Kriterien)">Bewertung {Number(r.score_gesamt).toFixed(1)}</span> : null}
@@ -325,7 +326,7 @@ export default function ObjektTable({ rows, onBewertet, miete = false }: { rows:
                   {miete ? null : <td className="r tnum">{(() => { const b = budget(r.preis_chf, haushalt, profiles, budgetPosten, null, gemeindeAusZeile(r)); return b.vollstaendig ? <span style={{ color: ueberschussFarbe(b), fontWeight: 600 }} title={'Einkommen ' + chf(b.einkommen) + ' − Wohnen ' + chf(b.wohnen.total) + ' − Ausgaben ' + chf(b.ausgabenTotal)}>{b.ueberschuss < 0 ? '−' : ''}{chf(Math.abs(b.ueberschuss))}</span> : <span className="muted">–</span>; })()}</td>}
                   <td>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 130 }}>
-                      <span className="small" style={{ fontWeight: 500 }}>{r.stufe_name}{neuFuerMich(r) ? <span className="chip accent" style={{ marginLeft: 6 }}>💬 neu</span> : null}</span>
+                      <span className="small" style={{ fontWeight: 500 }}>{r.stufe_name}{neuFuerMich(r) ? <span className="chip accent" style={{ marginLeft: 6 }}><Icon name="nachricht" size={13} />neu</span> : null}</span>
                       <div className="progress" aria-label={'Phase ' + phase + ' von 5'}>
                         {[1, 2, 3, 4, 5].map((i) => <span key={i} className={i <= phase ? 'on' : ''} />)}
                       </div>

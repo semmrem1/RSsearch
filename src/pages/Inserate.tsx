@@ -5,6 +5,8 @@ import { dateTime } from '../lib/format';
 import { useApp } from '../state/AppContext';
 import ObjektTable from '../components/ObjektTable';
 import ObjektForm from '../components/ObjektForm';
+import Laden from '../components/Laden';
+import Icon from '../components/Icon';
 import FilterBar from '../components/FilterBar';
 import { filtern, useObjektFilter } from '../lib/filter';
 import type { Angebot } from '../lib/types';
@@ -32,12 +34,12 @@ export default function Inserate({ angebot = 'kauf' }: { angebot?: Angebot }) {
             <NavLink to="/inserate">Kauf</NavLink>
             <NavLink to="/miete">Miete</NavLink>
           </nav>
-          {!leser ? <button type="button" className="btn primary" onClick={() => setShowForm(true)}>{miete ? '+ Mietobjekt manuell erfassen' : '+ Inserat manuell erfassen'}</button> : null}
+          {!leser ? <button type="button" className="btn primary" onClick={() => setShowForm(true)}><Icon name="plus" size={18} />{miete ? 'Mietobjekt erfassen' : 'Inserat erfassen'}</button> : null}
         </div>
       </div>
       <section className="card liste-voll">
         <FilterBar objekte={objekte} wert={filter} onChange={setFilter} treffer={rows.length} ohne={miete ? ['ampel', 'tragbar', 'score'] : undefined} miete={miete} />
-        {loading ? <div className="empty">Lade …</div> : objekte.length === 0 && miete ? <div className="empty">Noch keine Mietobjekte erfasst. Der tägliche Lauf sucht sie ab jetzt mit und trägt sie hier ein.</div> : <ObjektTable rows={rows} onBewertet={reload} miete={miete} />}
+        {loading ? <Laden /> : objekte.length === 0 && miete ? <div className="empty">Noch keine Mietobjekte erfasst. Der tägliche Lauf sucht sie ab jetzt mit und trägt sie hier ein.</div> : <ObjektTable rows={rows} onBewertet={reload} miete={miete} />}
       </section>
       {showForm ? <ObjektForm angebot={angebot} onClose={() => setShowForm(false)} onSaved={(id) => { setShowForm(false); reload(); nav('/inserate/' + id); }} /> : null}
     </>

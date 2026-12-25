@@ -4,6 +4,7 @@ import Karte from '../components/KarteLazy';
 import type { KartenPunkt } from '../components/Karte';
 import { GWR_TEXT, istMehrfamilien, kontaktSinnvoll, schonKontaktiert, zuRadarPunkt } from '../lib/radarkarte';
 import { supabase } from '../lib/supabase';
+import Laden from '../components/Laden';
 import { useApp } from '../state/AppContext';
 import { chf, dateLong, dateShort } from '../lib/format';
 import TeilenButton from '../components/TeilenButton';
@@ -823,7 +824,7 @@ export default function Radar() {
         <button type="button" role="tab" aria-pressed={tab === 'gemeinden'} aria-selected={tab === 'gemeinden'} onClick={() => setTab('gemeinden')}>Gemeinden</button>
       </div>
 
-      {laden ? <div className="card empty">Lädt …</div> : null}
+      {laden ? <div className="card"><Laden /></div> : null}
 
       {!laden && tab === 'projekte' ? (
         <>
