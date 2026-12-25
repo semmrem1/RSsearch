@@ -14,7 +14,18 @@ permissions:
 
 jobs:
   bauen:
-    runs-on: xcode-27
+    name: bauen (iOS ${{ matrix.ios }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Aktuelles iOS, daraus entsteht die IPA
+          - { ios: 27, runner: xcode-27, xcode: /Applications/Xcode_27.2.app }
+          # Ältestes unterstütztes iOS (Deployment Target 26)
+          - { ios: 26, runner: macos-26, xcode: /Applications/Xcode_26.6.app }
+    runs-on: ${{ matrix.runner }}
+    env:
+      DEVELOPER_DIR: ${{ matrix.xcode }}/Contents/Developer
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
@@ -23,11 +34,13 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -version
+          export SDK=$(xcrun --sdk iphonesimulator --show-sdk-version)
           GERAET=$(xcrun simctl list devices available -j | python3 -c '
-          import json, sys
+          import json, os, sys
           d = json.load(sys.stdin)["devices"]
           version = lambda k: [int(x) for x in k.rsplit("iOS-", 1)[1].split("-")]
-          for k in sorted((k for k in d if "iOS-" in k), key=version, reverse=True):
+          sdk = [int(x) for x in os.environ["SDK"].split(".")]
+          for k in sorted((k for k in d if "iOS-" in k and version(k)[:2] <= sdk), key=version, reverse=True):
               for g in d[k]:
                   if g["name"].startswith("iPhone") and g["name"].endswith("Pro"):
                       print(k.rsplit(".", 1)[1], g["name"], file=sys.stderr)
@@ -44,10 +57,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: screenshots
+          name: screenshots-ios${{ matrix.ios }}
           path: build/screenshots
 
       - name: IPA bauen (unsigniert)
+        if: matrix.ios == 27
         run: |
           set -o pipefail
           xcodebuild archive -project ios/PRimmo.xcodeproj -scheme PRimmo -destination 'generic/platform=iOS' \
@@ -61,6 +75,7 @@ jobs:
           ls -l build/PRimmo.ipa
 
       - uses: actions/upload-artifact@v4
+        if: matrix.ios == 27
         with:
           name: PRimmo-ipa
           path: build/PRimmo.ipa
