@@ -17,8 +17,8 @@ jobs:
         include:
           # Aktuelles iOS, daraus entsteht die IPA
           - { ios: 27, runner: xcode-27, xcode: /Applications/Xcode_27.2.app }
-          # Ältestes unterstütztes iOS (Deployment Target 26). Intel, weil arm64-Runner oft ausgelastet sind
-          - { ios: 26, runner: macos-26-intel, xcode: /Applications/Xcode_26.6.app }
+          # Ältestes unterstütztes iOS (Deployment Target 26). Nicht auf Intel, dort hängt die Karte im Simulator
+          - { ios: 26, runner: macos-26, xcode: /Applications/Xcode_26.6.app }
     runs-on: ${{ matrix.runner }}
     concurrency:
       group: ios-${{ github.ref }}-${{ matrix.ios }}

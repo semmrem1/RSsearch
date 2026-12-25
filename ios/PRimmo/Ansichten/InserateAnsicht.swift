@@ -87,35 +87,40 @@ struct ObjektZeile: View {
                             .accessibilityLabel("Noch nicht angesehen")
                     }
                 }
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(o.preisText).font(.headline).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
-                    if o.preisGesenkt { Image(systemName: "arrow.down.right").font(.caption.bold()).foregroundStyle(Farbe.gruen).accessibilityLabel("Preis gesenkt") }
-                }
-                Text(o.ortUndAdresse).font(.subheadline.weight(.medium)).lineLimit(1)
-                Text(o.fakten).font(.footnote).foregroundStyle(Farbe.text2).lineLimit(1)
-                Spacer(minLength: 2)
-                HStack(spacing: 6) {
-                    if o.marktStatus != "aktiv" {
-                        Marke(Format.markt(o.marktStatus, miete: o.istMiete), farbe: Farbe.warm)
-                    } else if !o.istMiete {
-                        let a = modell.ampel(o).stufe
-                        Marke(a.name, symbol: a.symbol, farbe: a.farbe)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .top, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text(o.preisText).font(.headline).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
+                            if o.preisGesenkt { Image(systemName: "arrow.down.right").font(.caption.bold()).foregroundStyle(Farbe.gruen).accessibilityLabel("Preis gesenkt") }
+                        }
+                        Text(o.ortUndAdresse).font(.subheadline.weight(.medium)).lineLimit(1)
+                        Text(o.fakten).font(.footnote).foregroundStyle(Farbe.text2).lineLimit(2)
                     }
+                    Spacer(minLength: 0)
+                    if !o.istMiete { ScoreRing(score: o.scoreAuto, groesse: 40) }
+                }
+                Spacer(minLength: 0)
+                HStack(spacing: 6) {
+                    Group {
+                        if o.marktStatus != "aktiv" {
+                            Marke(Format.markt(o.marktStatus, miete: o.istMiete), farbe: Farbe.warm)
+                        } else if !o.istMiete {
+                            let a = modell.ampel(o).stufe
+                            Marke(a.name, symbol: a.symbol, farbe: a.farbe)
+                        }
+                    }
+                    .fixedSize()
                     if modell.neuFuerMich(o) { Marke("Neu", symbol: "bubble.left.fill", farbe: Farbe.akzent) }
                     else { Marke(o.stufeName) }
-                }
-            }
-            Spacer(minLength: 0)
-            VStack {
-                if !o.istMiete { ScoreRing(score: o.scoreAuto, groesse: 40) }
-                Spacer(minLength: 0)
-                if (o.bewertungen ?? [:]).values.contains(where: \.favorit) {
-                    Image(systemName: "heart.fill").foregroundStyle(Farbe.akzent).accessibilityLabel("Favorit")
+                    Spacer(minLength: 0)
+                    if (o.bewertungen ?? [:]).values.contains(where: \.favorit) {
+                        Image(systemName: "heart.fill").foregroundStyle(Farbe.akzent).accessibilityLabel("Favorit")
+                    }
                 }
             }
         }
-        .frame(height: 118)
+        .frame(minHeight: 118)
         .padding(12)
         .background(Farbe.karte, in: .rect(cornerRadius: 28))
         .contentShape(.rect)

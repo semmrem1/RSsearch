@@ -350,7 +350,7 @@ private struct FinanzKarte: View {
     var body: some View {
         Karte("Finanzierung") {
             HStack(alignment: .top, spacing: 12) {
-                sicht("Bank", t.bank, "kalk. \(Format.zahl(t.bank.zins)) %", farbe)
+                sicht("Bank", t.bank, "kalk. \(Format.zahl(t.bank.zins))\u{00A0}%", farbe)
                 sicht("Effektiv", t.effektiv, "Zins \(Format.zahl(t.effektiv.zins)) %", nil)
             }
             if let q = t.bank.quote {

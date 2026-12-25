@@ -6,7 +6,7 @@ enum Format {
 
     /// 1250000 → 1'250'000
     static func chf(_ n: Double?, praefix: Bool = false) -> String {
-        guard let n else { return praefix ? "CHF auf Anfrage" : "auf Anfrage" }
+        guard let n else { return praefix ? "Preis auf Anfrage" : "auf Anfrage" }
         let ganz = Int(runden(n))
         var ziffern = String(abs(ganz))
         var teile: [String] = []

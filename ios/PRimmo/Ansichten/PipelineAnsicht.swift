@@ -9,9 +9,31 @@ struct PipelineAnsicht: View {
     }
     private func objekte(_ s: Stufe) -> [Objekt] { modell.kaufobjekte.filter { $0.stufeCode == s.code && $0.zusammengefuehrtIn == nil } }
 
+    private var phasenwahl: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                ForEach(phasen, id: \.nr) { p in
+                    let n = modell.stufen.filter { $0.phase == p.nr }.reduce(0) { $0 + objekte($1).count }
+                    let an = phase == p.nr
+                    Button { withAnimation(.snappy) { phase = p.nr } } label: {
+                        Text("\(p.name) \(n)").font(.subheadline.weight(.semibold)).monospacedDigit()
+                            .foregroundStyle(an ? Farbe.karte : .primary)
+                            .padding(.horizontal, 16).frame(minHeight: 44)
+                    }
+                    .buttonStyle(.plain)
+                    .glassEffect(an ? .regular.tint(Farbe.akzent).interactive() : .regular.interactive(), in: .capsule)
+                    .accessibilityAddTraits(an ? .isSelected : [])
+                }
+            }
+        }
+        .scrollIndicators(.hidden)
+        .scrollClipDisabled()
+    }
+
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 20) {
+                phasenwahl
                 ForEach(modell.stufen.filter { $0.phase == phase }) { s in
                     let liste = objekte(s)
                     VStack(alignment: .leading, spacing: 10) {
@@ -30,28 +52,6 @@ struct PipelineAnsicht: View {
                 }
             }
             .padding(16)
-        }
-        .safeAreaInset(edge: .top) {
-            ScrollView(.horizontal) {
-                GlassEffectContainer(spacing: 8) {
-                    HStack(spacing: 8) {
-                        ForEach(phasen, id: \.nr) { p in
-                            let n = modell.stufen.filter { $0.phase == p.nr }.reduce(0) { $0 + objekte($1).count }
-                            let an = phase == p.nr
-                            Button { withAnimation(.snappy) { phase = p.nr } } label: {
-                                Text("\(p.name) \(n)").font(.subheadline.weight(.semibold)).monospacedDigit()
-                                    .foregroundStyle(an ? Farbe.karte : .primary)
-                                    .padding(.horizontal, 16).frame(minHeight: 44)
-                            }
-                            .buttonStyle(.plain)
-                            .glassEffect(an ? .regular.tint(Farbe.akzent).interactive() : .regular.interactive(), in: .capsule)
-                            .accessibilityAddTraits(an ? .isSelected : [])
-                        }
-                    }
-                    .padding(.horizontal, 16).padding(.vertical, 6)
-                }
-            }
-            .scrollIndicators(.hidden)
         }
         .background { Hintergrund() }
         .navigationTitle("Pipeline")

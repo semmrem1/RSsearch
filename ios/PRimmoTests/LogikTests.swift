@@ -87,7 +87,7 @@ struct FormatTests {
         #expect(Format.chf(1_250_000) == "1'250'000")
         #expect(Format.chf(950) == "950")
         #expect(Format.chf(-12_500) == "-12'500")
-        #expect(Format.chf(nil, praefix: true) == "CHF auf Anfrage")
+        #expect(Format.chf(nil, praefix: true) == "Preis auf Anfrage")
         #expect(Format.zahl(4.5) == "4.5" && Format.zahl(5) == "5")
         #expect(Format.mio(1_850_000) == "1.85 M")
     }
