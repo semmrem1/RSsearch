@@ -40,6 +40,9 @@ self.addEventListener('fetch', (e) => {
   }
   if (url.origin !== self.location.origin) { return; } // Supabase-Daten, Kacheln: nie cachen
 
+  // Download-Seite der iOS-App: gehört nicht zur App-Shell, sonst würde sie die Offline-Startseite ersetzen
+  if (url.pathname === '/app' || url.pathname.startsWith('/app/')) { return; }
+
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req)

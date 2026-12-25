@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>PRimmo für iPhone</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#F3F6F6, #0B1214); --card: light-dark(#fff, #131D20); --line: light-dark(#DAE3E3, #27363A);
+  --ink: light-dark(#0F1F22, #E8F0F0); --ink-2: light-dark(#4E6165, #9BAEB1);
+  --accent: light-dark(#0F766E, #2DD4BF); --auf-accent: light-dark(#fff, #04211E); --blau: light-dark(#0369A1, #38BDF8);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; color: var(--ink); font: 17px/1.5 system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased;
+  background: radial-gradient(60rem 30rem at 0 -6rem, color-mix(in oklab, var(--accent) 32%, transparent), transparent 70%),
+    radial-gradient(50rem 28rem at 100% -8rem, color-mix(in oklab, var(--blau) 28%, transparent), transparent 70%), var(--bg);
+  background-repeat: no-repeat;
+}
+main { max-width: 1040px; margin: 0 auto; padding: max(48px, env(safe-area-inset-top)) 20px 64px; }
+.kopf { display: grid; gap: 40px; align-items: center; }
+.icon { width: 84px; height: 84px; border-radius: 22px; display: block; }
+h1 { font-size: clamp(2.2rem, 7vw, 3.4rem); line-height: 1.05; letter-spacing: -.02em; margin: 20px 0 12px; text-wrap: balance; }
+h2 { font-size: 1.35rem; margin: 0 0 14px; }
+p { margin: 0 0 14px; max-width: 60ch; }
+.leise { color: var(--ink-2); font-size: .94rem; }
+.knopf {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 28px; margin: 10px 0 14px; border-radius: 99px;
+  background: var(--accent); color: var(--auf-accent); font-weight: 650; text-decoration: none; transition: scale .18s ease-out;
+}
+.knopf:active { scale: .97; }
+a { color: var(--accent); }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--blau); outline-offset: 3px; }
+.bilder { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 4px 20px 18px; }
+.bilder img { width: min(58vw, 236px); height: auto; aspect-ratio: 1206 / 2622; flex: none; scroll-snap-align: center; border-radius: 34px; border: 1px solid var(--line); background: var(--card); }
+.karte { background: var(--card); border: 1px solid var(--line); border-radius: 26px; padding: 26px 24px; margin-top: 24px; }
+ol { padding-left: 1.3em; margin: 0; max-width: 64ch; }
+li { padding-left: 6px; margin-bottom: 10px; }
+li::marker { color: var(--accent); font-weight: 700; }
+summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+@media (min-width: 860px) { .kopf { grid-template-columns: 1fr 1.15fr; } .bilder { margin: 0; padding: 4px 0 18px; } }
+@media (prefers-reduced-motion: reduce) { .knopf { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="kopf">
+    <div>
+      <img class="icon" src="/icon-192.png" alt="" width="84" height="84">
+      <h1>PRimmo für iPhone</h1>
+      <p>Eure Eigenheimsuche als native App: Inserate, Karte, Radar und Pipeline im Liquid-Glass-Design.</p>
+      <a class="knopf" href="https://github.com/semmrem1/RSsearch/releases/latest/download/PRimmo.ipa">App herunterladen (IPA)</a>
+      <p class="leise">Ab iOS 26, gebaut für iOS 27. Anmelden mit dem gleichen Konto wie in der Web-App.</p>
+    </div>
+    <div class="bilder" aria-label="Screenshots mit Beispieldaten" tabindex="0">
+      <img src="uebersicht.webp" alt="Übersicht mit Top-Treffern und Kennzahlen" width="472" height="1026">
+      <img src="detail.webp" alt="Inserat mit Einschätzung und Eckdaten" width="472" height="1026">
+      <img src="radar.webp" alt="Radar mit Neubauprojekten" width="472" height="1026">
+    </div>
+  </section>
+
+  <section class="karte">
+    <h2>Installation</h2>
+    <p>iPhones starten nur signierte Apps. Die Datei ist deshalb nicht direkt antippbar, sondern wird einmal über einen Mac oder PC mit deiner Apple-ID signiert.</p>
+    <ol>
+      <li>Auf dem Computer <a href="https://altstore.io" rel="noopener">AltServer</a> installieren, das iPhone per Kabel anschliessen und über AltServer "AltStore" auf dem iPhone installieren.</li>
+      <li>Auf dem iPhone unter Einstellungen, Datenschutz und Sicherheit den Entwicklermodus einschalten. Danach unter Allgemein, VPN und Geräteverwaltung der eigenen Apple-ID vertrauen.</li>
+      <li>Diese Seite auf dem iPhone öffnen und die App herunterladen.</li>
+      <li>In AltStore unter "My Apps" auf das Plus tippen und PRimmo.ipa wählen.</li>
+    </ol>
+    <details>
+      <summary>Gut zu wissen</summary>
+      <p class="leise">Mit einer kostenlosen Apple-ID gilt die Signatur 7 Tage. AltStore erneuert sie, solange AltServer auf dem Computer läuft und iPhone und Computer im gleichen WLAN sind. Gleichzeitig sind höchstens 3 solche Apps möglich.</p>
+    </details>
+  </section>
+</main>
+</body>
+</html>
