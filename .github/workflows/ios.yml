@@ -38,11 +38,12 @@ jobs:
           xcodebuild -version
           export SDK=$(xcrun --sdk iphonesimulator --show-sdk-version)
           GERAET=$(xcrun simctl list devices available -j | python3 -c '
-          import json, os, sys
+          import json, os, re, sys
           d = json.load(sys.stdin)["devices"]
-          version = lambda k: [int(x) for x in k.rsplit("iOS-", 1)[1].split("-")]
+          # Es gibt auch Laufzeiten mit Gerätenamen statt Version (iOS-iPhone...), die fallen weg
+          version = lambda k: [int(x) for x in re.search(r"\.iOS-(\d+)-(\d+)", k).groups()]
           sdk = [int(x) for x in os.environ["SDK"].split(".")]
-          for k in sorted((k for k in d if "iOS-" in k and version(k)[:2] <= sdk), key=version, reverse=True):
+          for k in sorted((k for k in d if re.search(r"\.iOS-\d+-\d+", k) and version(k) <= sdk), key=version, reverse=True):
               for g in d[k]:
                   if g["name"].startswith("iPhone") and g["name"].endswith("Pro"):
                       print(k.rsplit(".", 1)[1], g["name"], file=sys.stderr)
@@ -88,6 +89,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          mkdir -p build/screenshots && touch build/screenshots/stand.txt
           (cd build && zip -qr Screenshots.zip screenshots)
           gh release delete "vorschau-ios${{ matrix.ios }}" --yes || true
           gh release create "vorschau-ios${{ matrix.ios }}" --draft --target "$GITHUB_SHA" \
