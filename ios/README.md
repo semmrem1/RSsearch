@@ -22,3 +22,13 @@ Native SwiftUI-App im Liquid-Glass-Design. Gebaut mit Xcode 27, läuft ab iOS 26
 `.github/workflows/ios.yml` testet bei jedem Push, macht Screenshots und baut eine unsignierte `PRimmo.ipa`. Auf `main` entsteht daraus ein GitHub-Release, auf das die Download-Seite `/app/` (`public/app/index.html`) verweist.
 
 Die IPA muss vor der Installation signiert werden, siehe Anleitung auf der Download-Seite.
+
+## Direkt mit Xcode installieren
+
+Braucht einen Mac mit einem Xcode, das die iOS-Version des iPhones unterstützt. Eine kostenlose Apple-ID reicht, die App verwendet keine Entitlements. Die Signatur gilt dann 7 Tage, danach nochmals installieren. Die Daten liegen auf dem Server.
+
+1. In Xcode unter Settings, Apple Accounts die Apple-ID anmelden
+2. iPhone per Kabel anschliessen, dem Computer vertrauen, unter Einstellungen, Datenschutz und Sicherheit den Entwicklermodus einschalten
+3. `ios/PRimmo.xcodeproj` öffnen, beim Target PRimmo unter Signing & Capabilities das eigene Team wählen. Meldet Xcode, dass die Bundle-ID vergeben ist, eine eigene setzen und danach beibehalten
+4. iPhone als Ziel wählen, unter Product, Scheme, Edit Scheme bei Run die Konfiguration Release einstellen und starten
+5. Auf dem iPhone unter Allgemein, VPN und Geräteverwaltung der eigenen Apple-ID vertrauen
