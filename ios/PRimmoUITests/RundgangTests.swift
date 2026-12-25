@@ -36,6 +36,9 @@ final class RundgangTests: XCTestCase {
         app.swipeUp()
         foto("\(schema)-03-uebersicht-unten")
 
+        // Beim Runterscrollen klappt die Tab-Leiste zusammen, beim Hochscrollen kommt sie zurück
+        app.swipeDown()
+        XCTAssertTrue(reiter["Inserate"].waitForExistence(timeout: 5))
         reiter["Inserate"].tap()
         let zeile = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Musterweg 4'")).firstMatch
         XCTAssertTrue(zeile.waitForExistence(timeout: 10))

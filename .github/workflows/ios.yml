@@ -27,6 +27,8 @@ jobs:
     env:
       DEVELOPER_DIR: ${{ matrix.xcode }}/Contents/Developer
     timeout-minutes: 50
+    permissions:
+      contents: write # nur für den Vorschau-Entwurf unten
     steps:
       - uses: actions/checkout@v4
 
@@ -61,7 +63,7 @@ jobs:
           path: build/screenshots
 
       - name: IPA bauen (unsigniert)
-        if: matrix.ios == 27
+        if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           xcodebuild archive -project ios/PRimmo.xcodeproj -scheme PRimmo -destination 'generic/platform=iOS' \
@@ -79,6 +81,18 @@ jobs:
         with:
           name: PRimmo-ipa
           path: build/PRimmo.ipa
+
+      # Release-Entwurf, nur für Personen mit Schreibrecht sichtbar. Wird bei jedem Lauf ersetzt.
+      - name: Vorschau ablegen
+        if: ${{ !cancelled() && github.ref != 'refs/heads/main' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd build && zip -qr Screenshots.zip screenshots)
+          gh release delete "vorschau-ios${{ matrix.ios }}" --yes || true
+          gh release create "vorschau-ios${{ matrix.ios }}" --draft --target "$GITHUB_SHA" \
+            --title "Vorschau iOS ${{ matrix.ios }} (${{ github.run_number }})" --notes "Automatisch erzeugt, nicht veröffentlichen." \
+            build/Screenshots.zip $(ls build/PRimmo.ipa 2>/dev/null)
 
   veroeffentlichen:
     if: github.ref == 'refs/heads/main'
