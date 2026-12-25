@@ -1,0 +1,115 @@
+name: iOS-App
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['ios/**', '.github/workflows/ios.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  bauen:
+    name: bauen (iOS ${{ matrix.ios }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Aktuelles iOS, daraus entsteht die IPA
+          - { ios: 27, runner: xcode-27, xcode: /Applications/Xcode_27.2.app }
+          # Ältestes unterstütztes iOS (Deployment Target 26). Nicht auf Intel, dort hängt die Karte im Simulator
+          - { ios: 26, runner: macos-26, xcode: /Applications/Xcode_26.6.app }
+    runs-on: ${{ matrix.runner }}
+    concurrency:
+      group: ios-${{ github.ref }}-${{ matrix.ios }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+    env:
+      DEVELOPER_DIR: ${{ matrix.xcode }}/Contents/Developer
+    timeout-minutes: 50
+    permissions:
+      contents: write # nur für den Vorschau-Entwurf unten
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tests und Screenshots im Simulator
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          export SDK=$(xcrun --sdk iphonesimulator --show-sdk-version)
+          GERAET=$(xcrun simctl list devices available -j | python3 -c '
+          import json, os, re, sys
+          d = json.load(sys.stdin)["devices"]
+          # Es gibt auch Laufzeiten mit Gerätenamen statt Version (iOS-iPhone...), die fallen weg
+          version = lambda k: [int(x) for x in re.search(r"\.iOS-(\d+)-(\d+)", k).groups()]
+          sdk = [int(x) for x in os.environ["SDK"].split(".")]
+          for k in sorted((k for k in d if re.search(r"\.iOS-\d+-\d+", k) and version(k) <= sdk), key=version, reverse=True):
+              for g in d[k]:
+                  if g["name"].startswith("iPhone") and g["name"].endswith("Pro"):
+                      print(k.rsplit(".", 1)[1], g["name"], file=sys.stderr)
+                      print(g["udid"]); sys.exit()
+          sys.exit("Kein iPhone-Simulator gefunden")')
+          xcodebuild test -project ios/PRimmo.xcodeproj -scheme PRimmo -destination "id=$GERAET" \
+            -derivedDataPath build/dd -resultBundlePath build/Test.xcresult CODE_SIGN_IDENTITY=- \
+            | grep -E "error:|warning: .*swift|Test (Case|Suite)|✔|✘|\*\* |recorded an issue|Expectation" || { echo "::error::Tests fehlgeschlagen"; exit 1; }
+
+      - name: Screenshots herauslösen
+        if: always()
+        run: xcrun xcresulttool export attachments --path build/Test.xcresult --output-path build/screenshots || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-ios${{ matrix.ios }}
+          path: build/screenshots
+
+      - name: IPA bauen (unsigniert)
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          xcodebuild archive -project ios/PRimmo.xcodeproj -scheme PRimmo -destination 'generic/platform=iOS' \
+            -archivePath build/PRimmo.xcarchive -derivedDataPath build/dd CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGNING_ALLOWED=NO | grep -E "error:|\*\* "
+          mkdir -p build/ipa/Payload
+          cp -R build/PRimmo.xcarchive/Products/Applications/PRimmo.app build/ipa/Payload/
+          test ! -e build/ipa/Payload/PRimmo.app/Demo.json
+          (cd build/ipa && zip -qry ../PRimmo.ipa Payload)
+          plutil -p build/ipa/Payload/PRimmo.app/Info.plist | grep -E "Version|Identifier|MinimumOS|Icon"
+          ls -l build/PRimmo.ipa
+
+      - uses: actions/upload-artifact@v4
+        if: matrix.ios == 27
+        with:
+          name: PRimmo-ipa
+          path: build/PRimmo.ipa
+
+      # Release-Entwurf, nur für Personen mit Schreibrecht sichtbar. Wird bei jedem Lauf ersetzt.
+      - name: Vorschau ablegen
+        if: ${{ !cancelled() && github.ref != 'refs/heads/main' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p build/screenshots && touch build/screenshots/stand.txt
+          (cd build && zip -qr Screenshots.zip screenshots)
+          gh release delete "vorschau-ios${{ matrix.ios }}" --yes || true
+          gh release create "vorschau-ios${{ matrix.ios }}" --draft --target "$GITHUB_SHA" \
+            --title "Vorschau iOS ${{ matrix.ios }} (${{ github.run_number }})" --notes "Automatisch erzeugt, nicht veröffentlichen." \
+            build/Screenshots.zip $(ls build/PRimmo.ipa 2>/dev/null)
+
+  veroeffentlichen:
+    if: github.ref == 'refs/heads/main'
+    needs: bauen
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: PRimmo-ipa
+      - name: Release für die Download-Seite
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(sed -n 's/.*MARKETING_VERSION = \(.*\);/\1/p' ios/PRimmo.xcodeproj/project.pbxproj | head -1)
+          gh release create "ios-v$VERSION-${{ github.run_number }}" PRimmo.ipa --target "$GITHUB_SHA" --latest \
+            --title "PRimmo iOS $VERSION (${{ github.run_number }})" --notes "Installation: siehe /app/ in der Web-App."

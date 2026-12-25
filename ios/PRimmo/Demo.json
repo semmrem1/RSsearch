@@ -1,0 +1,1678 @@
+{
+ "profiles": [
+  {
+   "id": "p1",
+   "name": "Anna Muster",
+   "kuerzel": "AM",
+   "farbe": "#0F766E",
+   "rolle": "mitglied",
+   "nettolohn_100_monat": 8200,
+   "pensum_pct": 80,
+   "saeule3a": 40000
+  },
+  {
+   "id": "p2",
+   "name": "Ben Muster",
+   "kuerzel": "BM",
+   "farbe": "#B0450B",
+   "rolle": "mitglied",
+   "nettolohn_100_monat": 9100,
+   "pensum_pct": 90,
+   "saeule3a": 35000
+  }
+ ],
+ "pipeline_stufen": [
+  {
+   "code": "neu",
+   "name": "Neu erfasst",
+   "phase": 1,
+   "phase_name": "Entdecken",
+   "sort": 10,
+   "terminal": false,
+   "hinweis": "Vom täglichen Lauf eingespeist"
+  },
+  {
+   "code": "vorgemerkt",
+   "name": "Vorgemerkt",
+   "phase": 1,
+   "phase_name": "Entdecken",
+   "sort": 20,
+   "terminal": false,
+   "hinweis": "Mindestens eine Person interessiert"
+  },
+  {
+   "code": "doku_erhalten",
+   "name": "Dokumentation erhalten",
+   "phase": 2,
+   "phase_name": "Prüfen",
+   "sort": 30,
+   "terminal": false,
+   "hinweis": "Grundbuchauszug, Reglement, GEAK"
+  },
+  {
+   "code": "besichtigung_geplant",
+   "name": "Besichtigung geplant",
+   "phase": 3,
+   "phase_name": "Besichtigen",
+   "sort": 40,
+   "terminal": false,
+   "hinweis": "Termin fix"
+  },
+  {
+   "code": "besichtigt",
+   "name": "Besichtigt",
+   "phase": 3,
+   "phase_name": "Besichtigen",
+   "sort": 50,
+   "terminal": false,
+   "hinweis": "Beide bewerten getrennt"
+  },
+  {
+   "code": "angebot_abgegeben",
+   "name": "Kaufangebot abgegeben",
+   "phase": 4,
+   "phase_name": "Finanzierung & Angebot",
+   "sort": 60,
+   "terminal": false,
+   "hinweis": "Festpreis oder Gebot"
+  },
+  {
+   "code": "reservation",
+   "name": "Reservation",
+   "phase": 5,
+   "phase_name": "Abschluss",
+   "sort": 70,
+   "terminal": false,
+   "hinweis": "Reservationsvereinbarung und Anzahlung"
+  },
+  {
+   "code": "vom_markt",
+   "name": "Vom Markt",
+   "phase": 9,
+   "phase_name": "Ausgeschieden",
+   "sort": 80,
+   "terminal": true,
+   "hinweis": "Verkauft, reserviert oder offline"
+  }
+ ],
+ "haushalt": [
+  {
+   "id": 1,
+   "eigenkapital": 420000,
+   "einkommen_jahr": 245000,
+   "zins_kalk": 5,
+   "nebenkosten_pct": 1,
+   "amortisation_jahre": 15,
+   "belehnung_max": 80,
+   "tragbarkeit_max": 33,
+   "zins_effektiv": 1.45,
+   "weitere_einkuenfte_monat": 430,
+   "kaufnebenkosten_pct": 1.5,
+   "ek_erweitert": 50000,
+   "kinder": 2,
+   "unterhalt_effektiv_pct": 0.6
+  }
+ ],
+ "budget_posten": [
+  {
+   "id": "k1",
+   "name": "Krankenkasse",
+   "betrag_monat": 1150,
+   "kategorie": "fix",
+   "sort": 1
+  },
+  {
+   "id": "k2",
+   "name": "Steuern",
+   "betrag_monat": 1800,
+   "kategorie": "fix",
+   "sort": 2
+  },
+  {
+   "id": "k3",
+   "name": "Haushalt und Essen",
+   "betrag_monat": 1700,
+   "kategorie": "variabel",
+   "sort": 3
+  },
+  {
+   "id": "k4",
+   "name": "Kinderbetreuung",
+   "betrag_monat": 1200,
+   "kategorie": "fix",
+   "sort": 4
+  },
+  {
+   "id": "k5",
+   "name": "Mobilität",
+   "betrag_monat": 520,
+   "kategorie": "variabel",
+   "sort": 5
+  }
+ ],
+ "v_objekte_uebersicht": [
+  {
+   "id": "o1",
+   "titel": null,
+   "ort": "Uster",
+   "plz": null,
+   "kanton": "ZH",
+   "adresse": "Musterweg 4",
+   "typ": "wohnung",
+   "zimmer": 4.5,
+   "flaeche_m2": 134,
+   "grundstueck_m2": null,
+   "baujahr": 2004,
+   "preis_chf": 1390000,
+   "markt_status": "aktiv",
+   "stufe_code": "besichtigung_geplant",
+   "stufe_name": "Besichtigung geplant",
+   "stufe_phase": 3,
+   "stufe_phase_name": "Besichtigen",
+   "stufe_geaendert_am": "@-2T",
+   "erstmals_gesehen": "@-9",
+   "zuletzt_gesehen": "@0",
+   "notizen": null,
+   "lage_hinweis": null,
+   "lat": 47.3479,
+   "lng": 8.7196,
+   "geo_genauigkeit": "adresse",
+   "bild_url": null,
+   "bild_pfad": null,
+   "offline_seit": null,
+   "zusammengefuehrt_in": null,
+   "heizung": "Wärmepumpe",
+   "angebot": "kauf",
+   "verfuegbar_ab": null,
+   "nebenkosten_chf": null,
+   "quellen": [
+    {
+     "id": "q1",
+     "makler": "Beispiel Immobilien",
+     "externe_id": "B-1",
+     "url": "https://example.com/inserat/1",
+     "url_direkt": true,
+     "status": "aktiv",
+     "preis_chf": null,
+     "kontakt": "Frau Beispiel, 044 000 00 00",
+     "zuletzt_gesehen": "@0"
+    }
+   ],
+   "bewertungen": {
+    "p1": {
+     "sterne": 4,
+     "favorit": true,
+     "uninteressant": false
+    },
+    "p2": {
+     "sterne": 4,
+     "favorit": false,
+     "uninteressant": false
+    }
+   },
+   "preis_vorher_chf": 1450000,
+   "kriterien_scores": {
+    "p1": 4.1,
+    "p2": 3.9
+   },
+   "score_gesamt": 4,
+   "pendelzeiten": {
+    "p1": {
+     "minuten": 34,
+     "umstiege": 0,
+     "von": null,
+     "nach": "Zürich HB"
+    },
+    "p2": {
+     "minuten": 41,
+     "umstiege": 1,
+     "von": null,
+     "nach": "Winterthur"
+    }
+   },
+   "letzte_aktivitaet_am": "@0T",
+   "letzte_aktivitaet_user": "p2",
+   "mein_besuch_am": "@-1T",
+   "gemeinde": "Uster",
+   "gemeinde_kanton": "ZH",
+   "steuerfuss": 109,
+   "steuerfuss_jahr": 2026,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "tage_am_markt": 9,
+   "score_auto": 82,
+   "score_auto_detail": {
+    "score": null,
+    "hinweise": [],
+    "stand": "2026-12-20",
+    "faktoren": [
+     {
+      "name": "Tragbarkeit",
+      "punkte": 22,
+      "max": 25,
+      "text": "Bank-Sicht mit kalkulatorischem Zins"
+     },
+     {
+      "name": "Preis pro m²",
+      "punkte": 17,
+      "max": 20,
+      "text": "Verglichen mit der Gemeinde"
+     },
+     {
+      "name": "Fläche und Zimmer",
+      "punkte": 18,
+      "max": 20,
+      "text": "Ab 4.5 Zimmer und 120 m²"
+     },
+     {
+      "name": "Pendeln",
+      "punkte": 12,
+      "max": 15,
+      "text": "ÖV zum Arbeitsort"
+     }
+    ]
+   }
+  },
+  {
+   "id": "o2",
+   "titel": null,
+   "ort": "Meilen",
+   "plz": null,
+   "kanton": "ZH",
+   "adresse": "Beispielstrasse 21",
+   "typ": "haus",
+   "zimmer": 5.5,
+   "flaeche_m2": 148,
+   "grundstueck_m2": 410,
+   "baujahr": 1987,
+   "preis_chf": 2380000,
+   "markt_status": "aktiv",
+   "stufe_code": "besichtigt",
+   "stufe_name": "Besichtigt",
+   "stufe_phase": 3,
+   "stufe_phase_name": "Besichtigen",
+   "stufe_geaendert_am": "@-2T",
+   "erstmals_gesehen": "@-9",
+   "zuletzt_gesehen": "@0",
+   "notizen": null,
+   "lage_hinweis": null,
+   "lat": 47.2705,
+   "lng": 8.6442,
+   "geo_genauigkeit": "adresse",
+   "bild_url": null,
+   "bild_pfad": null,
+   "offline_seit": null,
+   "zusammengefuehrt_in": null,
+   "heizung": "Wärmepumpe",
+   "angebot": "kauf",
+   "verfuegbar_ab": null,
+   "nebenkosten_chf": null,
+   "quellen": [
+    {
+     "id": "q2",
+     "makler": "Beispiel Immobilien",
+     "externe_id": "B-2",
+     "url": "https://example.com/inserat/2",
+     "url_direkt": true,
+     "status": "aktiv",
+     "preis_chf": null,
+     "kontakt": "Frau Beispiel, 044 000 00 00",
+     "zuletzt_gesehen": "@0"
+    }
+   ],
+   "bewertungen": {
+    "p1": {
+     "sterne": 5,
+     "favorit": true,
+     "uninteressant": false
+    },
+    "p2": {
+     "sterne": 2,
+     "favorit": false,
+     "uninteressant": false
+    }
+   },
+   "preis_vorher_chf": null,
+   "kriterien_scores": {
+    "p1": 4.6,
+    "p2": 2.8
+   },
+   "score_gesamt": 3.7,
+   "pendelzeiten": {
+    "p1": {
+     "minuten": 34,
+     "umstiege": 0,
+     "von": null,
+     "nach": "Zürich HB"
+    },
+    "p2": {
+     "minuten": 41,
+     "umstiege": 1,
+     "von": null,
+     "nach": "Winterthur"
+    }
+   },
+   "letzte_aktivitaet_am": null,
+   "letzte_aktivitaet_user": null,
+   "mein_besuch_am": "@-1T",
+   "gemeinde": "Meilen",
+   "gemeinde_kanton": "ZH",
+   "steuerfuss": 79,
+   "steuerfuss_jahr": 2026,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "tage_am_markt": 41,
+   "score_auto": 47,
+   "score_auto_detail": {
+    "score": null,
+    "hinweise": [],
+    "stand": "2026-12-20",
+    "faktoren": [
+     {
+      "name": "Tragbarkeit",
+      "punkte": 4,
+      "max": 25,
+      "text": "Bank-Sicht mit kalkulatorischem Zins"
+     },
+     {
+      "name": "Preis pro m²",
+      "punkte": 8,
+      "max": 20,
+      "text": "Verglichen mit der Gemeinde"
+     },
+     {
+      "name": "Fläche und Zimmer",
+      "punkte": 19,
+      "max": 20,
+      "text": "Ab 4.5 Zimmer und 120 m²"
+     },
+     {
+      "name": "Pendeln",
+      "punkte": 13,
+      "max": 15,
+      "text": "ÖV zum Arbeitsort"
+     }
+    ]
+   }
+  },
+  {
+   "id": "o3",
+   "titel": null,
+   "ort": "Rapperswil-Jona",
+   "plz": null,
+   "kanton": "SG",
+   "adresse": "Seeblick 8",
+   "typ": "wohnung",
+   "zimmer": 4.5,
+   "flaeche_m2": 122,
+   "grundstueck_m2": null,
+   "baujahr": 2016,
+   "preis_chf": 1280000,
+   "markt_status": "aktiv",
+   "stufe_code": "vorgemerkt",
+   "stufe_name": "Vorgemerkt",
+   "stufe_phase": 1,
+   "stufe_phase_name": "Entdecken",
+   "stufe_geaendert_am": "@-2T",
+   "erstmals_gesehen": "@0",
+   "zuletzt_gesehen": "@0",
+   "notizen": null,
+   "lage_hinweis": null,
+   "lat": 47.2298,
+   "lng": 8.8321,
+   "geo_genauigkeit": "adresse",
+   "bild_url": null,
+   "bild_pfad": null,
+   "offline_seit": null,
+   "zusammengefuehrt_in": null,
+   "heizung": "Wärmepumpe",
+   "angebot": "kauf",
+   "verfuegbar_ab": null,
+   "nebenkosten_chf": null,
+   "quellen": [
+    {
+     "id": "q3",
+     "makler": "Beispiel Immobilien",
+     "externe_id": "B-3",
+     "url": "https://example.com/inserat/3",
+     "url_direkt": true,
+     "status": "aktiv",
+     "preis_chf": null,
+     "kontakt": "Frau Beispiel, 044 000 00 00",
+     "zuletzt_gesehen": "@0"
+    }
+   ],
+   "bewertungen": {
+    "p1": {
+     "sterne": 4,
+     "favorit": false,
+     "uninteressant": false
+    }
+   },
+   "preis_vorher_chf": null,
+   "kriterien_scores": {},
+   "score_gesamt": null,
+   "pendelzeiten": {
+    "p1": {
+     "minuten": 34,
+     "umstiege": 0,
+     "von": null,
+     "nach": "Zürich HB"
+    },
+    "p2": {
+     "minuten": 41,
+     "umstiege": 1,
+     "von": null,
+     "nach": "Winterthur"
+    }
+   },
+   "letzte_aktivitaet_am": null,
+   "letzte_aktivitaet_user": null,
+   "mein_besuch_am": null,
+   "gemeinde": "Rapperswil-Jona",
+   "gemeinde_kanton": "SG",
+   "steuerfuss": 72,
+   "steuerfuss_jahr": 2026,
+   "steuerfuss_kanton": 105,
+   "steuerfuss_bezirk": 0,
+   "tage_am_markt": 0,
+   "score_auto": 77,
+   "score_auto_detail": {
+    "score": null,
+    "hinweise": [],
+    "stand": "2026-12-20",
+    "faktoren": [
+     {
+      "name": "Tragbarkeit",
+      "punkte": 24,
+      "max": 25,
+      "text": "Bank-Sicht mit kalkulatorischem Zins"
+     },
+     {
+      "name": "Preis pro m²",
+      "punkte": 14,
+      "max": 20,
+      "text": "Verglichen mit der Gemeinde"
+     },
+     {
+      "name": "Fläche und Zimmer",
+      "punkte": 13,
+      "max": 20,
+      "text": "Ab 4.5 Zimmer und 120 m²"
+     },
+     {
+      "name": "Pendeln",
+      "punkte": 6,
+      "max": 15,
+      "text": "ÖV zum Arbeitsort"
+     }
+    ]
+   }
+  },
+  {
+   "id": "o4",
+   "titel": null,
+   "ort": "Wollerau",
+   "plz": null,
+   "kanton": "SZ",
+   "adresse": "Hangweg 3",
+   "typ": "wohnung",
+   "zimmer": 5.5,
+   "flaeche_m2": 156,
+   "grundstueck_m2": null,
+   "baujahr": 2011,
+   "preis_chf": 1990000,
+   "markt_status": "aktiv",
+   "stufe_code": "neu",
+   "stufe_name": "Neu erfasst",
+   "stufe_phase": 1,
+   "stufe_phase_name": "Entdecken",
+   "stufe_geaendert_am": "@-2T",
+   "erstmals_gesehen": "@-9",
+   "zuletzt_gesehen": "@0",
+   "notizen": null,
+   "lage_hinweis": null,
+   "lat": 47.1945,
+   "lng": 8.7189,
+   "geo_genauigkeit": "adresse",
+   "bild_url": null,
+   "bild_pfad": null,
+   "offline_seit": null,
+   "zusammengefuehrt_in": null,
+   "heizung": "Wärmepumpe",
+   "angebot": "kauf",
+   "verfuegbar_ab": null,
+   "nebenkosten_chf": null,
+   "quellen": [
+    {
+     "id": "q4",
+     "makler": "Beispiel Immobilien",
+     "externe_id": "B-4",
+     "url": "https://example.com/inserat/4",
+     "url_direkt": true,
+     "status": "aktiv",
+     "preis_chf": null,
+     "kontakt": "Frau Beispiel, 044 000 00 00",
+     "zuletzt_gesehen": "@0"
+    }
+   ],
+   "bewertungen": {},
+   "preis_vorher_chf": null,
+   "kriterien_scores": {},
+   "score_gesamt": null,
+   "pendelzeiten": {
+    "p1": {
+     "minuten": 34,
+     "umstiege": 0,
+     "von": null,
+     "nach": "Zürich HB"
+    },
+    "p2": {
+     "minuten": 41,
+     "umstiege": 1,
+     "von": null,
+     "nach": "Winterthur"
+    }
+   },
+   "letzte_aktivitaet_am": null,
+   "letzte_aktivitaet_user": null,
+   "mein_besuch_am": "@-1T",
+   "gemeinde": "Wollerau",
+   "gemeinde_kanton": "SZ",
+   "steuerfuss": 55,
+   "steuerfuss_jahr": 2026,
+   "steuerfuss_kanton": 115,
+   "steuerfuss_bezirk": 15,
+   "tage_am_markt": 9,
+   "score_auto": 58,
+   "score_auto_detail": {
+    "score": null,
+    "hinweise": [],
+    "stand": "2026-12-20",
+    "faktoren": [
+     {
+      "name": "Tragbarkeit",
+      "punkte": 9,
+      "max": 25,
+      "text": "Bank-Sicht mit kalkulatorischem Zins"
+     },
+     {
+      "name": "Preis pro m²",
+      "punkte": 11,
+      "max": 20,
+      "text": "Verglichen mit der Gemeinde"
+     },
+     {
+      "name": "Fläche und Zimmer",
+      "punkte": 19,
+      "max": 20,
+      "text": "Ab 4.5 Zimmer und 120 m²"
+     },
+     {
+      "name": "Pendeln",
+      "punkte": 11,
+      "max": 15,
+      "text": "ÖV zum Arbeitsort"
+     }
+    ]
+   }
+  },
+  {
+   "id": "o5",
+   "titel": "Attika im Park",
+   "ort": "Uster",
+   "plz": null,
+   "kanton": "ZH",
+   "adresse": null,
+   "typ": "wohnung",
+   "zimmer": 4.5,
+   "flaeche_m2": 141,
+   "grundstueck_m2": null,
+   "baujahr": 2024,
+   "preis_chf": 1690000,
+   "markt_status": "aktiv",
+   "stufe_code": "neu",
+   "stufe_name": "Neu erfasst",
+   "stufe_phase": 1,
+   "stufe_phase_name": "Entdecken",
+   "stufe_geaendert_am": "@-2T",
+   "erstmals_gesehen": "@0",
+   "zuletzt_gesehen": "@0",
+   "notizen": null,
+   "lage_hinweis": null,
+   "lat": 47.351,
+   "lng": 8.721,
+   "geo_genauigkeit": "ort",
+   "bild_url": null,
+   "bild_pfad": null,
+   "offline_seit": null,
+   "zusammengefuehrt_in": null,
+   "heizung": "Wärmepumpe",
+   "angebot": "kauf",
+   "verfuegbar_ab": null,
+   "nebenkosten_chf": null,
+   "quellen": [
+    {
+     "id": "q5",
+     "makler": "Beispiel Immobilien",
+     "externe_id": "B-5",
+     "url": "https://example.com/inserat/5",
+     "url_direkt": true,
+     "status": "aktiv",
+     "preis_chf": null,
+     "kontakt": "Frau Beispiel, 044 000 00 00",
+     "zuletzt_gesehen": "@0"
+    }
+   ],
+   "bewertungen": {
+    "p1": {
+     "sterne": 3,
+     "favorit": false,
+     "uninteressant": false
+    },
+    "p2": {
+     "sterne": 3,
+     "favorit": false,
+     "uninteressant": false
+    }
+   },
+   "preis_vorher_chf": null,
+   "kriterien_scores": {},
+   "score_gesamt": null,
+   "pendelzeiten": {
+    "p1": {
+     "minuten": 34,
+     "umstiege": 0,
+     "von": null,
+     "nach": "Zürich HB"
+    },
+    "p2": {
+     "minuten": 41,
+     "umstiege": 1,
+     "von": null,
+     "nach": "Winterthur"
+    }
+   },
+   "letzte_aktivitaet_am": null,
+   "letzte_aktivitaet_user": null,
+   "mein_besuch_am": null,
+   "gemeinde": "Uster",
+   "gemeinde_kanton": "ZH",
+   "steuerfuss": 109,
+   "steuerfuss_jahr": 2026,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "tage_am_markt": 0,
+   "score_auto": 71,
+   "score_auto_detail": {
+    "score": null,
+    "hinweise": [],
+    "stand": "2026-12-20",
+    "faktoren": [
+     {
+      "name": "Tragbarkeit",
+      "punkte": 14,
+      "max": 25,
+      "text": "Bank-Sicht mit kalkulatorischem Zins"
+     },
+     {
+      "name": "Preis pro m²",
+      "punkte": 13,
+      "max": 20,
+      "text": "Verglichen mit der Gemeinde"
+     },
+     {
+      "name": "Fläche und Zimmer",
+      "punkte": 17,
+      "max": 20,
+      "text": "Ab 4.5 Zimmer und 120 m²"
+     },
+     {
+      "name": "Pendeln",
+      "punkte": 12,
+      "max": 15,
+      "text": "ÖV zum Arbeitsort"
+     }
+    ]
+   }
+  },
+  {
+   "id": "o6",
+   "titel": null,
+   "ort": "Meilen",
+   "plz": null,
+   "kanton": "ZH",
+   "adresse": "Dorfstrasse 12",
+   "typ": "wohnung",
+   "zimmer": 4.5,
+   "flaeche_m2": 125,
+   "grundstueck_m2": null,
+   "baujahr": 2004,
+   "preis_chf": null,
+   "markt_status": "aktiv",
+   "stufe_code": "neu",
+   "stufe_name": "Neu erfasst",
+   "stufe_phase": 1,
+   "stufe_phase_name": "Entdecken",
+   "stufe_geaendert_am": "@-2T",
+   "erstmals_gesehen": "@-9",
+   "zuletzt_gesehen": "@0",
+   "notizen": null,
+   "lage_hinweis": null,
+   "lat": 47.2731,
+   "lng": 8.6401,
+   "geo_genauigkeit": "adresse",
+   "bild_url": null,
+   "bild_pfad": null,
+   "offline_seit": null,
+   "zusammengefuehrt_in": null,
+   "heizung": "Wärmepumpe",
+   "angebot": "kauf",
+   "verfuegbar_ab": null,
+   "nebenkosten_chf": null,
+   "quellen": [
+    {
+     "id": "q6",
+     "makler": "Beispiel Immobilien",
+     "externe_id": "B-6",
+     "url": "https://example.com/inserat/6",
+     "url_direkt": true,
+     "status": "aktiv",
+     "preis_chf": null,
+     "kontakt": "Frau Beispiel, 044 000 00 00",
+     "zuletzt_gesehen": "@0"
+    }
+   ],
+   "bewertungen": {},
+   "preis_vorher_chf": null,
+   "kriterien_scores": {},
+   "score_gesamt": null,
+   "pendelzeiten": {
+    "p1": {
+     "minuten": 34,
+     "umstiege": 0,
+     "von": null,
+     "nach": "Zürich HB"
+    },
+    "p2": {
+     "minuten": 41,
+     "umstiege": 1,
+     "von": null,
+     "nach": "Winterthur"
+    }
+   },
+   "letzte_aktivitaet_am": null,
+   "letzte_aktivitaet_user": null,
+   "mein_besuch_am": "@-1T",
+   "gemeinde": "Meilen",
+   "gemeinde_kanton": "ZH",
+   "steuerfuss": 79,
+   "steuerfuss_jahr": 2026,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "tage_am_markt": 9,
+   "score_auto": null,
+   "score_auto_detail": null
+  },
+  {
+   "id": "o7",
+   "titel": null,
+   "ort": "Uster",
+   "plz": null,
+   "kanton": "ZH",
+   "adresse": "Aabachweg 9",
+   "typ": "wohnung",
+   "zimmer": 4.5,
+   "flaeche_m2": 121,
+   "grundstueck_m2": null,
+   "baujahr": 1979,
+   "preis_chf": 1180000,
+   "markt_status": "offline",
+   "stufe_code": "vom_markt",
+   "stufe_name": "Vom Markt",
+   "stufe_phase": 9,
+   "stufe_phase_name": "Ausgeschieden",
+   "stufe_geaendert_am": "@-2T",
+   "erstmals_gesehen": "@-9",
+   "zuletzt_gesehen": "@0",
+   "notizen": null,
+   "lage_hinweis": null,
+   "lat": 47.3442,
+   "lng": 8.7233,
+   "geo_genauigkeit": "adresse",
+   "bild_url": null,
+   "bild_pfad": null,
+   "offline_seit": "2026-12-18",
+   "zusammengefuehrt_in": null,
+   "heizung": "Wärmepumpe",
+   "angebot": "kauf",
+   "verfuegbar_ab": null,
+   "nebenkosten_chf": null,
+   "quellen": [
+    {
+     "id": "q7",
+     "makler": "Beispiel Immobilien",
+     "externe_id": "B-7",
+     "url": "https://example.com/inserat/7",
+     "url_direkt": true,
+     "status": "aktiv",
+     "preis_chf": null,
+     "kontakt": "Frau Beispiel, 044 000 00 00",
+     "zuletzt_gesehen": "@0"
+    }
+   ],
+   "bewertungen": {
+    "p2": {
+     "sterne": 1,
+     "favorit": false,
+     "uninteressant": true
+    }
+   },
+   "preis_vorher_chf": null,
+   "kriterien_scores": {
+    "p2": 2.1
+   },
+   "score_gesamt": 2.1,
+   "pendelzeiten": {
+    "p1": {
+     "minuten": 34,
+     "umstiege": 0,
+     "von": null,
+     "nach": "Zürich HB"
+    },
+    "p2": {
+     "minuten": 41,
+     "umstiege": 1,
+     "von": null,
+     "nach": "Winterthur"
+    }
+   },
+   "letzte_aktivitaet_am": null,
+   "letzte_aktivitaet_user": null,
+   "mein_besuch_am": "@-1T",
+   "gemeinde": "Uster",
+   "gemeinde_kanton": "ZH",
+   "steuerfuss": 109,
+   "steuerfuss_jahr": 2026,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "tage_am_markt": 9,
+   "score_auto": 33,
+   "score_auto_detail": {
+    "score": null,
+    "hinweise": [],
+    "stand": "2026-12-20",
+    "faktoren": [
+     {
+      "name": "Tragbarkeit",
+      "punkte": 20,
+      "max": 25,
+      "text": "Bank-Sicht mit kalkulatorischem Zins"
+     },
+     {
+      "name": "Preis pro m²",
+      "punkte": 6,
+      "max": 20,
+      "text": "Verglichen mit der Gemeinde"
+     },
+     {
+      "name": "Fläche und Zimmer",
+      "punkte": 5,
+      "max": 20,
+      "text": "Ab 4.5 Zimmer und 120 m²"
+     },
+     {
+      "name": "Pendeln",
+      "punkte": 2,
+      "max": 15,
+      "text": "ÖV zum Arbeitsort"
+     }
+    ]
+   }
+  },
+  {
+   "id": "o8",
+   "titel": null,
+   "ort": "Rapperswil-Jona",
+   "plz": null,
+   "kanton": "SG",
+   "adresse": "Rosenweg 5",
+   "typ": "wohnung",
+   "zimmer": 4.5,
+   "flaeche_m2": 120,
+   "grundstueck_m2": null,
+   "baujahr": 2004,
+   "preis_chf": 1150000,
+   "markt_status": "reserviert",
+   "stufe_code": "neu",
+   "stufe_name": "Neu erfasst",
+   "stufe_phase": 1,
+   "stufe_phase_name": "Entdecken",
+   "stufe_geaendert_am": "@-2T",
+   "erstmals_gesehen": "@-9",
+   "zuletzt_gesehen": "@0",
+   "notizen": null,
+   "lage_hinweis": null,
+   "lat": 47.2331,
+   "lng": 8.8274,
+   "geo_genauigkeit": "adresse",
+   "bild_url": null,
+   "bild_pfad": null,
+   "offline_seit": null,
+   "zusammengefuehrt_in": null,
+   "heizung": "Wärmepumpe",
+   "angebot": "kauf",
+   "verfuegbar_ab": null,
+   "nebenkosten_chf": null,
+   "quellen": [
+    {
+     "id": "q8",
+     "makler": "Beispiel Immobilien",
+     "externe_id": "B-8",
+     "url": "https://example.com/inserat/8",
+     "url_direkt": true,
+     "status": "aktiv",
+     "preis_chf": null,
+     "kontakt": "Frau Beispiel, 044 000 00 00",
+     "zuletzt_gesehen": "@0"
+    }
+   ],
+   "bewertungen": {
+    "p1": {
+     "sterne": 4,
+     "favorit": true,
+     "uninteressant": false
+    },
+    "p2": {
+     "sterne": 4,
+     "favorit": true,
+     "uninteressant": false
+    }
+   },
+   "preis_vorher_chf": null,
+   "kriterien_scores": {
+    "p1": 3.8,
+    "p2": 3.6
+   },
+   "score_gesamt": 3.7,
+   "pendelzeiten": {
+    "p1": {
+     "minuten": 34,
+     "umstiege": 0,
+     "von": null,
+     "nach": "Zürich HB"
+    },
+    "p2": {
+     "minuten": 41,
+     "umstiege": 1,
+     "von": null,
+     "nach": "Winterthur"
+    }
+   },
+   "letzte_aktivitaet_am": null,
+   "letzte_aktivitaet_user": null,
+   "mein_besuch_am": "@-1T",
+   "gemeinde": "Rapperswil-Jona",
+   "gemeinde_kanton": "SG",
+   "steuerfuss": 72,
+   "steuerfuss_jahr": 2026,
+   "steuerfuss_kanton": 105,
+   "steuerfuss_bezirk": 0,
+   "tage_am_markt": 9,
+   "score_auto": 69,
+   "score_auto_detail": {
+    "score": null,
+    "hinweise": [],
+    "stand": "2026-12-20",
+    "faktoren": [
+     {
+      "name": "Tragbarkeit",
+      "punkte": 16,
+      "max": 25,
+      "text": "Bank-Sicht mit kalkulatorischem Zins"
+     },
+     {
+      "name": "Preis pro m²",
+      "punkte": 12,
+      "max": 20,
+      "text": "Verglichen mit der Gemeinde"
+     },
+     {
+      "name": "Fläche und Zimmer",
+      "punkte": 15,
+      "max": 20,
+      "text": "Ab 4.5 Zimmer und 120 m²"
+     },
+     {
+      "name": "Pendeln",
+      "punkte": 10,
+      "max": 15,
+      "text": "ÖV zum Arbeitsort"
+     }
+    ]
+   }
+  },
+  {
+   "id": "o9",
+   "titel": null,
+   "ort": "Uster",
+   "plz": null,
+   "kanton": "ZH",
+   "adresse": "Mietgasse 2",
+   "typ": "wohnung",
+   "zimmer": 4.5,
+   "flaeche_m2": 125,
+   "grundstueck_m2": null,
+   "baujahr": 2004,
+   "preis_chf": 3150,
+   "markt_status": "aktiv",
+   "stufe_code": "neu",
+   "stufe_name": "Neu erfasst",
+   "stufe_phase": 1,
+   "stufe_phase_name": "Entdecken",
+   "stufe_geaendert_am": "@-2T",
+   "erstmals_gesehen": "@-9",
+   "zuletzt_gesehen": "@0",
+   "notizen": null,
+   "lage_hinweis": null,
+   "lat": 47.3491,
+   "lng": 8.7155,
+   "geo_genauigkeit": "adresse",
+   "bild_url": null,
+   "bild_pfad": null,
+   "offline_seit": null,
+   "zusammengefuehrt_in": null,
+   "heizung": "Wärmepumpe",
+   "angebot": "miete",
+   "verfuegbar_ab": "01.03.2027",
+   "nebenkosten_chf": 280,
+   "quellen": [
+    {
+     "id": "q9",
+     "makler": "Beispiel Immobilien",
+     "externe_id": "B-9",
+     "url": "https://example.com/inserat/9",
+     "url_direkt": true,
+     "status": "aktiv",
+     "preis_chf": null,
+     "kontakt": "Frau Beispiel, 044 000 00 00",
+     "zuletzt_gesehen": "@0"
+    }
+   ],
+   "bewertungen": {},
+   "preis_vorher_chf": null,
+   "kriterien_scores": {},
+   "score_gesamt": null,
+   "pendelzeiten": {
+    "p1": {
+     "minuten": 34,
+     "umstiege": 0,
+     "von": null,
+     "nach": "Zürich HB"
+    },
+    "p2": {
+     "minuten": 41,
+     "umstiege": 1,
+     "von": null,
+     "nach": "Winterthur"
+    }
+   },
+   "letzte_aktivitaet_am": null,
+   "letzte_aktivitaet_user": null,
+   "mein_besuch_am": "@-1T",
+   "gemeinde": "Uster",
+   "gemeinde_kanton": "ZH",
+   "steuerfuss": 109,
+   "steuerfuss_jahr": 2026,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "tage_am_markt": 9,
+   "score_auto": null,
+   "score_auto_detail": null
+  }
+ ],
+ "snapshots": [
+  {
+   "id": 1,
+   "objekt_id": "o1",
+   "datum": "@0T",
+   "typ": "preis",
+   "alt": "1450000",
+   "neu": "1390000",
+   "kommentar": null
+  },
+  {
+   "id": 2,
+   "objekt_id": "o3",
+   "datum": "@0T",
+   "typ": "erfasst",
+   "alt": null,
+   "neu": "1280000",
+   "kommentar": null
+  },
+  {
+   "id": 3,
+   "objekt_id": "o5",
+   "datum": "@0T",
+   "typ": "erfasst",
+   "alt": null,
+   "neu": "1690000",
+   "kommentar": null
+  },
+  {
+   "id": 4,
+   "objekt_id": "o7",
+   "datum": "@-7T",
+   "typ": "status",
+   "alt": "aktiv",
+   "neu": "offline",
+   "kommentar": null
+  },
+  {
+   "id": 5,
+   "objekt_id": "o1",
+   "datum": "@-48T",
+   "typ": "erfasst",
+   "alt": null,
+   "neu": "1450000",
+   "kommentar": null
+  }
+ ],
+ "aktivitaeten": [
+  {
+   "id": 1,
+   "objekt_id": "o1",
+   "user_id": "p2",
+   "typ": "besichtigung",
+   "titel": "Besichtigung",
+   "text": "Unterlagen und Fragenliste mitnehmen",
+   "datum": "@0T",
+   "faellig_am": "@3T",
+   "erledigt": false
+  },
+  {
+   "id": 2,
+   "objekt_id": "o2",
+   "user_id": "p1",
+   "typ": "telefon",
+   "titel": "Telefonat",
+   "text": "Rückruf zum Erneuerungsfonds",
+   "datum": "@-1T",
+   "faellig_am": "@5T",
+   "erledigt": false
+  }
+ ],
+ "lauf_protokoll": [
+  {
+   "id": 1,
+   "gestartet_am": "@0T",
+   "makler": "Beispiel Immobilien",
+   "geprueft": true,
+   "fehler": null
+  },
+  {
+   "id": 2,
+   "gestartet_am": "@0T",
+   "makler": "Muster Makler",
+   "geprueft": true,
+   "fehler": null
+  }
+ ],
+ "kriterien": [
+  {
+   "code": "lage",
+   "name": "Lage",
+   "beschreibung": "Quartier, Ruhe, Aussicht"
+  },
+  {
+   "code": "grundriss",
+   "name": "Grundriss",
+   "beschreibung": "Raumaufteilung und Licht"
+  },
+  {
+   "code": "aussen",
+   "name": "Aussenraum",
+   "beschreibung": "Garten, Balkon, Terrasse"
+  }
+ ],
+ "kriterien_bewertungen": [
+  {
+   "objekt_id": "o1",
+   "user_id": "p1",
+   "kriterium": "lage",
+   "wert": 4
+  },
+  {
+   "objekt_id": "o1",
+   "user_id": "p2",
+   "kriterium": "lage",
+   "wert": 4
+  }
+ ],
+ "kriterien_gewichte": [
+  {
+   "user_id": "p1",
+   "kriterium": "lage",
+   "gewicht": 8
+  }
+ ],
+ "bewertungen": [
+  {
+   "objekt_id": "o1",
+   "user_id": "p1",
+   "sterne": 4,
+   "favorit": true,
+   "uninteressant": false,
+   "kommentar": "Sehr hell, ruhige Strasse",
+   "tags": []
+  },
+  {
+   "objekt_id": "o1",
+   "user_id": "p2",
+   "sterne": 4,
+   "favorit": false,
+   "uninteressant": false,
+   "kommentar": "Keller klein, sonst top",
+   "tags": []
+  }
+ ],
+ "standortfaktoren": [
+  {
+   "id": 1,
+   "objekt_id": "o1",
+   "titel": "Bahnhof in 9 Minuten",
+   "text": "S5, S9 und S15",
+   "bewertung": "positiv"
+  },
+  {
+   "id": 2,
+   "objekt_id": "o1",
+   "titel": "Hauptstrasse",
+   "text": "In 120 m Distanz",
+   "bewertung": "negativ"
+  }
+ ],
+ "neubauprojekte": [
+  {
+   "id": "n1",
+   "name": "Wohnen am Aabach",
+   "gemeinde": "Uster",
+   "kanton": "ZH",
+   "adresse": null,
+   "phase": "verkauf",
+   "typ": "Eigentumswohnungen",
+   "einheiten": 18,
+   "zimmer_von": 3.5,
+   "zimmer_bis": 5.5,
+   "flaeche_von": 98,
+   "flaeche_bis": 152,
+   "preis_ab": 1240000,
+   "preis_bis": 2050000,
+   "bezug": "Herbst 2028",
+   "website": "https://example.com",
+   "claude_score": 74,
+   "claude_score_detail": {
+    "score": null,
+    "hinweise": [],
+    "stand": "2026-12-20",
+    "faktoren": [
+     {
+      "name": "Tragbarkeit",
+      "punkte": 18,
+      "max": 25,
+      "text": "Bank-Sicht mit kalkulatorischem Zins"
+     },
+     {
+      "name": "Preis pro m²",
+      "punkte": 15,
+      "max": 20,
+      "text": "Verglichen mit der Gemeinde"
+     },
+     {
+      "name": "Fläche und Zimmer",
+      "punkte": 14,
+      "max": 20,
+      "text": "Ab 4.5 Zimmer und 120 m²"
+     },
+     {
+      "name": "Pendeln",
+      "punkte": 9,
+      "max": 15,
+      "text": "ÖV zum Arbeitsort"
+     }
+    ]
+   },
+   "claude_fazit": "Gute Lage, Grösse und Budget passen.",
+   "lat": 47.3466,
+   "lng": 8.7262,
+   "geo_genauigkeit": "adresse",
+   "gwr_status": 1003,
+   "aktualisiert_am": "@-1T"
+  },
+  {
+   "id": "n2",
+   "name": "Seefeld Terrassen",
+   "gemeinde": "Meilen",
+   "kanton": "ZH",
+   "adresse": null,
+   "phase": "vormerkung",
+   "typ": "Eigentumswohnungen",
+   "einheiten": 18,
+   "zimmer_von": 3.5,
+   "zimmer_bis": 5.5,
+   "flaeche_von": 98,
+   "flaeche_bis": 152,
+   "preis_ab": null,
+   "preis_bis": null,
+   "bezug": "Herbst 2028",
+   "website": "https://example.com",
+   "claude_score": 66,
+   "claude_score_detail": {
+    "score": null,
+    "hinweise": [],
+    "stand": "2026-12-20",
+    "faktoren": [
+     {
+      "name": "Tragbarkeit",
+      "punkte": 18,
+      "max": 25,
+      "text": "Bank-Sicht mit kalkulatorischem Zins"
+     },
+     {
+      "name": "Preis pro m²",
+      "punkte": 15,
+      "max": 20,
+      "text": "Verglichen mit der Gemeinde"
+     },
+     {
+      "name": "Fläche und Zimmer",
+      "punkte": 14,
+      "max": 20,
+      "text": "Ab 4.5 Zimmer und 120 m²"
+     },
+     {
+      "name": "Pendeln",
+      "punkte": 9,
+      "max": 15,
+      "text": "ÖV zum Arbeitsort"
+     }
+    ]
+   },
+   "claude_fazit": "Gute Lage, Grösse und Budget passen.",
+   "lat": 47.2712,
+   "lng": 8.647,
+   "geo_genauigkeit": "adresse",
+   "gwr_status": 1003,
+   "aktualisiert_am": "@-1T"
+  },
+  {
+   "id": "n3",
+   "name": "Überbauung Lindenhof",
+   "gemeinde": "Rapperswil-Jona",
+   "kanton": "ZH",
+   "adresse": null,
+   "phase": "geplant",
+   "typ": "Eigentumswohnungen",
+   "einheiten": 18,
+   "zimmer_von": 3.5,
+   "zimmer_bis": 5.5,
+   "flaeche_von": 98,
+   "flaeche_bis": 152,
+   "preis_ab": null,
+   "preis_bis": null,
+   "bezug": "Herbst 2028",
+   "website": "https://example.com",
+   "claude_score": 59,
+   "claude_score_detail": {
+    "score": null,
+    "hinweise": [],
+    "stand": "2026-12-20",
+    "faktoren": [
+     {
+      "name": "Tragbarkeit",
+      "punkte": 18,
+      "max": 25,
+      "text": "Bank-Sicht mit kalkulatorischem Zins"
+     },
+     {
+      "name": "Preis pro m²",
+      "punkte": 15,
+      "max": 20,
+      "text": "Verglichen mit der Gemeinde"
+     },
+     {
+      "name": "Fläche und Zimmer",
+      "punkte": 14,
+      "max": 20,
+      "text": "Ab 4.5 Zimmer und 120 m²"
+     },
+     {
+      "name": "Pendeln",
+      "punkte": 9,
+      "max": 15,
+      "text": "ÖV zum Arbeitsort"
+     }
+    ]
+   },
+   "claude_fazit": "Gute Lage, Grösse und Budget passen.",
+   "lat": 47.2284,
+   "lng": 8.835,
+   "geo_genauigkeit": "adresse",
+   "gwr_status": 1002,
+   "aktualisiert_am": "@-1T",
+   "kontakt_sinnvoll_seit": "2026-12-15",
+   "kontakt_grund": "Baubewilligung erteilt"
+  }
+ ],
+ "neubau_bewertungen": [
+  {
+   "neubauprojekt_id": "n1",
+   "user_id": "p1",
+   "sterne": 4,
+   "gemerkt": true
+  }
+ ],
+ "baugesuche": [
+  {
+   "id": "g1",
+   "publiziert_am": "@-2",
+   "frist_bis": "@18",
+   "gemeinde": "Uster",
+   "kanton": "ZH",
+   "adresse": "Musterweg 20",
+   "beschreibung": "Neubau von drei Mehrfamilienhäusern mit Tiefgarage",
+   "bauherr": "Beispiel Bau AG",
+   "projektverfasser": "Muster Architekten",
+   "url": "https://example.com",
+   "relevanz": "hoch",
+   "wohnungen": 21,
+   "status": "neu",
+   "neubauprojekt_id": null,
+   "kategorie": "mfh",
+   "einstufung": "fokus",
+   "begruendung": "Entwickler, Verkauf wahrscheinlich"
+  }
+ ],
+ "parzellen": [
+  {
+   "id": "z1",
+   "egrid": "CH000000000000",
+   "typ": "unbebaut",
+   "bfs": 198,
+   "gemeinde": "Uster",
+   "ortschaft": null,
+   "nummer": "1234",
+   "adresse": "bei Musterweg 12.1",
+   "strassen": [
+    "Musterweg"
+   ],
+   "flaeche": 540,
+   "teilflaeche": null,
+   "zone": "W2",
+   "az": 40,
+   "bmz": null,
+   "lat": 47.3512,
+   "lng": 8.7131,
+   "landwert": 890000,
+   "budget": "im_budget",
+   "score": 78,
+   "status": "neu",
+   "aktiv": true,
+   "kurznotiz": null,
+   "nachfassen_am": null,
+   "gefunden_am": "@-6",
+   "score_detail": {
+    "score": null,
+    "hinweise": [],
+    "stand": "2026-12-20",
+    "faktoren": [
+     {
+      "name": "Tragbarkeit",
+      "punkte": 18,
+      "max": 25,
+      "text": "Bank-Sicht mit kalkulatorischem Zins"
+     },
+     {
+      "name": "Preis pro m²",
+      "punkte": 15,
+      "max": 20,
+      "text": "Verglichen mit der Gemeinde"
+     },
+     {
+      "name": "Fläche und Zimmer",
+      "punkte": 14,
+      "max": 20,
+      "text": "Ab 4.5 Zimmer und 120 m²"
+     },
+     {
+      "name": "Pendeln",
+      "punkte": 9,
+      "max": 15,
+      "text": "ÖV zum Arbeitsort"
+     }
+    ]
+   },
+   "umriss": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       8.7129,
+       47.3511
+      ],
+      [
+       8.7133,
+       47.3511
+      ],
+      [
+       8.7133,
+       47.3513
+      ],
+      [
+       8.7129,
+       47.3513
+      ],
+      [
+       8.7129,
+       47.3511
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "z2",
+   "egrid": "CH000000000000",
+   "typ": "abbruch",
+   "bfs": 198,
+   "gemeinde": "Meilen",
+   "ortschaft": null,
+   "nummer": "877",
+   "adresse": "Beispielstrasse 7",
+   "strassen": [
+    "Musterweg"
+   ],
+   "flaeche": 610,
+   "teilflaeche": null,
+   "zone": "W2",
+   "az": 40,
+   "bmz": null,
+   "lat": 47.2719,
+   "lng": 8.6431,
+   "landwert": 1420000,
+   "budget": "knapp",
+   "score": 61,
+   "status": "pruefen",
+   "aktiv": true,
+   "kurznotiz": null,
+   "nachfassen_am": null,
+   "gefunden_am": "@-6",
+   "score_detail": {
+    "score": null,
+    "hinweise": [],
+    "stand": "2026-12-20",
+    "faktoren": [
+     {
+      "name": "Tragbarkeit",
+      "punkte": 18,
+      "max": 25,
+      "text": "Bank-Sicht mit kalkulatorischem Zins"
+     },
+     {
+      "name": "Preis pro m²",
+      "punkte": 15,
+      "max": 20,
+      "text": "Verglichen mit der Gemeinde"
+     },
+     {
+      "name": "Fläche und Zimmer",
+      "punkte": 14,
+      "max": 20,
+      "text": "Ab 4.5 Zimmer und 120 m²"
+     },
+     {
+      "name": "Pendeln",
+      "punkte": 9,
+      "max": 15,
+      "text": "ÖV zum Arbeitsort"
+     }
+    ]
+   },
+   "umriss": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       8.7129,
+       47.3511
+      ],
+      [
+       8.7133,
+       47.3511
+      ],
+      [
+       8.7133,
+       47.3513
+      ],
+      [
+       8.7129,
+       47.3513
+      ],
+      [
+       8.7129,
+       47.3511
+      ]
+     ]
+    ]
+   }
+  }
+ ],
+ "parzellen_bewertungen": [
+  {
+   "parzelle_id": "z1",
+   "user_id": "p2",
+   "sterne": 5,
+   "gemerkt": true
+  }
+ ]
+}
