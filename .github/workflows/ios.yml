@@ -1,0 +1,85 @@
+name: iOS-App
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['ios/**', '.github/workflows/ios.yml']
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  bauen:
+    runs-on: xcode-27
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tests und Screenshots im Simulator
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          GERAET=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)["devices"]
+          version = lambda k: [int(x) for x in k.rsplit("iOS-", 1)[1].split("-")]
+          for k in sorted((k for k in d if "iOS-" in k), key=version, reverse=True):
+              for g in d[k]:
+                  if g["name"].startswith("iPhone") and g["name"].endswith("Pro"):
+                      print(k.rsplit(".", 1)[1], g["name"], file=sys.stderr)
+                      print(g["udid"]); sys.exit()
+          sys.exit("Kein iPhone-Simulator gefunden")')
+          xcodebuild test -project ios/PRimmo.xcodeproj -scheme PRimmo -destination "id=$GERAET" \
+            -derivedDataPath build/dd -resultBundlePath build/Test.xcresult CODE_SIGN_IDENTITY=- \
+            | grep -E "error:|warning: .*swift|Test (Case|Suite)|✔|✘|\*\* |recorded an issue|Expectation" || { echo "::error::Tests fehlgeschlagen"; exit 1; }
+
+      - name: Screenshots herauslösen
+        if: always()
+        run: xcrun xcresulttool export attachments --path build/Test.xcresult --output-path build/screenshots || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: build/screenshots
+
+      - name: IPA bauen (unsigniert)
+        run: |
+          set -o pipefail
+          xcodebuild archive -project ios/PRimmo.xcodeproj -scheme PRimmo -destination 'generic/platform=iOS' \
+            -archivePath build/PRimmo.xcarchive -derivedDataPath build/dd CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGNING_ALLOWED=NO | grep -E "error:|\*\* "
+          mkdir -p build/ipa/Payload
+          cp -R build/PRimmo.xcarchive/Products/Applications/PRimmo.app build/ipa/Payload/
+          test ! -e build/ipa/Payload/PRimmo.app/Demo.json
+          (cd build/ipa && zip -qry ../PRimmo.ipa Payload)
+          plutil -p build/ipa/Payload/PRimmo.app/Info.plist | grep -E "Version|Identifier|MinimumOS|Icon"
+          ls -l build/PRimmo.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PRimmo-ipa
+          path: build/PRimmo.ipa
+
+  veroeffentlichen:
+    if: github.ref == 'refs/heads/main'
+    needs: bauen
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: PRimmo-ipa
+      - name: Release für die Download-Seite
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(sed -n 's/.*MARKETING_VERSION = \(.*\);/\1/p' ios/PRimmo.xcodeproj/project.pbxproj | head -1)
+          gh release create "ios-v$VERSION-${{ github.run_number }}" PRimmo.ipa --target "$GITHUB_SHA" --latest \
+            --title "PRimmo iOS $VERSION (${{ github.run_number }})" --notes "Installation: siehe /app/ in der Web-App."

@@ -1,0 +1,400 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		A10000000000000000000001 /* prod-PRimmo */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = PRimmo.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		A10000000000000000000002 /* grp-PRimmo */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PRimmo;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000003 /* Sources-PRimmo */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10000000000000000000004 /* Frameworks-PRimmo */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10000000000000000000005 /* Resources-PRimmo */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10000000000000000000007 /* PRimmo */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000006;
+			buildPhases = (
+				A10000000000000000000003,
+				A10000000000000000000004,
+				A10000000000000000000005,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A10000000000000000000002,
+			);
+			name = PRimmo;
+			productName = PRimmo;
+			productReference = A10000000000000000000001;
+			productType = "com.apple.product-type.application";
+		};
+		A10000000000000000000008 /* prod-PRimmoTests */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = PRimmoTests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		A10000000000000000000009 /* grp-PRimmoTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PRimmoTests;
+			sourceTree = "<group>";
+		};
+		A1000000000000000000000A /* Sources-PRimmoTests */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1000000000000000000000B /* Frameworks-PRimmoTests */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1000000000000000000000C /* Resources-PRimmoTests */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1000000000000000000000E /* proxy-PRimmoTests */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1000000000000000000000D;
+			proxyType = 1;
+			remoteGlobalIDString = A10000000000000000000007;
+			remoteInfo = PRimmo;
+		};
+		A1000000000000000000000F /* dep-PRimmoTests */ = {
+			isa = PBXTargetDependency;
+			target = A10000000000000000000007;
+			targetProxy = A1000000000000000000000E;
+		};
+		A10000000000000000000011 /* PRimmoTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000010;
+			buildPhases = (
+				A1000000000000000000000A,
+				A1000000000000000000000B,
+				A1000000000000000000000C,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A1000000000000000000000F,
+			);
+			fileSystemSynchronizedGroups = (
+				A10000000000000000000009,
+			);
+			name = PRimmoTests;
+			productName = PRimmoTests;
+			productReference = A10000000000000000000008;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A10000000000000000000012 /* prod-PRimmoUITests */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = PRimmoUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		A10000000000000000000013 /* grp-PRimmoUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PRimmoUITests;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000014 /* Sources-PRimmoUITests */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10000000000000000000015 /* Frameworks-PRimmoUITests */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10000000000000000000016 /* Resources-PRimmoUITests */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10000000000000000000017 /* proxy-PRimmoUITests */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1000000000000000000000D;
+			proxyType = 1;
+			remoteGlobalIDString = A10000000000000000000007;
+			remoteInfo = PRimmo;
+		};
+		A10000000000000000000018 /* dep-PRimmoUITests */ = {
+			isa = PBXTargetDependency;
+			target = A10000000000000000000007;
+			targetProxy = A10000000000000000000017;
+		};
+		A1000000000000000000001A /* PRimmoUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000019;
+			buildPhases = (
+				A10000000000000000000014,
+				A10000000000000000000015,
+				A10000000000000000000016,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A10000000000000000000018,
+			);
+			fileSystemSynchronizedGroups = (
+				A10000000000000000000013,
+			);
+			name = PRimmoUITests;
+			productName = PRimmoUITests;
+			productReference = A10000000000000000000012;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		A1000000000000000000001B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000001,
+				A10000000000000000000008,
+				A10000000000000000000012,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A1000000000000000000001C /* Main */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000002,
+				A10000000000000000000009,
+				A10000000000000000000013,
+				A1000000000000000000001B,
+			);
+			sourceTree = "<group>";
+		};
+		A1000000000000000000000D /* Project */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					A1000000000000000000001A = { TestTargetID = A10000000000000000000007; };
+					A10000000000000000000011 = { TestTargetID = A10000000000000000000007; };
+				};
+			};
+			buildConfigurationList = A1000000000000000000001D;
+			developmentRegion = de;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				de,
+				Base,
+			);
+			mainGroup = A1000000000000000000001C;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A1000000000000000000001B;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A10000000000000000000007,
+				A10000000000000000000011,
+				A1000000000000000000001A,
+			);
+		};
+		A1000000000000000000001E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A1000000000000000000001F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0.0;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A1000000000000000000001D /* cl-proj */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1000000000000000000001E,
+				A1000000000000000000001F,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10000000000000000000020 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				INFOPLIST_KEY_CFBundleDisplayName = PRimmo;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = ch.primmo.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		A10000000000000000000021 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				EXCLUDED_SOURCE_FILE_NAMES = Demo.json;
+				INFOPLIST_KEY_CFBundleDisplayName = PRimmo;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = ch.primmo.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		A10000000000000000000006 /* cl-PRimmo */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000020,
+				A10000000000000000000021,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10000000000000000000022 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				PRODUCT_BUNDLE_IDENTIFIER = ch.primmo.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PRimmo.app/PRimmo";
+			};
+			name = Debug;
+		};
+		A10000000000000000000023 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				PRODUCT_BUNDLE_IDENTIFIER = ch.primmo.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PRimmo.app/PRimmo";
+			};
+			name = Release;
+		};
+		A10000000000000000000010 /* cl-PRimmoTests */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000022,
+				A10000000000000000000023,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10000000000000000000024 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = ch.primmo.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = PRimmo;
+			};
+			name = Debug;
+		};
+		A10000000000000000000025 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = ch.primmo.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = PRimmo;
+			};
+			name = Release;
+		};
+		A10000000000000000000019 /* cl-PRimmoUITests */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000024,
+				A10000000000000000000025,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+	};
+	rootObject = A1000000000000000000000D;
+}

@@ -1,0 +1,4605 @@
+{
+ "profile": [
+  {
+   "id": "p1",
+   "name": "Anna Muster",
+   "kuerzel": "AM",
+   "farbe": "#0F766E",
+   "rolle": "mitglied",
+   "nettolohn_100_monat": 8200,
+   "pensum_pct": 80,
+   "saeule3a": 40000
+  },
+  {
+   "id": "p2",
+   "name": "Ben Muster",
+   "kuerzel": "BM",
+   "farbe": "#B0450B",
+   "rolle": "mitglied",
+   "nettolohn_100_monat": 9100,
+   "pensum_pct": 90,
+   "saeule3a": 35000
+  }
+ ],
+ "posten": [
+  {
+   "id": "k1",
+   "name": "Krankenkasse",
+   "betrag_monat": 1150,
+   "kategorie": "fix",
+   "sort": 1
+  },
+  {
+   "id": "k2",
+   "name": "Steuern",
+   "betrag_monat": 1800,
+   "kategorie": "fix",
+   "sort": 2
+  },
+  {
+   "id": "k3",
+   "name": "Haushalt und Essen",
+   "betrag_monat": 1700,
+   "kategorie": "variabel",
+   "sort": 3
+  },
+  {
+   "id": "k4",
+   "name": "Kinderbetreuung",
+   "betrag_monat": 1200,
+   "kategorie": "fix",
+   "sort": 4
+  },
+  {
+   "id": "k5",
+   "name": "Mobilität",
+   "betrag_monat": 520,
+   "kategorie": "variabel",
+   "sort": 5
+  }
+ ],
+ "objekte": [
+  {
+   "id": "o1",
+   "titel": null,
+   "ort": "Uster",
+   "plz": null,
+   "kanton": "ZH",
+   "adresse": "Musterweg 4",
+   "typ": "wohnung",
+   "zimmer": 4.5,
+   "flaeche_m2": 134,
+   "grundstueck_m2": null,
+   "baujahr": 2004,
+   "preis_chf": 1390000,
+   "markt_status": "aktiv",
+   "stufe_code": "besichtigung_geplant",
+   "stufe_name": "Besichtigung geplant",
+   "stufe_phase": 3,
+   "stufe_phase_name": "Besichtigen",
+   "stufe_geaendert_am": "@-2T",
+   "erstmals_gesehen": "@-9",
+   "zuletzt_gesehen": "@0",
+   "notizen": null,
+   "lage_hinweis": null,
+   "lat": 47.3479,
+   "lng": 8.7196,
+   "geo_genauigkeit": "adresse",
+   "bild_url": null,
+   "bild_pfad": null,
+   "offline_seit": null,
+   "zusammengefuehrt_in": null,
+   "heizung": "Wärmepumpe",
+   "angebot": "kauf",
+   "verfuegbar_ab": null,
+   "nebenkosten_chf": null,
+   "quellen": [
+    {
+     "id": "q1",
+     "makler": "Beispiel Immobilien",
+     "externe_id": "B-1",
+     "url": "https://example.com/inserat/1",
+     "url_direkt": true,
+     "status": "aktiv",
+     "preis_chf": null,
+     "kontakt": "Frau Beispiel, 044 000 00 00",
+     "zuletzt_gesehen": "@0"
+    }
+   ],
+   "bewertungen": {
+    "p1": {
+     "sterne": 4,
+     "favorit": true,
+     "uninteressant": false
+    },
+    "p2": {
+     "sterne": 4,
+     "favorit": false,
+     "uninteressant": false
+    }
+   },
+   "preis_vorher_chf": 1450000,
+   "kriterien_scores": {
+    "p1": 4.1,
+    "p2": 3.9
+   },
+   "score_gesamt": 4,
+   "pendelzeiten": {
+    "p1": {
+     "minuten": 34,
+     "umstiege": 0,
+     "von": null,
+     "nach": "Zürich HB"
+    },
+    "p2": {
+     "minuten": 41,
+     "umstiege": 1,
+     "von": null,
+     "nach": "Winterthur"
+    }
+   },
+   "letzte_aktivitaet_am": "@0T",
+   "letzte_aktivitaet_user": "p2",
+   "mein_besuch_am": "@-1T",
+   "gemeinde": "Uster",
+   "gemeinde_kanton": "ZH",
+   "steuerfuss": 109,
+   "steuerfuss_jahr": 2026,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "tage_am_markt": 9,
+   "score_auto": 82,
+   "score_auto_detail": {
+    "score": null,
+    "hinweise": [],
+    "stand": "2026-12-20",
+    "faktoren": [
+     {
+      "name": "Tragbarkeit",
+      "punkte": 22,
+      "max": 25,
+      "text": "Bank-Sicht mit kalkulatorischem Zins"
+     },
+     {
+      "name": "Preis pro m²",
+      "punkte": 17,
+      "max": 20,
+      "text": "Verglichen mit der Gemeinde"
+     },
+     {
+      "name": "Fläche und Zimmer",
+      "punkte": 18,
+      "max": 20,
+      "text": "Ab 4.5 Zimmer und 120 m²"
+     },
+     {
+      "name": "Pendeln",
+      "punkte": 12,
+      "max": 15,
+      "text": "ÖV zum Arbeitsort"
+     }
+    ]
+   }
+  },
+  {
+   "id": "o2",
+   "titel": null,
+   "ort": "Meilen",
+   "plz": null,
+   "kanton": "ZH",
+   "adresse": "Beispielstrasse 21",
+   "typ": "haus",
+   "zimmer": 5.5,
+   "flaeche_m2": 148,
+   "grundstueck_m2": 410,
+   "baujahr": 1987,
+   "preis_chf": 2380000,
+   "markt_status": "aktiv",
+   "stufe_code": "besichtigt",
+   "stufe_name": "Besichtigt",
+   "stufe_phase": 3,
+   "stufe_phase_name": "Besichtigen",
+   "stufe_geaendert_am": "@-2T",
+   "erstmals_gesehen": "@-9",
+   "zuletzt_gesehen": "@0",
+   "notizen": null,
+   "lage_hinweis": null,
+   "lat": 47.2705,
+   "lng": 8.6442,
+   "geo_genauigkeit": "adresse",
+   "bild_url": null,
+   "bild_pfad": null,
+   "offline_seit": null,
+   "zusammengefuehrt_in": null,
+   "heizung": "Wärmepumpe",
+   "angebot": "kauf",
+   "verfuegbar_ab": null,
+   "nebenkosten_chf": null,
+   "quellen": [
+    {
+     "id": "q2",
+     "makler": "Beispiel Immobilien",
+     "externe_id": "B-2",
+     "url": "https://example.com/inserat/2",
+     "url_direkt": true,
+     "status": "aktiv",
+     "preis_chf": null,
+     "kontakt": "Frau Beispiel, 044 000 00 00",
+     "zuletzt_gesehen": "@0"
+    }
+   ],
+   "bewertungen": {
+    "p1": {
+     "sterne": 5,
+     "favorit": true,
+     "uninteressant": false
+    },
+    "p2": {
+     "sterne": 2,
+     "favorit": false,
+     "uninteressant": false
+    }
+   },
+   "preis_vorher_chf": null,
+   "kriterien_scores": {
+    "p1": 4.6,
+    "p2": 2.8
+   },
+   "score_gesamt": 3.7,
+   "pendelzeiten": {
+    "p1": {
+     "minuten": 34,
+     "umstiege": 0,
+     "von": null,
+     "nach": "Zürich HB"
+    },
+    "p2": {
+     "minuten": 41,
+     "umstiege": 1,
+     "von": null,
+     "nach": "Winterthur"
+    }
+   },
+   "letzte_aktivitaet_am": null,
+   "letzte_aktivitaet_user": null,
+   "mein_besuch_am": "@-1T",
+   "gemeinde": "Meilen",
+   "gemeinde_kanton": "ZH",
+   "steuerfuss": 79,
+   "steuerfuss_jahr": 2026,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "tage_am_markt": 41,
+   "score_auto": 47,
+   "score_auto_detail": {
+    "score": null,
+    "hinweise": [],
+    "stand": "2026-12-20",
+    "faktoren": [
+     {
+      "name": "Tragbarkeit",
+      "punkte": 4,
+      "max": 25,
+      "text": "Bank-Sicht mit kalkulatorischem Zins"
+     },
+     {
+      "name": "Preis pro m²",
+      "punkte": 8,
+      "max": 20,
+      "text": "Verglichen mit der Gemeinde"
+     },
+     {
+      "name": "Fläche und Zimmer",
+      "punkte": 19,
+      "max": 20,
+      "text": "Ab 4.5 Zimmer und 120 m²"
+     },
+     {
+      "name": "Pendeln",
+      "punkte": 13,
+      "max": 15,
+      "text": "ÖV zum Arbeitsort"
+     }
+    ]
+   }
+  },
+  {
+   "id": "o3",
+   "titel": null,
+   "ort": "Rapperswil-Jona",
+   "plz": null,
+   "kanton": "SG",
+   "adresse": "Seeblick 8",
+   "typ": "wohnung",
+   "zimmer": 4.5,
+   "flaeche_m2": 122,
+   "grundstueck_m2": null,
+   "baujahr": 2016,
+   "preis_chf": 1280000,
+   "markt_status": "aktiv",
+   "stufe_code": "vorgemerkt",
+   "stufe_name": "Vorgemerkt",
+   "stufe_phase": 1,
+   "stufe_phase_name": "Entdecken",
+   "stufe_geaendert_am": "@-2T",
+   "erstmals_gesehen": "@0",
+   "zuletzt_gesehen": "@0",
+   "notizen": null,
+   "lage_hinweis": null,
+   "lat": 47.2298,
+   "lng": 8.8321,
+   "geo_genauigkeit": "adresse",
+   "bild_url": null,
+   "bild_pfad": null,
+   "offline_seit": null,
+   "zusammengefuehrt_in": null,
+   "heizung": "Wärmepumpe",
+   "angebot": "kauf",
+   "verfuegbar_ab": null,
+   "nebenkosten_chf": null,
+   "quellen": [
+    {
+     "id": "q3",
+     "makler": "Beispiel Immobilien",
+     "externe_id": "B-3",
+     "url": "https://example.com/inserat/3",
+     "url_direkt": true,
+     "status": "aktiv",
+     "preis_chf": null,
+     "kontakt": "Frau Beispiel, 044 000 00 00",
+     "zuletzt_gesehen": "@0"
+    }
+   ],
+   "bewertungen": {
+    "p1": {
+     "sterne": 4,
+     "favorit": false,
+     "uninteressant": false
+    }
+   },
+   "preis_vorher_chf": null,
+   "kriterien_scores": {},
+   "score_gesamt": null,
+   "pendelzeiten": {
+    "p1": {
+     "minuten": 34,
+     "umstiege": 0,
+     "von": null,
+     "nach": "Zürich HB"
+    },
+    "p2": {
+     "minuten": 41,
+     "umstiege": 1,
+     "von": null,
+     "nach": "Winterthur"
+    }
+   },
+   "letzte_aktivitaet_am": null,
+   "letzte_aktivitaet_user": null,
+   "mein_besuch_am": null,
+   "gemeinde": "Rapperswil-Jona",
+   "gemeinde_kanton": "SG",
+   "steuerfuss": 72,
+   "steuerfuss_jahr": 2026,
+   "steuerfuss_kanton": 105,
+   "steuerfuss_bezirk": 0,
+   "tage_am_markt": 0,
+   "score_auto": 77,
+   "score_auto_detail": {
+    "score": null,
+    "hinweise": [],
+    "stand": "2026-12-20",
+    "faktoren": [
+     {
+      "name": "Tragbarkeit",
+      "punkte": 24,
+      "max": 25,
+      "text": "Bank-Sicht mit kalkulatorischem Zins"
+     },
+     {
+      "name": "Preis pro m²",
+      "punkte": 14,
+      "max": 20,
+      "text": "Verglichen mit der Gemeinde"
+     },
+     {
+      "name": "Fläche und Zimmer",
+      "punkte": 13,
+      "max": 20,
+      "text": "Ab 4.5 Zimmer und 120 m²"
+     },
+     {
+      "name": "Pendeln",
+      "punkte": 6,
+      "max": 15,
+      "text": "ÖV zum Arbeitsort"
+     }
+    ]
+   }
+  },
+  {
+   "id": "o4",
+   "titel": null,
+   "ort": "Wollerau",
+   "plz": null,
+   "kanton": "SZ",
+   "adresse": "Hangweg 3",
+   "typ": "wohnung",
+   "zimmer": 5.5,
+   "flaeche_m2": 156,
+   "grundstueck_m2": null,
+   "baujahr": 2011,
+   "preis_chf": 1990000,
+   "markt_status": "aktiv",
+   "stufe_code": "neu",
+   "stufe_name": "Neu erfasst",
+   "stufe_phase": 1,
+   "stufe_phase_name": "Entdecken",
+   "stufe_geaendert_am": "@-2T",
+   "erstmals_gesehen": "@-9",
+   "zuletzt_gesehen": "@0",
+   "notizen": null,
+   "lage_hinweis": null,
+   "lat": 47.1945,
+   "lng": 8.7189,
+   "geo_genauigkeit": "adresse",
+   "bild_url": null,
+   "bild_pfad": null,
+   "offline_seit": null,
+   "zusammengefuehrt_in": null,
+   "heizung": "Wärmepumpe",
+   "angebot": "kauf",
+   "verfuegbar_ab": null,
+   "nebenkosten_chf": null,
+   "quellen": [
+    {
+     "id": "q4",
+     "makler": "Beispiel Immobilien",
+     "externe_id": "B-4",
+     "url": "https://example.com/inserat/4",
+     "url_direkt": true,
+     "status": "aktiv",
+     "preis_chf": null,
+     "kontakt": "Frau Beispiel, 044 000 00 00",
+     "zuletzt_gesehen": "@0"
+    }
+   ],
+   "bewertungen": {},
+   "preis_vorher_chf": null,
+   "kriterien_scores": {},
+   "score_gesamt": null,
+   "pendelzeiten": {
+    "p1": {
+     "minuten": 34,
+     "umstiege": 0,
+     "von": null,
+     "nach": "Zürich HB"
+    },
+    "p2": {
+     "minuten": 41,
+     "umstiege": 1,
+     "von": null,
+     "nach": "Winterthur"
+    }
+   },
+   "letzte_aktivitaet_am": null,
+   "letzte_aktivitaet_user": null,
+   "mein_besuch_am": "@-1T",
+   "gemeinde": "Wollerau",
+   "gemeinde_kanton": "SZ",
+   "steuerfuss": 55,
+   "steuerfuss_jahr": 2026,
+   "steuerfuss_kanton": 115,
+   "steuerfuss_bezirk": 15,
+   "tage_am_markt": 9,
+   "score_auto": 58,
+   "score_auto_detail": {
+    "score": null,
+    "hinweise": [],
+    "stand": "2026-12-20",
+    "faktoren": [
+     {
+      "name": "Tragbarkeit",
+      "punkte": 9,
+      "max": 25,
+      "text": "Bank-Sicht mit kalkulatorischem Zins"
+     },
+     {
+      "name": "Preis pro m²",
+      "punkte": 11,
+      "max": 20,
+      "text": "Verglichen mit der Gemeinde"
+     },
+     {
+      "name": "Fläche und Zimmer",
+      "punkte": 19,
+      "max": 20,
+      "text": "Ab 4.5 Zimmer und 120 m²"
+     },
+     {
+      "name": "Pendeln",
+      "punkte": 11,
+      "max": 15,
+      "text": "ÖV zum Arbeitsort"
+     }
+    ]
+   }
+  },
+  {
+   "id": "o5",
+   "titel": "Attika im Park",
+   "ort": "Uster",
+   "plz": null,
+   "kanton": "ZH",
+   "adresse": null,
+   "typ": "wohnung",
+   "zimmer": 4.5,
+   "flaeche_m2": 141,
+   "grundstueck_m2": null,
+   "baujahr": 2024,
+   "preis_chf": 1690000,
+   "markt_status": "aktiv",
+   "stufe_code": "neu",
+   "stufe_name": "Neu erfasst",
+   "stufe_phase": 1,
+   "stufe_phase_name": "Entdecken",
+   "stufe_geaendert_am": "@-2T",
+   "erstmals_gesehen": "@0",
+   "zuletzt_gesehen": "@0",
+   "notizen": null,
+   "lage_hinweis": null,
+   "lat": 47.351,
+   "lng": 8.721,
+   "geo_genauigkeit": "ort",
+   "bild_url": null,
+   "bild_pfad": null,
+   "offline_seit": null,
+   "zusammengefuehrt_in": null,
+   "heizung": "Wärmepumpe",
+   "angebot": "kauf",
+   "verfuegbar_ab": null,
+   "nebenkosten_chf": null,
+   "quellen": [
+    {
+     "id": "q5",
+     "makler": "Beispiel Immobilien",
+     "externe_id": "B-5",
+     "url": "https://example.com/inserat/5",
+     "url_direkt": true,
+     "status": "aktiv",
+     "preis_chf": null,
+     "kontakt": "Frau Beispiel, 044 000 00 00",
+     "zuletzt_gesehen": "@0"
+    }
+   ],
+   "bewertungen": {
+    "p1": {
+     "sterne": 3,
+     "favorit": false,
+     "uninteressant": false
+    },
+    "p2": {
+     "sterne": 3,
+     "favorit": false,
+     "uninteressant": false
+    }
+   },
+   "preis_vorher_chf": null,
+   "kriterien_scores": {},
+   "score_gesamt": null,
+   "pendelzeiten": {
+    "p1": {
+     "minuten": 34,
+     "umstiege": 0,
+     "von": null,
+     "nach": "Zürich HB"
+    },
+    "p2": {
+     "minuten": 41,
+     "umstiege": 1,
+     "von": null,
+     "nach": "Winterthur"
+    }
+   },
+   "letzte_aktivitaet_am": null,
+   "letzte_aktivitaet_user": null,
+   "mein_besuch_am": null,
+   "gemeinde": "Uster",
+   "gemeinde_kanton": "ZH",
+   "steuerfuss": 109,
+   "steuerfuss_jahr": 2026,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "tage_am_markt": 0,
+   "score_auto": 71,
+   "score_auto_detail": {
+    "score": null,
+    "hinweise": [],
+    "stand": "2026-12-20",
+    "faktoren": [
+     {
+      "name": "Tragbarkeit",
+      "punkte": 14,
+      "max": 25,
+      "text": "Bank-Sicht mit kalkulatorischem Zins"
+     },
+     {
+      "name": "Preis pro m²",
+      "punkte": 13,
+      "max": 20,
+      "text": "Verglichen mit der Gemeinde"
+     },
+     {
+      "name": "Fläche und Zimmer",
+      "punkte": 17,
+      "max": 20,
+      "text": "Ab 4.5 Zimmer und 120 m²"
+     },
+     {
+      "name": "Pendeln",
+      "punkte": 12,
+      "max": 15,
+      "text": "ÖV zum Arbeitsort"
+     }
+    ]
+   }
+  },
+  {
+   "id": "o6",
+   "titel": null,
+   "ort": "Meilen",
+   "plz": null,
+   "kanton": "ZH",
+   "adresse": "Dorfstrasse 12",
+   "typ": "wohnung",
+   "zimmer": 4.5,
+   "flaeche_m2": 125,
+   "grundstueck_m2": null,
+   "baujahr": 2004,
+   "preis_chf": null,
+   "markt_status": "aktiv",
+   "stufe_code": "neu",
+   "stufe_name": "Neu erfasst",
+   "stufe_phase": 1,
+   "stufe_phase_name": "Entdecken",
+   "stufe_geaendert_am": "@-2T",
+   "erstmals_gesehen": "@-9",
+   "zuletzt_gesehen": "@0",
+   "notizen": null,
+   "lage_hinweis": null,
+   "lat": 47.2731,
+   "lng": 8.6401,
+   "geo_genauigkeit": "adresse",
+   "bild_url": null,
+   "bild_pfad": null,
+   "offline_seit": null,
+   "zusammengefuehrt_in": null,
+   "heizung": "Wärmepumpe",
+   "angebot": "kauf",
+   "verfuegbar_ab": null,
+   "nebenkosten_chf": null,
+   "quellen": [
+    {
+     "id": "q6",
+     "makler": "Beispiel Immobilien",
+     "externe_id": "B-6",
+     "url": "https://example.com/inserat/6",
+     "url_direkt": true,
+     "status": "aktiv",
+     "preis_chf": null,
+     "kontakt": "Frau Beispiel, 044 000 00 00",
+     "zuletzt_gesehen": "@0"
+    }
+   ],
+   "bewertungen": {},
+   "preis_vorher_chf": null,
+   "kriterien_scores": {},
+   "score_gesamt": null,
+   "pendelzeiten": {
+    "p1": {
+     "minuten": 34,
+     "umstiege": 0,
+     "von": null,
+     "nach": "Zürich HB"
+    },
+    "p2": {
+     "minuten": 41,
+     "umstiege": 1,
+     "von": null,
+     "nach": "Winterthur"
+    }
+   },
+   "letzte_aktivitaet_am": null,
+   "letzte_aktivitaet_user": null,
+   "mein_besuch_am": "@-1T",
+   "gemeinde": "Meilen",
+   "gemeinde_kanton": "ZH",
+   "steuerfuss": 79,
+   "steuerfuss_jahr": 2026,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "tage_am_markt": 9,
+   "score_auto": null,
+   "score_auto_detail": null
+  },
+  {
+   "id": "o7",
+   "titel": null,
+   "ort": "Uster",
+   "plz": null,
+   "kanton": "ZH",
+   "adresse": "Aabachweg 9",
+   "typ": "wohnung",
+   "zimmer": 4.5,
+   "flaeche_m2": 121,
+   "grundstueck_m2": null,
+   "baujahr": 1979,
+   "preis_chf": 1180000,
+   "markt_status": "offline",
+   "stufe_code": "vom_markt",
+   "stufe_name": "Vom Markt",
+   "stufe_phase": 9,
+   "stufe_phase_name": "Ausgeschieden",
+   "stufe_geaendert_am": "@-2T",
+   "erstmals_gesehen": "@-9",
+   "zuletzt_gesehen": "@0",
+   "notizen": null,
+   "lage_hinweis": null,
+   "lat": 47.3442,
+   "lng": 8.7233,
+   "geo_genauigkeit": "adresse",
+   "bild_url": null,
+   "bild_pfad": null,
+   "offline_seit": "2026-12-18",
+   "zusammengefuehrt_in": null,
+   "heizung": "Wärmepumpe",
+   "angebot": "kauf",
+   "verfuegbar_ab": null,
+   "nebenkosten_chf": null,
+   "quellen": [
+    {
+     "id": "q7",
+     "makler": "Beispiel Immobilien",
+     "externe_id": "B-7",
+     "url": "https://example.com/inserat/7",
+     "url_direkt": true,
+     "status": "aktiv",
+     "preis_chf": null,
+     "kontakt": "Frau Beispiel, 044 000 00 00",
+     "zuletzt_gesehen": "@0"
+    }
+   ],
+   "bewertungen": {
+    "p2": {
+     "sterne": 1,
+     "favorit": false,
+     "uninteressant": true
+    }
+   },
+   "preis_vorher_chf": null,
+   "kriterien_scores": {
+    "p2": 2.1
+   },
+   "score_gesamt": 2.1,
+   "pendelzeiten": {
+    "p1": {
+     "minuten": 34,
+     "umstiege": 0,
+     "von": null,
+     "nach": "Zürich HB"
+    },
+    "p2": {
+     "minuten": 41,
+     "umstiege": 1,
+     "von": null,
+     "nach": "Winterthur"
+    }
+   },
+   "letzte_aktivitaet_am": null,
+   "letzte_aktivitaet_user": null,
+   "mein_besuch_am": "@-1T",
+   "gemeinde": "Uster",
+   "gemeinde_kanton": "ZH",
+   "steuerfuss": 109,
+   "steuerfuss_jahr": 2026,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "tage_am_markt": 9,
+   "score_auto": 33,
+   "score_auto_detail": {
+    "score": null,
+    "hinweise": [],
+    "stand": "2026-12-20",
+    "faktoren": [
+     {
+      "name": "Tragbarkeit",
+      "punkte": 20,
+      "max": 25,
+      "text": "Bank-Sicht mit kalkulatorischem Zins"
+     },
+     {
+      "name": "Preis pro m²",
+      "punkte": 6,
+      "max": 20,
+      "text": "Verglichen mit der Gemeinde"
+     },
+     {
+      "name": "Fläche und Zimmer",
+      "punkte": 5,
+      "max": 20,
+      "text": "Ab 4.5 Zimmer und 120 m²"
+     },
+     {
+      "name": "Pendeln",
+      "punkte": 2,
+      "max": 15,
+      "text": "ÖV zum Arbeitsort"
+     }
+    ]
+   }
+  },
+  {
+   "id": "o8",
+   "titel": null,
+   "ort": "Rapperswil-Jona",
+   "plz": null,
+   "kanton": "SG",
+   "adresse": "Rosenweg 5",
+   "typ": "wohnung",
+   "zimmer": 4.5,
+   "flaeche_m2": 120,
+   "grundstueck_m2": null,
+   "baujahr": 2004,
+   "preis_chf": 1150000,
+   "markt_status": "reserviert",
+   "stufe_code": "neu",
+   "stufe_name": "Neu erfasst",
+   "stufe_phase": 1,
+   "stufe_phase_name": "Entdecken",
+   "stufe_geaendert_am": "@-2T",
+   "erstmals_gesehen": "@-9",
+   "zuletzt_gesehen": "@0",
+   "notizen": null,
+   "lage_hinweis": null,
+   "lat": 47.2331,
+   "lng": 8.8274,
+   "geo_genauigkeit": "adresse",
+   "bild_url": null,
+   "bild_pfad": null,
+   "offline_seit": null,
+   "zusammengefuehrt_in": null,
+   "heizung": "Wärmepumpe",
+   "angebot": "kauf",
+   "verfuegbar_ab": null,
+   "nebenkosten_chf": null,
+   "quellen": [
+    {
+     "id": "q8",
+     "makler": "Beispiel Immobilien",
+     "externe_id": "B-8",
+     "url": "https://example.com/inserat/8",
+     "url_direkt": true,
+     "status": "aktiv",
+     "preis_chf": null,
+     "kontakt": "Frau Beispiel, 044 000 00 00",
+     "zuletzt_gesehen": "@0"
+    }
+   ],
+   "bewertungen": {
+    "p1": {
+     "sterne": 4,
+     "favorit": true,
+     "uninteressant": false
+    },
+    "p2": {
+     "sterne": 4,
+     "favorit": true,
+     "uninteressant": false
+    }
+   },
+   "preis_vorher_chf": null,
+   "kriterien_scores": {
+    "p1": 3.8,
+    "p2": 3.6
+   },
+   "score_gesamt": 3.7,
+   "pendelzeiten": {
+    "p1": {
+     "minuten": 34,
+     "umstiege": 0,
+     "von": null,
+     "nach": "Zürich HB"
+    },
+    "p2": {
+     "minuten": 41,
+     "umstiege": 1,
+     "von": null,
+     "nach": "Winterthur"
+    }
+   },
+   "letzte_aktivitaet_am": null,
+   "letzte_aktivitaet_user": null,
+   "mein_besuch_am": "@-1T",
+   "gemeinde": "Rapperswil-Jona",
+   "gemeinde_kanton": "SG",
+   "steuerfuss": 72,
+   "steuerfuss_jahr": 2026,
+   "steuerfuss_kanton": 105,
+   "steuerfuss_bezirk": 0,
+   "tage_am_markt": 9,
+   "score_auto": 69,
+   "score_auto_detail": {
+    "score": null,
+    "hinweise": [],
+    "stand": "2026-12-20",
+    "faktoren": [
+     {
+      "name": "Tragbarkeit",
+      "punkte": 16,
+      "max": 25,
+      "text": "Bank-Sicht mit kalkulatorischem Zins"
+     },
+     {
+      "name": "Preis pro m²",
+      "punkte": 12,
+      "max": 20,
+      "text": "Verglichen mit der Gemeinde"
+     },
+     {
+      "name": "Fläche und Zimmer",
+      "punkte": 15,
+      "max": 20,
+      "text": "Ab 4.5 Zimmer und 120 m²"
+     },
+     {
+      "name": "Pendeln",
+      "punkte": 10,
+      "max": 15,
+      "text": "ÖV zum Arbeitsort"
+     }
+    ]
+   }
+  },
+  {
+   "id": "o9",
+   "titel": null,
+   "ort": "Uster",
+   "plz": null,
+   "kanton": "ZH",
+   "adresse": "Mietgasse 2",
+   "typ": "wohnung",
+   "zimmer": 4.5,
+   "flaeche_m2": 125,
+   "grundstueck_m2": null,
+   "baujahr": 2004,
+   "preis_chf": 3150,
+   "markt_status": "aktiv",
+   "stufe_code": "neu",
+   "stufe_name": "Neu erfasst",
+   "stufe_phase": 1,
+   "stufe_phase_name": "Entdecken",
+   "stufe_geaendert_am": "@-2T",
+   "erstmals_gesehen": "@-9",
+   "zuletzt_gesehen": "@0",
+   "notizen": null,
+   "lage_hinweis": null,
+   "lat": 47.3491,
+   "lng": 8.7155,
+   "geo_genauigkeit": "adresse",
+   "bild_url": null,
+   "bild_pfad": null,
+   "offline_seit": null,
+   "zusammengefuehrt_in": null,
+   "heizung": "Wärmepumpe",
+   "angebot": "miete",
+   "verfuegbar_ab": "01.03.2027",
+   "nebenkosten_chf": 280,
+   "quellen": [
+    {
+     "id": "q9",
+     "makler": "Beispiel Immobilien",
+     "externe_id": "B-9",
+     "url": "https://example.com/inserat/9",
+     "url_direkt": true,
+     "status": "aktiv",
+     "preis_chf": null,
+     "kontakt": "Frau Beispiel, 044 000 00 00",
+     "zuletzt_gesehen": "@0"
+    }
+   ],
+   "bewertungen": {},
+   "preis_vorher_chf": null,
+   "kriterien_scores": {},
+   "score_gesamt": null,
+   "pendelzeiten": {
+    "p1": {
+     "minuten": 34,
+     "umstiege": 0,
+     "von": null,
+     "nach": "Zürich HB"
+    },
+    "p2": {
+     "minuten": 41,
+     "umstiege": 1,
+     "von": null,
+     "nach": "Winterthur"
+    }
+   },
+   "letzte_aktivitaet_am": null,
+   "letzte_aktivitaet_user": null,
+   "mein_besuch_am": "@-1T",
+   "gemeinde": "Uster",
+   "gemeinde_kanton": "ZH",
+   "steuerfuss": 109,
+   "steuerfuss_jahr": 2026,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "tage_am_markt": 9,
+   "score_auto": null,
+   "score_auto_detail": null
+  }
+ ],
+ "haushalte": [
+  {
+   "id": 1,
+   "eigenkapital": 420000,
+   "einkommen_jahr": 245000,
+   "zins_kalk": 5,
+   "nebenkosten_pct": 1,
+   "amortisation_jahre": 15,
+   "belehnung_max": 80,
+   "tragbarkeit_max": 33,
+   "zins_effektiv": 1.45,
+   "weitere_einkuenfte_monat": 430,
+   "kaufnebenkosten_pct": 1.5,
+   "ek_erweitert": 50000,
+   "kinder": 2,
+   "unterhalt_effektiv_pct": 0.6
+  },
+  {
+   "id": 1,
+   "eigenkapital": null,
+   "einkommen_jahr": null,
+   "zins_kalk": 5,
+   "nebenkosten_pct": 1,
+   "amortisation_jahre": 15,
+   "belehnung_max": 80,
+   "tragbarkeit_max": 33,
+   "zins_effektiv": 1.45,
+   "weitere_einkuenfte_monat": 430,
+   "kaufnebenkosten_pct": 1.5,
+   "ek_erweitert": 50000,
+   "kinder": 2,
+   "unterhalt_effektiv_pct": 0.6
+  }
+ ],
+ "daten_varianten": [
+  {},
+  {
+   "zins_effektiv": 1.9,
+   "unterhalt_effektiv": 0.8,
+   "pensum": {
+    "p1": 60
+   },
+   "posten": {
+    "k2": 2100
+   },
+   "extra": [
+    {
+     "name": "Garage",
+     "betrag": 140
+    }
+   ]
+  },
+  {
+   "ek": {
+    "basis": 300000,
+    "erweitert": 0,
+    "saeule3a": {
+     "p2": 0
+    }
+   },
+   "weitere_einkuenfte": 0
+  }
+ ],
+ "faelle": [
+  {
+   "objekt": "o1",
+   "haushalt": 0,
+   "daten": 0,
+   "stufe": "gruen",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 9 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "ok",
+     "text": "Belehnung 61 % bei CHF 545'000 Eigenkapital (inkl. Säule 3a), Mittelbedarf CHF 565'850"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "ok",
+     "text": "23 % vom Einkommen bei 5 % kalk. Zins (max. 33 %), Kosten CHF 4'679/Mt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 7'610/Mt, Sparquote 50 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 1'284/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "82 von 100"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "ok",
+     "text": "4.0 von 5 gemeinsam (AM 4.1 · BM 3.9)"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "ok",
+     "text": "ähnliche Einschätzung, Gefühl AM 4★ · BM 4★"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "ok",
+     "text": "Favorit von AM"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 845000,
+    "belehnung": 0.6079136690647482,
+    "mittelbedarf": 565850,
+    "bank": 56150,
+    "effektiv": 20592.5,
+    "quote": 0.22918367346938776,
+    "stufe": "ok"
+   },
+   "budget": {
+    "einkommen": 15180,
+    "wohnen": 1716,
+    "ausgaben": 5854,
+    "ueberschuss": 7610,
+    "steuer": 1284
+   }
+  },
+  {
+   "objekt": "o1",
+   "haushalt": 0,
+   "daten": 1,
+   "stufe": "gruen",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 9 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "ok",
+     "text": "Belehnung 61 % bei CHF 545'000 Eigenkapital (inkl. Säule 3a), Mittelbedarf CHF 565'850"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "ok",
+     "text": "23 % vom Einkommen bei 5 % kalk. Zins (max. 33 %), Kosten CHF 4'679/Mt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 4'465/Mt, Sparquote 33 % bei 1.9 % effektivem Zins, Steuern geschätzt CHF 924/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "82 von 100"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "ok",
+     "text": "4.0 von 5 gemeinsam (AM 4.1 · BM 3.9)"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "ok",
+     "text": "ähnliche Einschätzung, Gefühl AM 4★ · BM 4★"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "ok",
+     "text": "Favorit von AM"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 845000,
+    "belehnung": 0.6079136690647482,
+    "mittelbedarf": 565850,
+    "bank": 56150,
+    "effektiv": 27175,
+    "quote": 0.22918367346938776,
+    "stufe": "ok"
+   },
+   "budget": {
+    "einkommen": 13540,
+    "wohnen": 2265,
+    "ausgaben": 6810,
+    "ueberschuss": 4465,
+    "steuer": 924
+   }
+  },
+  {
+   "objekt": "o1",
+   "haushalt": 0,
+   "daten": 2,
+   "stufe": "gruen",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 9 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "ok",
+     "text": "Belehnung 76 % bei CHF 340'000 Eigenkapital (inkl. Säule 3a), Mittelbedarf CHF 360'850"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "ok",
+     "text": "30 % vom Einkommen bei 5 % kalk. Zins (max. 33 %), Kosten CHF 6'219/Mt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 6'343/Mt, Sparquote 43 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 1'188/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "82 von 100"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "ok",
+     "text": "4.0 von 5 gemeinsam (AM 4.1 · BM 3.9)"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "ok",
+     "text": "ähnliche Einschätzung, Gefühl AM 4★ · BM 4★"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "ok",
+     "text": "Favorit von AM"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 1050000,
+    "belehnung": 0.7553956834532374,
+    "mittelbedarf": 360850,
+    "bank": 74622.22222222222,
+    "effektiv": 31787.222222222226,
+    "quote": 0.30458049886621313,
+    "stufe": "ok"
+   },
+   "budget": {
+    "einkommen": 14750,
+    "wohnen": 2649,
+    "ausgaben": 5758,
+    "ueberschuss": 6343,
+    "steuer": 1188
+   }
+  },
+  {
+   "objekt": "o1",
+   "haushalt": 1,
+   "daten": 0,
+   "stufe": "gruen",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 9 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "Eigenkapital in den Einstellungen fehlt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "Einkommen in den Einstellungen fehlt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 5'222/Mt, Sparquote 34 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 1'284/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "82 von 100"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "ok",
+     "text": "4.0 von 5 gemeinsam (AM 4.1 · BM 3.9)"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "ok",
+     "text": "ähnliche Einschätzung, Gefühl AM 4★ · BM 4★"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "ok",
+     "text": "Favorit von AM"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 1265000,
+    "belehnung": 0.9100719424460432,
+    "mittelbedarf": 145850,
+    "bank": 99705.55555555556,
+    "effektiv": 49238.05555555556,
+    "quote": null,
+    "stufe": "nein"
+   },
+   "budget": {
+    "einkommen": 15180,
+    "wohnen": 4104,
+    "ausgaben": 5854,
+    "ueberschuss": 5222,
+    "steuer": 1284
+   }
+  },
+  {
+   "objekt": "o1",
+   "haushalt": 1,
+   "daten": 1,
+   "stufe": "gruen",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 9 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "Eigenkapital in den Einstellungen fehlt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "Einkommen in den Einstellungen fehlt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 1'920/Mt, Sparquote 14 % bei 1.9 % effektivem Zins, Steuern geschätzt CHF 924/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "82 von 100"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "ok",
+     "text": "4.0 von 5 gemeinsam (AM 4.1 · BM 3.9)"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "ok",
+     "text": "ähnliche Einschätzung, Gefühl AM 4★ · BM 4★"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "ok",
+     "text": "Favorit von AM"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 1265000,
+    "belehnung": 0.9100719424460432,
+    "mittelbedarf": 145850,
+    "bank": 99705.55555555556,
+    "effektiv": 57710.55555555556,
+    "quote": null,
+    "stufe": "nein"
+   },
+   "budget": {
+    "einkommen": 13540,
+    "wohnen": 4810,
+    "ausgaben": 6810,
+    "ueberschuss": 1920,
+    "steuer": 924
+   }
+  },
+  {
+   "objekt": "o1",
+   "haushalt": 1,
+   "daten": 2,
+   "stufe": "gruen",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 9 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "Eigenkapital in den Einstellungen fehlt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "Einkommen in den Einstellungen fehlt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 6'343/Mt, Sparquote 43 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 1'188/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "82 von 100"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "ok",
+     "text": "4.0 von 5 gemeinsam (AM 4.1 · BM 3.9)"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "ok",
+     "text": "ähnliche Einschätzung, Gefühl AM 4★ · BM 4★"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "ok",
+     "text": "Favorit von AM"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 1050000,
+    "belehnung": 0.7553956834532374,
+    "mittelbedarf": 360850,
+    "bank": 74622.22222222222,
+    "effektiv": 31787.222222222226,
+    "quote": null,
+    "stufe": "unbekannt"
+   },
+   "budget": {
+    "einkommen": 14750,
+    "wohnen": 2649,
+    "ausgaben": 5758,
+    "ueberschuss": 6343,
+    "steuer": 1188
+   }
+  },
+  {
+   "objekt": "o2",
+   "haushalt": 0,
+   "daten": 0,
+   "stufe": "rot",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 41 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "ok",
+     "text": "Belehnung 77 % bei CHF 545'000 Eigenkapital (inkl. Säule 3a), Mittelbedarf CHF 580'700"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "rot",
+     "text": "54 % vom Einkommen bei 5 % kalk. Zins (max. 33 %), Kosten CHF 11'009/Mt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 4'697/Mt, Sparquote 31 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 1'126/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "gelb",
+     "text": "47 von 100, schwach: Tragbarkeit"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "ok",
+     "text": "3.7 von 5 gemeinsam (AM 4.6 · BM 2.8)"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "gelb",
+     "text": "ihr liegt deutlich auseinander: AM 4.6 · BM 2.8 · Gefühl AM 5★ · BM 2★"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "ok",
+     "text": "Favorit von AM"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 1835000,
+    "belehnung": 0.7710084033613446,
+    "mittelbedarf": 580700,
+    "bank": 132105.55555555556,
+    "effektiv": 57443.05555555556,
+    "quote": 0.5392063492063492,
+    "stufe": "nein"
+   },
+   "budget": {
+    "einkommen": 15180,
+    "wohnen": 4787,
+    "ausgaben": 5696,
+    "ueberschuss": 4697,
+    "steuer": 1126
+   }
+  },
+  {
+   "objekt": "o2",
+   "haushalt": 0,
+   "daten": 1,
+   "stufe": "rot",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 41 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "ok",
+     "text": "Belehnung 77 % bei CHF 545'000 Eigenkapital (inkl. Säule 3a), Mittelbedarf CHF 580'700"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "rot",
+     "text": "54 % vom Einkommen bei 5 % kalk. Zins (max. 33 %), Kosten CHF 11'009/Mt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "gelb",
+     "text": "Überschuss CHF 858/Mt, Sparquote 6 % (unter 10 %)"
+    },
+    {
+     "name": "Score",
+     "stufe": "gelb",
+     "text": "47 von 100, schwach: Tragbarkeit"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "ok",
+     "text": "3.7 von 5 gemeinsam (AM 4.6 · BM 2.8)"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "gelb",
+     "text": "ihr liegt deutlich auseinander: AM 4.6 · BM 2.8 · Gefühl AM 5★ · BM 2★"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "ok",
+     "text": "Favorit von AM"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 1835000,
+    "belehnung": 0.7710084033613446,
+    "mittelbedarf": 580700,
+    "bank": 132105.55555555556,
+    "effektiv": 70460.55555555556,
+    "quote": 0.5392063492063492,
+    "stufe": "nein"
+   },
+   "budget": {
+    "einkommen": 13540,
+    "wohnen": 5872,
+    "ausgaben": 6810,
+    "ueberschuss": 858,
+    "steuer": 805
+   }
+  },
+  {
+   "objekt": "o2",
+   "haushalt": 0,
+   "daten": 2,
+   "stufe": "rot",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 41 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "rot",
+     "text": "Belehnung 86 %, max. 80 %: es fehlen CHF 136'000"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "rot",
+     "text": "64 % vom Einkommen bei 5 % kalk. Zins (max. 33 %), Kosten CHF 13'002/Mt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 2'965/Mt, Sparquote 20 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 1'041/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "gelb",
+     "text": "47 von 100, schwach: Tragbarkeit"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "ok",
+     "text": "3.7 von 5 gemeinsam (AM 4.6 · BM 2.8)"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "gelb",
+     "text": "ihr liegt deutlich auseinander: AM 4.6 · BM 2.8 · Gefühl AM 5★ · BM 2★"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "ok",
+     "text": "Favorit von AM"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 2040000,
+    "belehnung": 0.8571428571428571,
+    "mittelbedarf": 375700,
+    "bank": 156022.22222222225,
+    "effektiv": 74082.22222222223,
+    "quote": 0.636825396825397,
+    "stufe": "nein"
+   },
+   "budget": {
+    "einkommen": 14750,
+    "wohnen": 6174,
+    "ausgaben": 5611,
+    "ueberschuss": 2965,
+    "steuer": 1041
+   }
+  },
+  {
+   "objekt": "o2",
+   "haushalt": 1,
+   "daten": 0,
+   "stufe": "gelb",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 41 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "Eigenkapital in den Einstellungen fehlt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "Einkommen in den Einstellungen fehlt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 1'856/Mt, Sparquote 12 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 1'126/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "gelb",
+     "text": "47 von 100, schwach: Tragbarkeit"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "ok",
+     "text": "3.7 von 5 gemeinsam (AM 4.6 · BM 2.8)"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "gelb",
+     "text": "ihr liegt deutlich auseinander: AM 4.6 · BM 2.8 · Gefühl AM 5★ · BM 2★"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "ok",
+     "text": "Favorit von AM"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 2255000,
+    "belehnung": 0.9474789915966386,
+    "mittelbedarf": 160700,
+    "bank": 181105.55555555556,
+    "effektiv": 91533.05555555556,
+    "quote": null,
+    "stufe": "nein"
+   },
+   "budget": {
+    "einkommen": 15180,
+    "wohnen": 7628,
+    "ausgaben": 5696,
+    "ueberschuss": 1856,
+    "steuer": 1126
+   }
+  },
+  {
+   "objekt": "o2",
+   "haushalt": 1,
+   "daten": 1,
+   "stufe": "rot",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 41 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "Eigenkapital in den Einstellungen fehlt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "Einkommen in den Einstellungen fehlt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "rot",
+     "text": "Fehlbetrag CHF 2'140/Mt bei 1.9 % effektivem Zins"
+    },
+    {
+     "name": "Score",
+     "stufe": "gelb",
+     "text": "47 von 100, schwach: Tragbarkeit"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "ok",
+     "text": "3.7 von 5 gemeinsam (AM 4.6 · BM 2.8)"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "gelb",
+     "text": "ihr liegt deutlich auseinander: AM 4.6 · BM 2.8 · Gefühl AM 5★ · BM 2★"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "ok",
+     "text": "Favorit von AM"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 2255000,
+    "belehnung": 0.9474789915966386,
+    "mittelbedarf": 160700,
+    "bank": 181105.55555555556,
+    "effektiv": 106440.55555555556,
+    "quote": null,
+    "stufe": "nein"
+   },
+   "budget": {
+    "einkommen": 13540,
+    "wohnen": 8870,
+    "ausgaben": 6810,
+    "ueberschuss": -2140,
+    "steuer": 805
+   }
+  },
+  {
+   "objekt": "o2",
+   "haushalt": 1,
+   "daten": 2,
+   "stufe": "gelb",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 41 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "Eigenkapital in den Einstellungen fehlt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "Einkommen in den Einstellungen fehlt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 2'965/Mt, Sparquote 20 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 1'041/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "gelb",
+     "text": "47 von 100, schwach: Tragbarkeit"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "ok",
+     "text": "3.7 von 5 gemeinsam (AM 4.6 · BM 2.8)"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "gelb",
+     "text": "ihr liegt deutlich auseinander: AM 4.6 · BM 2.8 · Gefühl AM 5★ · BM 2★"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "ok",
+     "text": "Favorit von AM"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 2040000,
+    "belehnung": 0.8571428571428571,
+    "mittelbedarf": 375700,
+    "bank": 156022.22222222225,
+    "effektiv": 74082.22222222223,
+    "quote": null,
+    "stufe": "nein"
+   },
+   "budget": {
+    "einkommen": 14750,
+    "wohnen": 6174,
+    "ausgaben": 5611,
+    "ueberschuss": 2965,
+    "steuer": 1041
+   }
+  },
+  {
+   "objekt": "o3",
+   "haushalt": 0,
+   "daten": 0,
+   "stufe": "gruen",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 0 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "ok",
+     "text": "Belehnung 57 % bei CHF 545'000 Eigenkapital (inkl. Säule 3a), Mittelbedarf CHF 564'200"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "ok",
+     "text": "20 % vom Einkommen bei 5 % kalk. Zins (max. 33 %), Kosten CHF 4'129/Mt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 7'868/Mt, Sparquote 52 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 1'214/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "77 von 100"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "offen",
+     "text": "noch keine Kriterien bewertet"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "offen",
+     "text": "erst eine Person hat bewertet"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "offen",
+     "text": "kein Favorit, nicht als uninteressant markiert"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 735000,
+    "belehnung": 0.57421875,
+    "mittelbedarf": 564200,
+    "bank": 49550,
+    "effektiv": 18337.5,
+    "quote": 0.20224489795918368,
+    "stufe": "ok"
+   },
+   "budget": {
+    "einkommen": 15180,
+    "wohnen": 1528,
+    "ausgaben": 5784,
+    "ueberschuss": 7868,
+    "steuer": 1214
+   }
+  },
+  {
+   "objekt": "o3",
+   "haushalt": 0,
+   "daten": 1,
+   "stufe": "gruen",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 0 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "ok",
+     "text": "Belehnung 57 % bei CHF 545'000 Eigenkapital (inkl. Säule 3a), Mittelbedarf CHF 564'200"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "ok",
+     "text": "20 % vom Einkommen bei 5 % kalk. Zins (max. 33 %), Kosten CHF 4'129/Mt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 4'713/Mt, Sparquote 35 % bei 1.9 % effektivem Zins, Steuern geschätzt CHF 889/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "77 von 100"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "offen",
+     "text": "noch keine Kriterien bewertet"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "offen",
+     "text": "erst eine Person hat bewertet"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "offen",
+     "text": "kein Favorit, nicht als uninteressant markiert"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 735000,
+    "belehnung": 0.57421875,
+    "mittelbedarf": 564200,
+    "bank": 49550,
+    "effektiv": 24205,
+    "quote": 0.20224489795918368,
+    "stufe": "ok"
+   },
+   "budget": {
+    "einkommen": 13540,
+    "wohnen": 2017,
+    "ausgaben": 6810,
+    "ueberschuss": 4713,
+    "steuer": 889
+   }
+  },
+  {
+   "objekt": "o3",
+   "haushalt": 0,
+   "daten": 2,
+   "stufe": "gruen",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 0 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "ok",
+     "text": "Belehnung 73 % bei CHF 340'000 Eigenkapital (inkl. Säule 3a), Mittelbedarf CHF 359'200"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "ok",
+     "text": "27 % vom Einkommen bei 5 % kalk. Zins (max. 33 %), Kosten CHF 5'465/Mt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 6'799/Mt, Sparquote 46 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 1'124/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "77 von 100"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "offen",
+     "text": "noch keine Kriterien bewertet"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "offen",
+     "text": "erst eine Person hat bewertet"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "offen",
+     "text": "kein Favorit, nicht als uninteressant markiert"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 940000,
+    "belehnung": 0.734375,
+    "mittelbedarf": 359200,
+    "bank": 65577.77777777778,
+    "effektiv": 27087.77777777778,
+    "quote": 0.2676643990929705,
+    "stufe": "ok"
+   },
+   "budget": {
+    "einkommen": 14750,
+    "wohnen": 2257,
+    "ausgaben": 5694,
+    "ueberschuss": 6799,
+    "steuer": 1124
+   }
+  },
+  {
+   "objekt": "o3",
+   "haushalt": 1,
+   "daten": 0,
+   "stufe": "gruen",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 0 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "Eigenkapital in den Einstellungen fehlt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "Einkommen in den Einstellungen fehlt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 5'684/Mt, Sparquote 37 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 1'214/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "77 von 100"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "offen",
+     "text": "noch keine Kriterien bewertet"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "offen",
+     "text": "erst eine Person hat bewertet"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "offen",
+     "text": "kein Favorit, nicht als uninteressant markiert"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 1155000,
+    "belehnung": 0.90234375,
+    "mittelbedarf": 144200,
+    "bank": 90661.11111111112,
+    "effektiv": 44538.61111111112,
+    "quote": null,
+    "stufe": "nein"
+   },
+   "budget": {
+    "einkommen": 15180,
+    "wohnen": 3712,
+    "ausgaben": 5784,
+    "ueberschuss": 5684,
+    "steuer": 1214
+   }
+  },
+  {
+   "objekt": "o3",
+   "haushalt": 1,
+   "daten": 1,
+   "stufe": "gruen",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 0 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "Eigenkapital in den Einstellungen fehlt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "Einkommen in den Einstellungen fehlt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 2'372/Mt, Sparquote 18 % bei 1.9 % effektivem Zins, Steuern geschätzt CHF 889/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "77 von 100"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "offen",
+     "text": "noch keine Kriterien bewertet"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "offen",
+     "text": "erst eine Person hat bewertet"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "offen",
+     "text": "kein Favorit, nicht als uninteressant markiert"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 1155000,
+    "belehnung": 0.90234375,
+    "mittelbedarf": 144200,
+    "bank": 90661.11111111112,
+    "effektiv": 52296.11111111112,
+    "quote": null,
+    "stufe": "nein"
+   },
+   "budget": {
+    "einkommen": 13540,
+    "wohnen": 4358,
+    "ausgaben": 6810,
+    "ueberschuss": 2372,
+    "steuer": 889
+   }
+  },
+  {
+   "objekt": "o3",
+   "haushalt": 1,
+   "daten": 2,
+   "stufe": "gruen",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 0 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "Eigenkapital in den Einstellungen fehlt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "Einkommen in den Einstellungen fehlt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 6'799/Mt, Sparquote 46 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 1'124/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "77 von 100"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "offen",
+     "text": "noch keine Kriterien bewertet"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "offen",
+     "text": "erst eine Person hat bewertet"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "offen",
+     "text": "kein Favorit, nicht als uninteressant markiert"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 940000,
+    "belehnung": 0.734375,
+    "mittelbedarf": 359200,
+    "bank": 65577.77777777778,
+    "effektiv": 27087.77777777778,
+    "quote": null,
+    "stufe": "unbekannt"
+   },
+   "budget": {
+    "einkommen": 14750,
+    "wohnen": 2257,
+    "ausgaben": 5694,
+    "ueberschuss": 6799,
+    "steuer": 1124
+   }
+  },
+  {
+   "objekt": "o4",
+   "haushalt": 0,
+   "daten": 0,
+   "stufe": "rot",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 9 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "ok",
+     "text": "Belehnung 73 % bei CHF 545'000 Eigenkapital (inkl. Säule 3a), Mittelbedarf CHF 574'850"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "rot",
+     "text": "41 % vom Einkommen bei 5 % kalk. Zins (max. 33 %), Kosten CHF 8'337/Mt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 6'449/Mt, Sparquote 42 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 763/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "58 von 100, schwach: Tragbarkeit"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "offen",
+     "text": "noch keine Kriterien bewertet"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "offen",
+     "text": "noch niemand hat bewertet"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "offen",
+     "text": "kein Favorit, nicht als uninteressant markiert"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 1445000,
+    "belehnung": 0.7261306532663316,
+    "mittelbedarf": 574850,
+    "bank": 100038.8888888889,
+    "effektiv": 40781.3888888889,
+    "quote": 0.40832199546485265,
+    "stufe": "nein"
+   },
+   "budget": {
+    "einkommen": 15180,
+    "wohnen": 3398,
+    "ausgaben": 5333,
+    "ueberschuss": 6449,
+    "steuer": 763
+   }
+  },
+  {
+   "objekt": "o4",
+   "haushalt": 0,
+   "daten": 1,
+   "stufe": "rot",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 9 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "ok",
+     "text": "Belehnung 73 % bei CHF 545'000 Eigenkapital (inkl. Säule 3a), Mittelbedarf CHF 574'850"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "rot",
+     "text": "41 % vom Einkommen bei 5 % kalk. Zins (max. 33 %), Kosten CHF 8'337/Mt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 2'458/Mt, Sparquote 18 % bei 1.9 % effektivem Zins, Steuern geschätzt CHF 557/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "58 von 100, schwach: Tragbarkeit"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "offen",
+     "text": "noch keine Kriterien bewertet"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "offen",
+     "text": "noch niemand hat bewertet"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "offen",
+     "text": "kein Favorit, nicht als uninteressant markiert"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 1445000,
+    "belehnung": 0.7261306532663316,
+    "mittelbedarf": 574850,
+    "bank": 100038.8888888889,
+    "effektiv": 51263.8888888889,
+    "quote": 0.40832199546485265,
+    "stufe": "nein"
+   },
+   "budget": {
+    "einkommen": 13540,
+    "wohnen": 4272,
+    "ausgaben": 6810,
+    "ueberschuss": 2458,
+    "steuer": 557
+   }
+  },
+  {
+   "objekt": "o4",
+   "haushalt": 0,
+   "daten": 2,
+   "stufe": "rot",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 9 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "rot",
+     "text": "Belehnung 83 %, max. 80 %: es fehlen CHF 58'000"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "rot",
+     "text": "51 % vom Einkommen bei 5 % kalk. Zins (max. 33 %), Kosten CHF 10'330/Mt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 4'687/Mt, Sparquote 32 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 708/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "58 von 100, schwach: Tragbarkeit"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "offen",
+     "text": "noch keine Kriterien bewertet"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "offen",
+     "text": "noch niemand hat bewertet"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "offen",
+     "text": "kein Favorit, nicht als uninteressant markiert"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 1650000,
+    "belehnung": 0.8291457286432161,
+    "mittelbedarf": 369850,
+    "bank": 123955.55555555556,
+    "effektiv": 57420.55555555556,
+    "quote": 0.5059410430839002,
+    "stufe": "nein"
+   },
+   "budget": {
+    "einkommen": 14750,
+    "wohnen": 4785,
+    "ausgaben": 5278,
+    "ueberschuss": 4687,
+    "steuer": 708
+   }
+  },
+  {
+   "objekt": "o4",
+   "haushalt": 1,
+   "daten": 0,
+   "stufe": "gruen",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 9 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "Eigenkapital in den Einstellungen fehlt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "Einkommen in den Einstellungen fehlt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 3'607/Mt, Sparquote 24 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 763/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "58 von 100, schwach: Tragbarkeit"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "offen",
+     "text": "noch keine Kriterien bewertet"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "offen",
+     "text": "noch niemand hat bewertet"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "offen",
+     "text": "kein Favorit, nicht als uninteressant markiert"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 1865000,
+    "belehnung": 0.9371859296482412,
+    "mittelbedarf": 154850,
+    "bank": 149038.8888888889,
+    "effektiv": 74871.3888888889,
+    "quote": null,
+    "stufe": "nein"
+   },
+   "budget": {
+    "einkommen": 15180,
+    "wohnen": 6240,
+    "ausgaben": 5333,
+    "ueberschuss": 3607,
+    "steuer": 763
+   }
+  },
+  {
+   "objekt": "o4",
+   "haushalt": 1,
+   "daten": 1,
+   "stufe": "rot",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 9 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "Eigenkapital in den Einstellungen fehlt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "Einkommen in den Einstellungen fehlt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "rot",
+     "text": "Fehlbetrag CHF 541/Mt bei 1.9 % effektivem Zins"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "58 von 100, schwach: Tragbarkeit"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "offen",
+     "text": "noch keine Kriterien bewertet"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "offen",
+     "text": "noch niemand hat bewertet"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "offen",
+     "text": "kein Favorit, nicht als uninteressant markiert"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 1865000,
+    "belehnung": 0.9371859296482412,
+    "mittelbedarf": 154850,
+    "bank": 149038.8888888889,
+    "effektiv": 87243.8888888889,
+    "quote": null,
+    "stufe": "nein"
+   },
+   "budget": {
+    "einkommen": 13540,
+    "wohnen": 7271,
+    "ausgaben": 6810,
+    "ueberschuss": -541,
+    "steuer": 557
+   }
+  },
+  {
+   "objekt": "o4",
+   "haushalt": 1,
+   "daten": 2,
+   "stufe": "gruen",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 9 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "Eigenkapital in den Einstellungen fehlt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "Einkommen in den Einstellungen fehlt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 4'687/Mt, Sparquote 32 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 708/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "58 von 100, schwach: Tragbarkeit"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "offen",
+     "text": "noch keine Kriterien bewertet"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "offen",
+     "text": "noch niemand hat bewertet"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "offen",
+     "text": "kein Favorit, nicht als uninteressant markiert"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 1650000,
+    "belehnung": 0.8291457286432161,
+    "mittelbedarf": 369850,
+    "bank": 123955.55555555556,
+    "effektiv": 57420.55555555556,
+    "quote": null,
+    "stufe": "nein"
+   },
+   "budget": {
+    "einkommen": 14750,
+    "wohnen": 4785,
+    "ausgaben": 5278,
+    "ueberschuss": 4687,
+    "steuer": 708
+   }
+  },
+  {
+   "objekt": "o5",
+   "haushalt": 0,
+   "daten": 0,
+   "stufe": "gruen",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 0 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "ok",
+     "text": "Belehnung 68 % bei CHF 545'000 Eigenkapital (inkl. Säule 3a), Mittelbedarf CHF 570'350"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "ok",
+     "text": "31 % vom Einkommen bei 5 % kalk. Zins (max. 33 %), Kosten CHF 6'281/Mt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 6'995/Mt, Sparquote 46 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 1'284/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "71 von 100"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "offen",
+     "text": "noch keine Kriterien bewertet"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "ok",
+     "text": "ähnliche Einschätzung, Gefühl AM 3★ · BM 3★"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "offen",
+     "text": "kein Favorit, nicht als uninteressant markiert"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 1145000,
+    "belehnung": 0.6775147928994083,
+    "mittelbedarf": 570350,
+    "bank": 75372.22222222223,
+    "effektiv": 27964.722222222234,
+    "quote": 0.3076417233560091,
+    "stufe": "ok"
+   },
+   "budget": {
+    "einkommen": 15180,
+    "wohnen": 2331,
+    "ausgaben": 5854,
+    "ueberschuss": 6995,
+    "steuer": 1284
+   }
+  },
+  {
+   "objekt": "o5",
+   "haushalt": 0,
+   "daten": 1,
+   "stufe": "gruen",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 0 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "ok",
+     "text": "Belehnung 68 % bei CHF 545'000 Eigenkapital (inkl. Säule 3a), Mittelbedarf CHF 570'350"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "ok",
+     "text": "31 % vom Einkommen bei 5 % kalk. Zins (max. 33 %), Kosten CHF 6'281/Mt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 3'688/Mt, Sparquote 27 % bei 1.9 % effektivem Zins, Steuern geschätzt CHF 924/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "71 von 100"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "offen",
+     "text": "noch keine Kriterien bewertet"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "ok",
+     "text": "ähnliche Einschätzung, Gefühl AM 3★ · BM 3★"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "offen",
+     "text": "kein Favorit, nicht als uninteressant markiert"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 1145000,
+    "belehnung": 0.6775147928994083,
+    "mittelbedarf": 570350,
+    "bank": 75372.22222222223,
+    "effektiv": 36497.22222222223,
+    "quote": 0.3076417233560091,
+    "stufe": "ok"
+   },
+   "budget": {
+    "einkommen": 13540,
+    "wohnen": 3042,
+    "ausgaben": 6810,
+    "ueberschuss": 3688,
+    "steuer": 924
+   }
+  },
+  {
+   "objekt": "o5",
+   "haushalt": 0,
+   "daten": 2,
+   "stufe": "rot",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 0 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "ok",
+     "text": "Belehnung 80 % bei CHF 340'000 Eigenkapital (inkl. Säule 3a), Mittelbedarf CHF 365'350"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "rot",
+     "text": "41 % vom Einkommen bei 5 % kalk. Zins (max. 33 %), Kosten CHF 8'274/Mt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 5'275/Mt, Sparquote 36 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 1'188/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "71 von 100"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "offen",
+     "text": "noch keine Kriterien bewertet"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "ok",
+     "text": "ähnliche Einschätzung, Gefühl AM 3★ · BM 3★"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "offen",
+     "text": "kein Favorit, nicht als uninteressant markiert"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 1350000,
+    "belehnung": 0.7988165680473372,
+    "mittelbedarf": 365350,
+    "bank": 99288.8888888889,
+    "effektiv": 44603.8888888889,
+    "quote": 0.40526077097505675,
+    "stufe": "nein"
+   },
+   "budget": {
+    "einkommen": 14750,
+    "wohnen": 3717,
+    "ausgaben": 5758,
+    "ueberschuss": 5275,
+    "steuer": 1188
+   }
+  },
+  {
+   "objekt": "o5",
+   "haushalt": 1,
+   "daten": 0,
+   "stufe": "gruen",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 0 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "Eigenkapital in den Einstellungen fehlt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "Einkommen in den Einstellungen fehlt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 4'155/Mt, Sparquote 27 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 1'284/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "71 von 100"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "offen",
+     "text": "noch keine Kriterien bewertet"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "ok",
+     "text": "ähnliche Einschätzung, Gefühl AM 3★ · BM 3★"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "offen",
+     "text": "kein Favorit, nicht als uninteressant markiert"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 1565000,
+    "belehnung": 0.9260355029585798,
+    "mittelbedarf": 150350,
+    "bank": 124372.22222222223,
+    "effektiv": 62054.72222222223,
+    "quote": null,
+    "stufe": "nein"
+   },
+   "budget": {
+    "einkommen": 15180,
+    "wohnen": 5171,
+    "ausgaben": 5854,
+    "ueberschuss": 4155,
+    "steuer": 1284
+   }
+  },
+  {
+   "objekt": "o5",
+   "haushalt": 1,
+   "daten": 1,
+   "stufe": "gelb",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 0 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "Eigenkapital in den Einstellungen fehlt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "Einkommen in den Einstellungen fehlt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "gelb",
+     "text": "Überschuss CHF 690/Mt, Sparquote 5 % (unter 10 %)"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "71 von 100"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "offen",
+     "text": "noch keine Kriterien bewertet"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "ok",
+     "text": "ähnliche Einschätzung, Gefühl AM 3★ · BM 3★"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "offen",
+     "text": "kein Favorit, nicht als uninteressant markiert"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 1565000,
+    "belehnung": 0.9260355029585798,
+    "mittelbedarf": 150350,
+    "bank": 124372.22222222223,
+    "effektiv": 72477.22222222223,
+    "quote": null,
+    "stufe": "nein"
+   },
+   "budget": {
+    "einkommen": 13540,
+    "wohnen": 6040,
+    "ausgaben": 6810,
+    "ueberschuss": 690,
+    "steuer": 924
+   }
+  },
+  {
+   "objekt": "o5",
+   "haushalt": 1,
+   "daten": 2,
+   "stufe": "gruen",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 0 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "Eigenkapital in den Einstellungen fehlt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "Einkommen in den Einstellungen fehlt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 5'275/Mt, Sparquote 36 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 1'188/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "71 von 100"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "offen",
+     "text": "noch keine Kriterien bewertet"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "ok",
+     "text": "ähnliche Einschätzung, Gefühl AM 3★ · BM 3★"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "offen",
+     "text": "kein Favorit, nicht als uninteressant markiert"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 1350000,
+    "belehnung": 0.7988165680473372,
+    "mittelbedarf": 365350,
+    "bank": 99288.8888888889,
+    "effektiv": 44603.8888888889,
+    "quote": null,
+    "stufe": "unbekannt"
+   },
+   "budget": {
+    "einkommen": 14750,
+    "wohnen": 3717,
+    "ausgaben": 5758,
+    "ueberschuss": 5275,
+    "steuer": 1188
+   }
+  },
+  {
+   "objekt": "o6",
+   "haushalt": 0,
+   "daten": 0,
+   "stufe": "grau",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 9 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "kein Preis bekannt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "kein Preis bekannt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "offen",
+     "text": "kein Preis bekannt"
+    },
+    {
+     "name": "Score",
+     "stufe": "offen",
+     "text": "noch nicht gerechnet (kein Preis)"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "offen",
+     "text": "noch keine Kriterien bewertet"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "offen",
+     "text": "noch niemand hat bewertet"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "offen",
+     "text": "kein Favorit, nicht als uninteressant markiert"
+    }
+   ],
+   "tragbarkeit": null,
+   "budget": {
+    "einkommen": 15180,
+    "wohnen": 0,
+    "ausgaben": 5696,
+    "ueberschuss": 9484,
+    "steuer": 1126
+   }
+  },
+  {
+   "objekt": "o6",
+   "haushalt": 0,
+   "daten": 1,
+   "stufe": "grau",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 9 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "kein Preis bekannt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "kein Preis bekannt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "offen",
+     "text": "kein Preis bekannt"
+    },
+    {
+     "name": "Score",
+     "stufe": "offen",
+     "text": "noch nicht gerechnet (kein Preis)"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "offen",
+     "text": "noch keine Kriterien bewertet"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "offen",
+     "text": "noch niemand hat bewertet"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "offen",
+     "text": "kein Favorit, nicht als uninteressant markiert"
+    }
+   ],
+   "tragbarkeit": null,
+   "budget": {
+    "einkommen": 13540,
+    "wohnen": 0,
+    "ausgaben": 6810,
+    "ueberschuss": 6730,
+    "steuer": 805
+   }
+  },
+  {
+   "objekt": "o6",
+   "haushalt": 0,
+   "daten": 2,
+   "stufe": "grau",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 9 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "kein Preis bekannt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "kein Preis bekannt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "offen",
+     "text": "kein Preis bekannt"
+    },
+    {
+     "name": "Score",
+     "stufe": "offen",
+     "text": "noch nicht gerechnet (kein Preis)"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "offen",
+     "text": "noch keine Kriterien bewertet"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "offen",
+     "text": "noch niemand hat bewertet"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "offen",
+     "text": "kein Favorit, nicht als uninteressant markiert"
+    }
+   ],
+   "tragbarkeit": null,
+   "budget": {
+    "einkommen": 14750,
+    "wohnen": 0,
+    "ausgaben": 5611,
+    "ueberschuss": 9139,
+    "steuer": 1041
+   }
+  },
+  {
+   "objekt": "o6",
+   "haushalt": 1,
+   "daten": 0,
+   "stufe": "grau",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 9 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "kein Preis bekannt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "kein Preis bekannt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "offen",
+     "text": "kein Preis bekannt"
+    },
+    {
+     "name": "Score",
+     "stufe": "offen",
+     "text": "noch nicht gerechnet (kein Preis)"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "offen",
+     "text": "noch keine Kriterien bewertet"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "offen",
+     "text": "noch niemand hat bewertet"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "offen",
+     "text": "kein Favorit, nicht als uninteressant markiert"
+    }
+   ],
+   "tragbarkeit": null,
+   "budget": {
+    "einkommen": 15180,
+    "wohnen": 0,
+    "ausgaben": 5696,
+    "ueberschuss": 9484,
+    "steuer": 1126
+   }
+  },
+  {
+   "objekt": "o6",
+   "haushalt": 1,
+   "daten": 1,
+   "stufe": "grau",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 9 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "kein Preis bekannt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "kein Preis bekannt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "offen",
+     "text": "kein Preis bekannt"
+    },
+    {
+     "name": "Score",
+     "stufe": "offen",
+     "text": "noch nicht gerechnet (kein Preis)"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "offen",
+     "text": "noch keine Kriterien bewertet"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "offen",
+     "text": "noch niemand hat bewertet"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "offen",
+     "text": "kein Favorit, nicht als uninteressant markiert"
+    }
+   ],
+   "tragbarkeit": null,
+   "budget": {
+    "einkommen": 13540,
+    "wohnen": 0,
+    "ausgaben": 6810,
+    "ueberschuss": 6730,
+    "steuer": 805
+   }
+  },
+  {
+   "objekt": "o6",
+   "haushalt": 1,
+   "daten": 2,
+   "stufe": "grau",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "ok",
+     "text": "aktiv, 9 Tage am Markt"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "kein Preis bekannt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "kein Preis bekannt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "offen",
+     "text": "kein Preis bekannt"
+    },
+    {
+     "name": "Score",
+     "stufe": "offen",
+     "text": "noch nicht gerechnet (kein Preis)"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "offen",
+     "text": "noch keine Kriterien bewertet"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "offen",
+     "text": "noch niemand hat bewertet"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "offen",
+     "text": "kein Favorit, nicht als uninteressant markiert"
+    }
+   ],
+   "tragbarkeit": null,
+   "budget": {
+    "einkommen": 14750,
+    "wohnen": 0,
+    "ausgaben": 5611,
+    "ueberschuss": 9139,
+    "steuer": 1041
+   }
+  },
+  {
+   "objekt": "o7",
+   "haushalt": 0,
+   "daten": 0,
+   "stufe": "rot",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "rot",
+     "text": "offline genommen seit 18.12."
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "ok",
+     "text": "Belehnung 54 % bei CHF 545'000 Eigenkapital (inkl. Säule 3a), Mittelbedarf CHF 562'700"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "ok",
+     "text": "18 % vom Einkommen bei 5 % kalk. Zins (max. 33 %), Kosten CHF 3'629/Mt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 7'969/Mt, Sparquote 52 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 1'284/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "rot",
+     "text": "33 von 100, schwach: Preis pro m², Fläche und Zimmer, Pendeln"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "rot",
+     "text": "2.1 von 5 gemeinsam (BM 2.1), unter 2.5"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "offen",
+     "text": "erst eine Person hat bewertet"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "rot",
+     "text": "als uninteressant markiert von BM"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 635000,
+    "belehnung": 0.538135593220339,
+    "mittelbedarf": 562700,
+    "bank": 43550,
+    "effektiv": 16287.5,
+    "quote": 0.17775510204081632,
+    "stufe": "ok"
+   },
+   "budget": {
+    "einkommen": 15180,
+    "wohnen": 1357,
+    "ausgaben": 5854,
+    "ueberschuss": 7969,
+    "steuer": 1284
+   }
+  },
+  {
+   "objekt": "o7",
+   "haushalt": 0,
+   "daten": 1,
+   "stufe": "rot",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "rot",
+     "text": "offline genommen seit 18.12."
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "ok",
+     "text": "Belehnung 54 % bei CHF 545'000 Eigenkapital (inkl. Säule 3a), Mittelbedarf CHF 562'700"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "ok",
+     "text": "18 % vom Einkommen bei 5 % kalk. Zins (max. 33 %), Kosten CHF 3'629/Mt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 4'938/Mt, Sparquote 36 % bei 1.9 % effektivem Zins, Steuern geschätzt CHF 924/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "rot",
+     "text": "33 von 100, schwach: Preis pro m², Fläche und Zimmer, Pendeln"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "rot",
+     "text": "2.1 von 5 gemeinsam (BM 2.1), unter 2.5"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "offen",
+     "text": "erst eine Person hat bewertet"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "rot",
+     "text": "als uninteressant markiert von BM"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 635000,
+    "belehnung": 0.538135593220339,
+    "mittelbedarf": 562700,
+    "bank": 43550,
+    "effektiv": 21505,
+    "quote": 0.17775510204081632,
+    "stufe": "ok"
+   },
+   "budget": {
+    "einkommen": 13540,
+    "wohnen": 1792,
+    "ausgaben": 6810,
+    "ueberschuss": 4938,
+    "steuer": 924
+   }
+  },
+  {
+   "objekt": "o7",
+   "haushalt": 0,
+   "daten": 2,
+   "stufe": "rot",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "rot",
+     "text": "offline genommen seit 18.12."
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "ok",
+     "text": "Belehnung 71 % bei CHF 340'000 Eigenkapital (inkl. Säule 3a), Mittelbedarf CHF 357'700"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "ok",
+     "text": "23 % vom Einkommen bei 5 % kalk. Zins (max. 33 %), Kosten CHF 4'780/Mt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 7'091/Mt, Sparquote 48 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 1'188/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "rot",
+     "text": "33 von 100, schwach: Preis pro m², Fläche und Zimmer, Pendeln"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "rot",
+     "text": "2.1 von 5 gemeinsam (BM 2.1), unter 2.5"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "offen",
+     "text": "erst eine Person hat bewertet"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "rot",
+     "text": "als uninteressant markiert von BM"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 840000,
+    "belehnung": 0.711864406779661,
+    "mittelbedarf": 357700,
+    "bank": 57355.555555555555,
+    "effektiv": 22815.55555555556,
+    "quote": 0.23410430839002266,
+    "stufe": "ok"
+   },
+   "budget": {
+    "einkommen": 14750,
+    "wohnen": 1901,
+    "ausgaben": 5758,
+    "ueberschuss": 7091,
+    "steuer": 1188
+   }
+  },
+  {
+   "objekt": "o7",
+   "haushalt": 1,
+   "daten": 0,
+   "stufe": "rot",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "rot",
+     "text": "offline genommen seit 18.12."
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "Eigenkapital in den Einstellungen fehlt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "Einkommen in den Einstellungen fehlt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 5'970/Mt, Sparquote 39 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 1'284/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "rot",
+     "text": "33 von 100, schwach: Preis pro m², Fläche und Zimmer, Pendeln"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "rot",
+     "text": "2.1 von 5 gemeinsam (BM 2.1), unter 2.5"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "offen",
+     "text": "erst eine Person hat bewertet"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "rot",
+     "text": "als uninteressant markiert von BM"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 1055000,
+    "belehnung": 0.8940677966101694,
+    "mittelbedarf": 142700,
+    "bank": 82438.88888888889,
+    "effektiv": 40266.38888888889,
+    "quote": null,
+    "stufe": "nein"
+   },
+   "budget": {
+    "einkommen": 15180,
+    "wohnen": 3356,
+    "ausgaben": 5854,
+    "ueberschuss": 5970,
+    "steuer": 1284
+   }
+  },
+  {
+   "objekt": "o7",
+   "haushalt": 1,
+   "daten": 1,
+   "stufe": "rot",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "rot",
+     "text": "offline genommen seit 18.12."
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "Eigenkapital in den Einstellungen fehlt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "Einkommen in den Einstellungen fehlt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 2'782/Mt, Sparquote 21 % bei 1.9 % effektivem Zins, Steuern geschätzt CHF 924/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "rot",
+     "text": "33 von 100, schwach: Preis pro m², Fläche und Zimmer, Pendeln"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "rot",
+     "text": "2.1 von 5 gemeinsam (BM 2.1), unter 2.5"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "offen",
+     "text": "erst eine Person hat bewertet"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "rot",
+     "text": "als uninteressant markiert von BM"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 1055000,
+    "belehnung": 0.8940677966101694,
+    "mittelbedarf": 142700,
+    "bank": 82438.88888888889,
+    "effektiv": 47373.88888888889,
+    "quote": null,
+    "stufe": "nein"
+   },
+   "budget": {
+    "einkommen": 13540,
+    "wohnen": 3948,
+    "ausgaben": 6810,
+    "ueberschuss": 2782,
+    "steuer": 924
+   }
+  },
+  {
+   "objekt": "o7",
+   "haushalt": 1,
+   "daten": 2,
+   "stufe": "rot",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "rot",
+     "text": "offline genommen seit 18.12."
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "Eigenkapital in den Einstellungen fehlt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "Einkommen in den Einstellungen fehlt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 7'091/Mt, Sparquote 48 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 1'188/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "rot",
+     "text": "33 von 100, schwach: Preis pro m², Fläche und Zimmer, Pendeln"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "rot",
+     "text": "2.1 von 5 gemeinsam (BM 2.1), unter 2.5"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "offen",
+     "text": "erst eine Person hat bewertet"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "rot",
+     "text": "als uninteressant markiert von BM"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 840000,
+    "belehnung": 0.711864406779661,
+    "mittelbedarf": 357700,
+    "bank": 57355.555555555555,
+    "effektiv": 22815.55555555556,
+    "quote": null,
+    "stufe": "unbekannt"
+   },
+   "budget": {
+    "einkommen": 14750,
+    "wohnen": 1901,
+    "ausgaben": 5758,
+    "ueberschuss": 7091,
+    "steuer": 1188
+   }
+  },
+  {
+   "objekt": "o8",
+   "haushalt": 0,
+   "daten": 0,
+   "stufe": "gelb",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "gelb",
+     "text": "beim Makler reserviert"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "ok",
+     "text": "Belehnung 53 % bei CHF 545'000 Eigenkapital (inkl. Säule 3a), Mittelbedarf CHF 562'250"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "ok",
+     "text": "17 % vom Einkommen bei 5 % kalk. Zins (max. 33 %), Kosten CHF 3'479/Mt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 8'090/Mt, Sparquote 53 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 1'214/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "69 von 100"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "ok",
+     "text": "3.7 von 5 gemeinsam (AM 3.8 · BM 3.6)"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "ok",
+     "text": "ähnliche Einschätzung, Gefühl AM 4★ · BM 4★"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "ok",
+     "text": "Favorit von AM, BM"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 605000,
+    "belehnung": 0.5260869565217391,
+    "mittelbedarf": 562250,
+    "bank": 41750,
+    "effektiv": 15672.5,
+    "quote": 0.1704081632653061,
+    "stufe": "ok"
+   },
+   "budget": {
+    "einkommen": 15180,
+    "wohnen": 1306,
+    "ausgaben": 5784,
+    "ueberschuss": 8090,
+    "steuer": 1214
+   }
+  },
+  {
+   "objekt": "o8",
+   "haushalt": 0,
+   "daten": 1,
+   "stufe": "gelb",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "gelb",
+     "text": "beim Makler reserviert"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "ok",
+     "text": "Belehnung 53 % bei CHF 545'000 Eigenkapital (inkl. Säule 3a), Mittelbedarf CHF 562'250"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "ok",
+     "text": "17 % vom Einkommen bei 5 % kalk. Zins (max. 33 %), Kosten CHF 3'479/Mt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 5'005/Mt, Sparquote 37 % bei 1.9 % effektivem Zins, Steuern geschätzt CHF 889/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "69 von 100"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "ok",
+     "text": "3.7 von 5 gemeinsam (AM 3.8 · BM 3.6)"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "ok",
+     "text": "ähnliche Einschätzung, Gefühl AM 4★ · BM 4★"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "ok",
+     "text": "Favorit von AM, BM"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 605000,
+    "belehnung": 0.5260869565217391,
+    "mittelbedarf": 562250,
+    "bank": 41750,
+    "effektiv": 20695,
+    "quote": 0.1704081632653061,
+    "stufe": "ok"
+   },
+   "budget": {
+    "einkommen": 13540,
+    "wohnen": 1725,
+    "ausgaben": 6810,
+    "ueberschuss": 5005,
+    "steuer": 889
+   }
+  },
+  {
+   "objekt": "o8",
+   "haushalt": 0,
+   "daten": 2,
+   "stufe": "gelb",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "gelb",
+     "text": "beim Makler reserviert"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "ok",
+     "text": "Belehnung 70 % bei CHF 340'000 Eigenkapital (inkl. Säule 3a), Mittelbedarf CHF 357'250"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "ok",
+     "text": "22 % vom Einkommen bei 5 % kalk. Zins (max. 33 %), Kosten CHF 4'574/Mt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 7'261/Mt, Sparquote 49 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 1'124/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "69 von 100"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "ok",
+     "text": "3.7 von 5 gemeinsam (AM 3.8 · BM 3.6)"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "ok",
+     "text": "ähnliche Einschätzung, Gefühl AM 4★ · BM 4★"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "ok",
+     "text": "Favorit von AM, BM"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 810000,
+    "belehnung": 0.7043478260869566,
+    "mittelbedarf": 357250,
+    "bank": 54888.88888888889,
+    "effektiv": 21533.88888888889,
+    "quote": 0.22403628117913832,
+    "stufe": "ok"
+   },
+   "budget": {
+    "einkommen": 14750,
+    "wohnen": 1795,
+    "ausgaben": 5694,
+    "ueberschuss": 7261,
+    "steuer": 1124
+   }
+  },
+  {
+   "objekt": "o8",
+   "haushalt": 1,
+   "daten": 0,
+   "stufe": "gelb",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "gelb",
+     "text": "beim Makler reserviert"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "Eigenkapital in den Einstellungen fehlt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "Einkommen in den Einstellungen fehlt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 6'147/Mt, Sparquote 40 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 1'214/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "69 von 100"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "ok",
+     "text": "3.7 von 5 gemeinsam (AM 3.8 · BM 3.6)"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "ok",
+     "text": "ähnliche Einschätzung, Gefühl AM 4★ · BM 4★"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "ok",
+     "text": "Favorit von AM, BM"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 1025000,
+    "belehnung": 0.8913043478260869,
+    "mittelbedarf": 142250,
+    "bank": 79972.22222222222,
+    "effektiv": 38984.722222222226,
+    "quote": null,
+    "stufe": "nein"
+   },
+   "budget": {
+    "einkommen": 15180,
+    "wohnen": 3249,
+    "ausgaben": 5784,
+    "ueberschuss": 6147,
+    "steuer": 1214
+   }
+  },
+  {
+   "objekt": "o8",
+   "haushalt": 1,
+   "daten": 1,
+   "stufe": "gelb",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "gelb",
+     "text": "beim Makler reserviert"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "Eigenkapital in den Einstellungen fehlt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "Einkommen in den Einstellungen fehlt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 2'905/Mt, Sparquote 21 % bei 1.9 % effektivem Zins, Steuern geschätzt CHF 889/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "69 von 100"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "ok",
+     "text": "3.7 von 5 gemeinsam (AM 3.8 · BM 3.6)"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "ok",
+     "text": "ähnliche Einschätzung, Gefühl AM 4★ · BM 4★"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "ok",
+     "text": "Favorit von AM, BM"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 1025000,
+    "belehnung": 0.8913043478260869,
+    "mittelbedarf": 142250,
+    "bank": 79972.22222222222,
+    "effektiv": 45897.222222222226,
+    "quote": null,
+    "stufe": "nein"
+   },
+   "budget": {
+    "einkommen": 13540,
+    "wohnen": 3825,
+    "ausgaben": 6810,
+    "ueberschuss": 2905,
+    "steuer": 889
+   }
+  },
+  {
+   "objekt": "o8",
+   "haushalt": 1,
+   "daten": 2,
+   "stufe": "gelb",
+   "pruefungen": [
+    {
+     "name": "Markt",
+     "stufe": "gelb",
+     "text": "beim Makler reserviert"
+    },
+    {
+     "name": "Eigenkapital",
+     "stufe": "offen",
+     "text": "Eigenkapital in den Einstellungen fehlt"
+    },
+    {
+     "name": "Tragbarkeit",
+     "stufe": "offen",
+     "text": "Einkommen in den Einstellungen fehlt"
+    },
+    {
+     "name": "Budget",
+     "stufe": "ok",
+     "text": "Überschuss CHF 7'261/Mt, Sparquote 49 % bei 1.45 % effektivem Zins, Steuern geschätzt CHF 1'124/Mt"
+    },
+    {
+     "name": "Score",
+     "stufe": "ok",
+     "text": "69 von 100"
+    },
+    {
+     "name": "Objektbewertung",
+     "stufe": "ok",
+     "text": "3.7 von 5 gemeinsam (AM 3.8 · BM 3.6)"
+    },
+    {
+     "name": "Einigkeit",
+     "stufe": "ok",
+     "text": "ähnliche Einschätzung, Gefühl AM 4★ · BM 4★"
+    },
+    {
+     "name": "Markierung",
+     "stufe": "ok",
+     "text": "Favorit von AM, BM"
+    }
+   ],
+   "tragbarkeit": {
+    "hypothek": 810000,
+    "belehnung": 0.7043478260869566,
+    "mittelbedarf": 357250,
+    "bank": 54888.88888888889,
+    "effektiv": 21533.88888888889,
+    "quote": null,
+    "stufe": "unbekannt"
+   },
+   "budget": {
+    "einkommen": 14750,
+    "wohnen": 1795,
+    "ausgaben": 5694,
+    "ueberschuss": 7261,
+    "steuer": 1124
+   }
+  }
+ ],
+ "steuern": [
+  {
+   "kanton": "ZH",
+   "steuerfuss": 109,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    42000
+   ],
+   "kinder": 0,
+   "total": 656
+  },
+  {
+   "kanton": "ZH",
+   "steuerfuss": 109,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    42000
+   ],
+   "kinder": 3,
+   "total": 0
+  },
+  {
+   "kanton": "ZH",
+   "steuerfuss": 109,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    96000,
+    0
+   ],
+   "kinder": 0,
+   "total": 8003
+  },
+  {
+   "kanton": "ZH",
+   "steuerfuss": 109,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    96000,
+    0
+   ],
+   "kinder": 3,
+   "total": 2645
+  },
+  {
+   "kanton": "ZH",
+   "steuerfuss": 109,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    110000,
+    88000
+   ],
+   "kinder": 0,
+   "total": 26764
+  },
+  {
+   "kanton": "ZH",
+   "steuerfuss": 109,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    110000,
+    88000
+   ],
+   "kinder": 3,
+   "total": 17797
+  },
+  {
+   "kanton": "ZH",
+   "steuerfuss": 109,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    260000,
+    190000
+   ],
+   "kinder": 0,
+   "total": 118376
+  },
+  {
+   "kanton": "ZH",
+   "steuerfuss": 109,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    260000,
+    190000
+   ],
+   "kinder": 3,
+   "total": 106024
+  },
+  {
+   "kanton": "ZH",
+   "steuerfuss": 109,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    700000,
+    640000
+   ],
+   "kinder": 0,
+   "total": 468246
+  },
+  {
+   "kanton": "ZH",
+   "steuerfuss": 109,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    700000,
+    640000
+   ],
+   "kinder": 3,
+   "total": 456232
+  },
+  {
+   "kanton": "ZH",
+   "steuerfuss": 79,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    42000
+   ],
+   "kinder": 0,
+   "total": 561
+  },
+  {
+   "kanton": "ZH",
+   "steuerfuss": 79,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    42000
+   ],
+   "kinder": 3,
+   "total": 0
+  },
+  {
+   "kanton": "ZH",
+   "steuerfuss": 79,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    96000,
+    0
+   ],
+   "kinder": 0,
+   "total": 6995
+  },
+  {
+   "kanton": "ZH",
+   "steuerfuss": 79,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    96000,
+    0
+   ],
+   "kinder": 3,
+   "total": 2262
+  },
+  {
+   "kanton": "ZH",
+   "steuerfuss": 79,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    110000,
+    88000
+   ],
+   "kinder": 0,
+   "total": 23753
+  },
+  {
+   "kanton": "ZH",
+   "steuerfuss": 79,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    110000,
+    88000
+   ],
+   "kinder": 3,
+   "total": 15653
+  },
+  {
+   "kanton": "ZH",
+   "steuerfuss": 79,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    260000,
+    190000
+   ],
+   "kinder": 0,
+   "total": 106836
+  },
+  {
+   "kanton": "ZH",
+   "steuerfuss": 79,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    260000,
+    190000
+   ],
+   "kinder": 3,
+   "total": 95735
+  },
+  {
+   "kanton": "ZH",
+   "steuerfuss": 79,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    700000,
+    640000
+   ],
+   "kinder": 0,
+   "total": 421996
+  },
+  {
+   "kanton": "ZH",
+   "steuerfuss": 79,
+   "steuerfuss_kanton": 98,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    700000,
+    640000
+   ],
+   "kinder": 3,
+   "total": 411233
+  },
+  {
+   "kanton": "SG",
+   "steuerfuss": 72,
+   "steuerfuss_kanton": 105,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    42000
+   ],
+   "kinder": 0,
+   "total": 191
+  },
+  {
+   "kanton": "SG",
+   "steuerfuss": 72,
+   "steuerfuss_kanton": 105,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    42000
+   ],
+   "kinder": 3,
+   "total": 0
+  },
+  {
+   "kanton": "SG",
+   "steuerfuss": 72,
+   "steuerfuss_kanton": 105,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    96000,
+    0
+   ],
+   "kinder": 0,
+   "total": 7204
+  },
+  {
+   "kanton": "SG",
+   "steuerfuss": 72,
+   "steuerfuss_kanton": 105,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    96000,
+    0
+   ],
+   "kinder": 3,
+   "total": 1933
+  },
+  {
+   "kanton": "SG",
+   "steuerfuss": 72,
+   "steuerfuss_kanton": 105,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    110000,
+    88000
+   ],
+   "kinder": 0,
+   "total": 25500
+  },
+  {
+   "kanton": "SG",
+   "steuerfuss": 72,
+   "steuerfuss_kanton": 105,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    110000,
+    88000
+   ],
+   "kinder": 3,
+   "total": 16701
+  },
+  {
+   "kanton": "SG",
+   "steuerfuss": 72,
+   "steuerfuss_kanton": 105,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    260000,
+    190000
+   ],
+   "kinder": 0,
+   "total": 100083
+  },
+  {
+   "kanton": "SG",
+   "steuerfuss": 72,
+   "steuerfuss_kanton": 105,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    260000,
+    190000
+   ],
+   "kinder": 3,
+   "total": 90429
+  },
+  {
+   "kanton": "SG",
+   "steuerfuss": 72,
+   "steuerfuss_kanton": 105,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    700000,
+    640000
+   ],
+   "kinder": 0,
+   "total": 346090
+  },
+  {
+   "kanton": "SG",
+   "steuerfuss": 72,
+   "steuerfuss_kanton": 105,
+   "steuerfuss_bezirk": 0,
+   "netto": [
+    700000,
+    640000
+   ],
+   "kinder": 3,
+   "total": 337342
+  },
+  {
+   "kanton": "SZ",
+   "steuerfuss": 55,
+   "steuerfuss_kanton": 115,
+   "steuerfuss_bezirk": 15,
+   "netto": [
+    42000
+   ],
+   "kinder": 0,
+   "total": 814
+  },
+  {
+   "kanton": "SZ",
+   "steuerfuss": 55,
+   "steuerfuss_kanton": 115,
+   "steuerfuss_bezirk": 15,
+   "netto": [
+    42000
+   ],
+   "kinder": 3,
+   "total": 0
+  },
+  {
+   "kanton": "SZ",
+   "steuerfuss": 55,
+   "steuerfuss_kanton": 115,
+   "steuerfuss_bezirk": 15,
+   "netto": [
+    96000,
+    0
+   ],
+   "kinder": 0,
+   "total": 4907
+  },
+  {
+   "kanton": "SZ",
+   "steuerfuss": 55,
+   "steuerfuss_kanton": 115,
+   "steuerfuss_bezirk": 15,
+   "netto": [
+    96000,
+    0
+   ],
+   "kinder": 3,
+   "total": 2169
+  },
+  {
+   "kanton": "SZ",
+   "steuerfuss": 55,
+   "steuerfuss_kanton": 115,
+   "steuerfuss_bezirk": 15,
+   "netto": [
+    110000,
+    88000
+   ],
+   "kinder": 0,
+   "total": 15720
+  },
+  {
+   "kanton": "SZ",
+   "steuerfuss": 55,
+   "steuerfuss_kanton": 115,
+   "steuerfuss_bezirk": 15,
+   "netto": [
+    110000,
+    88000
+   ],
+   "kinder": 3,
+   "total": 10605
+  },
+  {
+   "kanton": "SZ",
+   "steuerfuss": 55,
+   "steuerfuss_kanton": 115,
+   "steuerfuss_bezirk": 15,
+   "netto": [
+    260000,
+    190000
+   ],
+   "kinder": 0,
+   "total": 66851
+  },
+  {
+   "kanton": "SZ",
+   "steuerfuss": 55,
+   "steuerfuss_kanton": 115,
+   "steuerfuss_bezirk": 15,
+   "netto": [
+    260000,
+    190000
+   ],
+   "kinder": 3,
+   "total": 60923
+  },
+  {
+   "kanton": "SZ",
+   "steuerfuss": 55,
+   "steuerfuss_kanton": 115,
+   "steuerfuss_bezirk": 15,
+   "netto": [
+    700000,
+    640000
+   ],
+   "kinder": 0,
+   "total": 237443
+  },
+  {
+   "kanton": "SZ",
+   "steuerfuss": 55,
+   "steuerfuss_kanton": 115,
+   "steuerfuss_bezirk": 15,
+   "netto": [
+    700000,
+    640000
+   ],
+   "kinder": 3,
+   "total": 232041
+  }
+ ]
+}
