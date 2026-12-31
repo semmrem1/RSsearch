@@ -930,3 +930,13 @@ html[data-thema="dunkel"] .leaflet-control-layers-toggle { filter: invert(0.85);
   .stufen-wahl button { padding: 12px 14px; }
   .stufen-wahl .v { font-size: 24px; }
 }
+
+/* Projekte: Bild oben auf der Karte */
+.radar-bild { position: relative; margin: -18px -20px 0; }
+.radar-bild .objbild { width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius) var(--radius) 0 0; }
+.radar-bild .objbild.leer { aspect-ratio: auto; height: 96px; }
+.radar-bild-knopf { position: absolute; right: 10px; bottom: 10px; display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 9px; background: rgba(15, 31, 34, 0.72); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; opacity: 0; transition: opacity var(--kurz); }
+.radar-bild:hover .radar-bild-knopf, .radar-bild-knopf:focus-within { opacity: 1; }
+.radar-bild-knopf:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: none) { .radar-bild-knopf { opacity: 1; min-height: 44px; } }
+@media (max-width: 720px) { .radar-bild { margin: -16px -16px 0; } }

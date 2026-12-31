@@ -10,6 +10,8 @@ import Laden from '../components/Laden';
 import { useApp } from '../state/AppContext';
 import { chf, dateLong, dateShort } from '../lib/format';
 import TeilenButton from '../components/TeilenButton';
+import ObjektBild from '../components/ObjektBild';
+import { projektBild } from '../lib/bild';
 import { ScoreBadge } from '../components/ScoreInfo';
 import { StarsInput, StarsText } from '../components/Stars';
 import type { Baugesuch, BaugesuchEinstufung, BaugesuchKategorie, BaugesuchStatus, BauherrTyp, BaugesuchVermarktung, DomainFund, NeubauBewertung, NeubauEreignis, NeubauPhase, Neubauprojekt, Profile, RadarGemeinde } from '../lib/types';
@@ -78,7 +80,7 @@ const BUDGET = 2500000;
 /** Bruttomiete pro Monat, Entscheid Remo 29.12.2026 */
 const BUDGET_MIETE = 4000;
 
-interface ProjektInserat { id: string; zimmer: number | null; flaeche_m2: number | null; preis_chf: number | null; markt_status: string; neubauprojekt_id: string }
+interface ProjektInserat { bild_pfad?: string | null; bild_url?: string | null; id: string; zimmer: number | null; flaeche_m2: number | null; preis_chf: number | null; markt_status: string; neubauprojekt_id: string }
 
 const PHASEN: { code: NeubauPhase; name: string; hinweis: string }[] = [
   { code: 'verkauf', name: 'Im Verkauf', hinweis: 'Preise publiziert, Reservation möglich' },
@@ -332,13 +334,14 @@ function ProjektNotiz({ text }: { text: string }) {
 }
 
 // ---------- Projektkarte ----------
-function ProjektKarte({ p, geaendert, gesuche, ereignisse, inserate, leser, hervorgehoben, profiles, meId, bewertungen, onSterne, onMerken, onNotiz, onKontaktiert, onEdit, onPhase, onMietStand, onInteressent }: {
+function ProjektKarte({ p, geaendert, gesuche, ereignisse, inserate, leser, hervorgehoben, profiles, meId, bewertungen, onSterne, onMerken, onNotiz, onKontaktiert, onEdit, onPhase, onMietStand, onInteressent, onBild }: {
   p: Neubauprojekt; geaendert: string | null; gesuche: Baugesuch[]; ereignisse: NeubauEreignis[]; inserate: ProjektInserat[]; leser: boolean; hervorgehoben: boolean;
   profiles: Profile[]; meId: string | null; bewertungen: NeubauBewertung[]; onSterne: (n: number) => void;
   onMerken: (gemerkt: boolean) => void; onNotiz: (text: string) => Promise<boolean>; onKontaktiert: () => void;
-  onEdit: () => void; onPhase: (ph: NeubauPhase) => void; onMietStand: (s: MietStand) => void; onInteressent: () => void;
+  onEdit: () => void; onPhase: (ph: NeubauPhase) => void; onMietStand: (s: MietStand) => void; onInteressent: () => void; onBild: (f: File) => Promise<void>;
 }) {
   const [offen, setOffen] = useState(false);
+  const [bildLaedt, setBildLaedt] = useState(false);
   const zimmer = spanne(p.zimmer_von, p.zimmer_bis, (n) => String(n));
   const flaeche = spanne(p.flaeche_von, p.flaeche_bis, (n) => String(n));
   const stufe = projektStufe(p);
@@ -355,6 +358,16 @@ function ProjektKarte({ p, geaendert, gesuche, ereignisse, inserate, leser, herv
   };
   return (
     <article id={'projekt-' + p.id} className={'card radar-projekt' + (hervorgehoben ? ' geteilt' : '')}>
+      <div className="radar-bild">
+        <ObjektBild o={projektBild(p, inserate)} label />
+        {!leser ? (
+          <label className="radar-bild-knopf">
+            {bildLaedt ? 'Lädt …' : p.bild_pfad ? 'Bild ersetzen' : 'Bild hochladen'}
+            <input type="file" className="sr-only" accept="image/jpeg,image/png,image/webp" disabled={bildLaedt} aria-label={'Bild für ' + p.name + ' hochladen'}
+              onChange={async (e) => { const f = e.target.files !== null ? e.target.files[0] : undefined; e.target.value = ''; if (f === undefined) { return; } setBildLaedt(true); await onBild(f); setBildLaedt(false); }} />
+          </label>
+        ) : null}
+      </div>
       <div className="radar-projekt-kopf">
         <div style={{ minWidth: 0 }}>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>
@@ -514,7 +527,7 @@ function RadarSeite({ bereich }: { bereich: 'projekte' | 'baugesuche' }) {
       supabase.from('baugesuche').select('*').order('publiziert_am', { ascending: false }).limit(3000),
       supabase.from('neubau_ereignisse').select('*').order('datum', { ascending: false }).limit(2000),
       supabase.from('radar_gemeinden').select('*').order('kanton').order('name'),
-      supabase.from('objekte').select('id, zimmer, flaeche_m2, preis_chf, markt_status, neubauprojekt_id').not('neubauprojekt_id', 'is', null).is('zusammengefuehrt_in', null).order('preis_chf'),
+      supabase.from('objekte').select('id, zimmer, flaeche_m2, preis_chf, markt_status, neubauprojekt_id, bild_pfad, bild_url').not('neubauprojekt_id', 'is', null).is('zusammengefuehrt_in', null).order('preis_chf'),
       supabase.from('neubau_bewertungen').select('*'),
       supabase.from('domain_funde').select('*').order('erstmals_gesehen', { ascending: false }).limit(300),
     ]);
@@ -671,6 +684,14 @@ function RadarSeite({ bereich }: { bereich: 'projekte' | 'baugesuche' }) {
     await supabase.from('neubau_ereignisse').insert({ neubauprojekt_id: p.id, typ: 'phase', alt: 'Miete ' + alt, neu: 'Miete ' + stand, user_id: me !== null ? me.id : null });
     laden_();
   }
+  async function bildSetzen(p: Neubauprojekt, f: File) {
+    const pfad = 'projekte/' + p.id + '/' + Date.now() + '_' + f.name.replace(/[^A-Za-z0-9._-]/g, '_');
+    const { error } = await supabase.storage.from('objektbilder').upload(pfad, f, { contentType: f.type });
+    if (error) { setMeldung('Bild nicht gespeichert: ' + error.message); return; }
+    const { error: e2 } = await supabase.from('neubauprojekte').update({ bild_pfad: pfad, bild_fehler: null }).eq('id', p.id);
+    if (e2) { setMeldung('Bild nicht gespeichert: ' + e2.message); return; }
+    setProjekte((xs) => xs.map((x) => (x.id === p.id ? { ...x, bild_pfad: pfad, bild_fehler: null } : x)));
+  }
   async function vorgemerkt(p: Neubauprojekt) {
     const { error } = await supabase.from('neubauprojekte').update({ interessent_seit: heuteIso(), phase: p.phase === 'geplant' ? 'vormerkung' : p.phase }).eq('id', p.id);
     if (error) { setMeldung(error.message); }
@@ -809,7 +830,7 @@ function RadarSeite({ bereich }: { bereich: 'projekte' | 'baugesuche' }) {
       bewertungen={bewertungen.filter((b) => b.neubauprojekt_id === p.id)} onSterne={(n) => sterneSetzen(p, n)}
       onMerken={(g) => merkenSetzen(p, g)} onNotiz={(t) => notizSetzen(p, t)} onKontaktiert={() => kontaktiert(p)}
       onEdit={() => setModal({ start: { ...p }, gesuchId: null })}
-      onPhase={(x) => phaseSetzen(p, x)} onMietStand={(x) => mietStandSetzen(p, x)} onInteressent={() => vorgemerkt(p)} />
+      onPhase={(x) => phaseSetzen(p, x)} onMietStand={(x) => mietStandSetzen(p, x)} onInteressent={() => vorgemerkt(p)} onBild={(f) => bildSetzen(p, f)} />
   );
 
   const angebotWahl = (

@@ -350,6 +350,9 @@ export interface Neubauprojekt {
   bauherr_projekte_url?: string | null;
   fruehwarnung_geprueft_am?: string | null;
   mail_entwurf_am?: string | null;
+  /** Projektbild im Bucket objektbilder, siehe Migration 20261231_projekt_bilder.sql */
+  bild_pfad?: string | null;
+  bild_fehler?: string | null;
 }
 /** Sterne und Merken pro Person auf einem Neubauprojekt (0 = keine Bewertung, gemerkt false = nicht gemerkt) */
 export interface NeubauBewertung { neubauprojekt_id: string; user_id: string; sterne: number; aktualisiert_am: string; gemerkt?: boolean; gemerkt_am?: string | null }

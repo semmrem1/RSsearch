@@ -23,7 +23,7 @@ function BildMitFallback({ o, className, label }: { o: BildObjekt; className?: s
   return (
     <div className={cls}>
       <img src={k.src} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setI(i + 1)} />
-      {label && k.art === 'luftbild' ? <span className="objbild-tag">Luftbild</span> : null}
+      {label && k.art !== 'foto' ? <span className="objbild-tag">{k.art === 'ortsbild' ? 'Luftbild Ort' : 'Luftbild'}</span> : null}
     </div>
   );
 }

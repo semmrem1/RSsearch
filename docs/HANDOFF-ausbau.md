@@ -164,3 +164,9 @@ Alle Verbesserungsvorschläge, die Budgetrechnung und der «Entscheid auf einen 
 - Übersicht, Karte und Pipeline zeigen Kauf und Miete mit Umschalter (`AngebotSchalter.tsx`, `useObjekte('alle')`)
 - Scheduled Task Neubau-Frühwarnung: Prompt Kauf und Miete seit 31.12. aktiv
 - Nur Kauf bleibt die Karte Finanzierung (Hypothek, Eigenkapital). Offen: iOS-App zeigt weiterhin die alten Phasen, der Lauf um 10:00 nutzt noch die alten Mietgrenzen
+
+## Stand 31.12.2026: Bilder auf den Projekten (Migrationen `20261231_projekt_bilder*.sql`, Edge Function `projekt-bild`)
+- Reihenfolge in `projektBild()`: eigenes Bild (`bild_pfad`), Bild eines verknüpften Inserats, Luftbild der Adresse, Luftbild des Orts. Auf der Karte hochladbar bzw. ersetzbar, auch im Karten-Popup sichtbar
+- `projekt-bild` nimmt og:image und grosse Bilder von `website`, dann `quelle_url`. Aussortiert: Logos und einfarbige Grafiken (Bytes pro Pixel), Stockfotos, Portale, zu kleine Bilder, Bilder nach "Weitere Projekte", allgemeine Bilder der Firmen-Startseite, dieselbe Datei bei einem anderen Projekt
+- Täglich 08:30 UTC (pg_cron `projekt-bilder`), nur Projekte ohne Bild, Wiederholung nach 7 Tagen, bei HTTP 429 nach einem Tag. Grund ohne Bild: `bild_fehler`
+- Falsches Bild: Adresse in `bild_verworfen` anhängen, `bild_pfad`, `bild_url` und `bild_geprueft_am` auf null setzen, dann `select public.projekt_bilder_sichern();`

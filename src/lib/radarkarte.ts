@@ -1,6 +1,7 @@
 import type { KartenPunkt } from '../components/Karte';
 import { versatz } from './geo';
 import { chf, dateShort } from './format';
+import { bildKandidaten, projektBild } from './bild';
 import { ANGEBOT_NAME, angebotArt, mietStand, projektStufe, STUFE_NAME } from './projektstufe';
 import type { Baugesuch, BaugesuchKategorie, NeubauBewertung, Neubauprojekt, Profile } from './types';
 
@@ -78,7 +79,9 @@ export function zuRadarPunkt(p: Neubauprojekt, gesuche: Baugesuch[], bewertungen
   ].filter(Boolean).join(' · ');
   const wer = gemerkt.map((b) => { const pr = profiles.find((x) => x.id === b.user_id); return pr ? pr.name.split(' ')[0] : ''; }).filter(Boolean).join(', ');
 
+  const bild = bildKandidaten(projektBild(p, [])).find((k) => k.art === 'foto');
   const html =
+    (bild !== undefined ? '<img class="pp-img" src="' + esc(bild.src) + '" referrerpolicy="no-referrer" alt="" onerror="this.remove()">' : '') +
     '<div class="pp-body">' +
     '<a class="pp-title" href="/projekte?projekt=' + p.id + '" data-nav="' + esc(nav) + '">' + esc(p.name) + '</a>' +
     '<div class="pp-facts">' + esc([p.gemeinde, p.adresse !== null && !p.name.includes(p.adresse) ? p.adresse : null].filter(Boolean).join(' · ')) + '</div>' +
