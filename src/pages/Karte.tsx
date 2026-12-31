@@ -3,7 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import Icon from '../components/Icon';
 import FilterBar from '../components/FilterBar';
 import { filtern, useObjektFilter } from '../lib/filter';
-import { useObjekte } from '../hooks/useObjekte';
+import { useObjekte, type AngebotWahl } from '../hooks/useObjekte';
+import AngebotSchalter from '../components/AngebotSchalter';
+import { projektStufe } from '../lib/projektstufe';
 import { dateTime } from '../lib/format';
 import { useApp } from '../state/AppContext';
 import Karte from '../components/KarteLazy';
@@ -19,18 +21,18 @@ function neubauGespeichert(): boolean {
   try { return localStorage.getItem(NEUBAU_ANZEIGEN) !== '0'; } catch { return true; }
 }
 
-/** Neubauprojekte im Verkauf mit eigenem Pin auf der Inserate-Karte (Wunsch Remo 27.11.2026) */
+/** Neubauprojekte in Verkauf oder Vermietung mit eigenem Pin auf der Inserate-Karte (Wunsch Remo 27.11.2026) */
 function useNeubauImVerkauf(): { projekte: Neubauprojekt[]; bewertungen: NeubauBewertung[] } {
   const [projekte, setProjekte] = useState<Neubauprojekt[]>([]);
   const [bewertungen, setBewertungen] = useState<NeubauBewertung[]>([]);
   useEffect(() => {
     let aktiv = true;
     Promise.all([
-      supabase.from('neubauprojekte').select('*').eq('phase', 'verkauf'),
+      supabase.from('neubauprojekte').select('*').in('phase', ['verkauf', 'miete']),
       supabase.from('neubau_bewertungen').select('*'),
     ]).then(([p, b]) => {
       if (!aktiv) { return; }
-      if (p.data) { setProjekte(p.data as Neubauprojekt[]); }
+      if (p.data) { setProjekte((p.data as Neubauprojekt[]).filter((x) => projektStufe(x) === 'vermarktung')); }
       if (b.data) { setBewertungen(b.data as NeubauBewertung[]); }
     }).catch(() => { /* offline: nur Inserate */ });
     return () => { aktiv = false; };
@@ -40,10 +42,12 @@ function useNeubauImVerkauf(): { projekte: Neubauprojekt[]; bewertungen: NeubauB
 
 export default function KartePage() {
   const { me, haushalt, profiles, budgetPosten } = useApp();
-  const { objekte, loading, geoOffen, offlineStand } = useObjekte();
+  const [angebot, setAngebot] = useState<AngebotWahl>('alle');
+  const { objekte, loading, geoOffen, offlineStand } = useObjekte(angebot);
   const [filter, setFilter] = useObjektFilter('karte');
   const nav = useNavigate();
-  const neubau = useNeubauImVerkauf();
+  const neubauAlle = useNeubauImVerkauf();
+  const neubau = { ...neubauAlle, projekte: neubauAlle.projekte.filter((p) => angebot === 'alle' || (p.phase === 'miete') === (angebot === 'miete')) };
   const [zeigeNeubau, setZeigeNeubau] = useState<boolean>(neubauGespeichert);
   const neubauUmschalten = (an: boolean) => {
     setZeigeNeubau(an);
@@ -68,18 +72,19 @@ export default function KartePage() {
       <div className="page-head">
         <div>
           <h1>Karte</h1>
-          <p className="sub">Marker zeigen den Preis in Mio. CHF, antippen für Bild und Direktlink</p>
+          <p className="sub">Marker zeigen den Kaufpreis in Mio. CHF oder die Miete pro Monat, antippen für Bild und Direktlink</p>
         </div>
+        <AngebotSchalter wert={angebot} onChange={setAngebot} />
       </div>
 
       <section className="card">
-        <FilterBar objekte={objekte} wert={filter} onChange={setFilter} treffer={sichtbar.length} />
+        <FilterBar objekte={objekte} wert={filter} onChange={setFilter} treffer={sichtbar.length} miete={angebot === 'miete'} />
         {loading || geoOffen > 0 ? <div className="small muted" style={{ padding: '0 22px 10px' }}>{loading ? 'Lade …' : geoOffen + ' Adressen werden auf der Karte verortet …'}</div> : null}
         {neubau.projekte.length > 0 ? (
           <div className="small" style={{ padding: '10px 22px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 14px' }}>
             <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
               <input type="checkbox" checked={zeigeNeubau} onChange={(e) => neubauUmschalten(e.target.checked)} />
-              <Icon name="haus" size={16} />Neubauprojekte im Verkauf ({neubauPunkte.length})
+              <Icon name="haus" size={16} />Neubauprojekte in Vermarktung ({neubauPunkte.length})
             </label>
             {neubauOhnePosition > 0 ? <span className="muted">{neubauOhnePosition} noch ohne Position, werden beim täglichen Abgleich verortet</span> : null}
           </div>
@@ -90,7 +95,7 @@ export default function KartePage() {
           <span><i style={{ background: phasenFarbe(2) }} />Im Prozess</span>
           <span><i style={{ background: phasenFarbe(9) }} />Ausgeschieden</span>
           <span><i style={{ background: FAVORIT_FARBE, border: '1px solid #15181C' }} />★ Favorit (von mindestens einer Person)</span>
-          {zeigeNeubau && neubauPunkte.length > 0 ? <span><i className="neubau" />Neubauprojekt im Verkauf (Preis ab, antippen für Website und Radar)</span> : null}
+          {zeigeNeubau && neubauPunkte.length > 0 ? <span><i className="neubau" />Neubauprojekt in Vermarktung (Preis oder Miete ab, antippen für Website und Projekt)</span> : null}
           <span><i className="ungenau" />Gestrichelt: genaue Adresse unbekannt ({nurOrt}), Marker steht ungefähr im Ort</span>
         </div>
       </section>

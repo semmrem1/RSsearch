@@ -115,3 +115,15 @@ export function stufeFarbe(s: Sicht['stufe']): string {
   if (s === 'nein') { return 'var(--warm)'; }
   return 'var(--ink-4)';
 }
+
+/** Miete: Bruttomiete pro Monat, Entscheid Remo 29.12.2026 (bis 3'500 gut, bis 4'000 an der Grenze) */
+export const MIETE_GUT = 3500;
+export const MIETE_MAX = 4000;
+
+/** Tragbarkeit einer Miete: Jahresmiete im Verhältnis zum Bruttoeinkommen, gleiche Obergrenze wie bei der Hypothek */
+export function mietTragbarkeit(miete: number | null, h: Haushalt): { quote: number | null; stufe: Sicht['stufe'] } {
+  if (miete === null || miete <= 0 || h.einkommen_jahr === null || Number(h.einkommen_jahr) <= 0) { return { quote: null, stufe: 'unbekannt' }; }
+  const quote = miete * 12 / Number(h.einkommen_jahr);
+  const max = Number(h.tragbarkeit_max) / 100;
+  return { quote, stufe: quote > max + 0.05 ? 'nein' : quote > max ? 'knapp' : 'ok' };
+}

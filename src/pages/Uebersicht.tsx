@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useApp } from '../state/AppContext';
-import { useObjekte } from '../hooks/useObjekte';
-import { dateTime } from '../lib/format';
+import { useObjekte, type AngebotWahl } from '../hooks/useObjekte';
+import AngebotSchalter from '../components/AngebotSchalter';
+import { dateTime, istMiete } from '../lib/format';
 import ObjektTable from '../components/ObjektTable';
 import ObjektBild from '../components/ObjektBild';
 import ObjektForm from '../components/ObjektForm';
@@ -18,7 +19,12 @@ interface FeedItem { key: string; when: string; kind: string; cls: string; title
 
 export default function Uebersicht() {
   const { profiles, me, haushalt, budgetPosten, leser } = useApp();
-  const { objekte, loading, reload, offlineStand } = useObjekte();
+  // Kennzahlen, Feed und nächste Schritte zeigen Kauf und Miete; die Tabelle braucht je eigene Spalten
+  const [angebot, setAngebot] = useState<AngebotWahl>('alle');
+  const [liste, setListe] = useState<AngebotWahl>('kauf');
+  const { objekte: alle, loading, reload, offlineStand } = useObjekte('alle');
+  const objekte = useMemo(() => (angebot === 'alle' ? alle : alle.filter((o) => istMiete(o) === (angebot === 'miete'))), [alle, angebot]);
+  const listenObjekte = useMemo(() => alle.filter((o) => istMiete(o) === (liste === 'miete')), [alle, liste]);
   const [snaps, setSnaps] = useState<Snapshot[]>([]);
   const [todos, setTodos] = useState<Aktivitaet[]>([]);
   const [filter, setFilter] = useObjektFilter('uebersicht');
@@ -42,16 +48,17 @@ export default function Uebersicht() {
   const sinceIso = since.toISOString();
   const aktiv = objekte.filter((o) => o.markt_status === 'aktiv');
   const neuHeute = objekte.filter((o) => isToday(o.erstmals_gesehen)).length;
-  const preisAenderungen = snaps.filter((s) => s.typ === 'preis' && s.datum >= sinceIso);
+  const snapsHier = angebot === 'alle' ? snaps : snaps.filter((s) => byId.has(s.objekt_id));
+  const preisAenderungen = snapsHier.filter((s) => s.typ === 'preis' && s.datum >= sinceIso);
   const imProzess = objekte.filter((o) => o.stufe_phase >= 2 && o.stufe_phase <= 5).length;
   const besichtigungen = objekte.filter((o) => o.stufe_code === 'besichtigung_geplant').length;
 
-  const feed: FeedItem[] = snaps
+  const feed: FeedItem[] = snapsHier
     .filter((s) => s.typ !== 'bestaetigt')
     .slice(0, 8)
     .map((s) => {
       const o = byId.get(s.objekt_id);
-      const name = o ? o.ort + (o.adresse ? ', ' + o.adresse : '') : 'Objekt';
+      const name = (o && istMiete(o) ? 'Miete: ' : '') + (o ? o.ort + (o.adresse ? ', ' + o.adresse : '') : 'Objekt');
       const facts = o ? [o.zimmer !== null ? o.zimmer + ' Zi' : null, o.flaeche_m2 !== null ? o.flaeche_m2 + ' m²' : null].filter((x) => x !== null).join(' · ') : '';
       let kind = 'Update'; let cls = 'neutral'; let detail = s.kommentar || '';
       if (s.typ === 'erfasst') { kind = 'Neu'; cls = 'accent'; detail = facts + (s.neu ? ' · CHF ' + chf(Number(s.neu)) : ''); }
@@ -70,7 +77,7 @@ export default function Uebersicht() {
       return { key: 'snap' + s.id, when: relative(s.datum) === 'heute' ? new Date(s.datum).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) : dateShort(s.datum), kind, cls, title: name, detail, objektId: s.objekt_id, objekt: o !== undefined ? o : null };
     });
 
-  const filtered = filtern(objekte, filter, { me: me !== null ? me.id : null, haushalt, profiles, posten: budgetPosten });
+  const filtered = filtern(listenObjekte, filter, { me: me !== null ? me.id : null, haushalt, profiles, posten: budgetPosten });
   const uneinige = objekte.filter((o) => o.stufe_phase !== 9 && uneinig(o));
 
   return (
@@ -79,13 +86,14 @@ export default function Uebersicht() {
       <div className="page-head">
         <div>
           <h1>Übersicht</h1>
-          <p className="sub">Kauf · ab 4.5 Zimmer · ab 120 m² · bis CHF 2.5 Mio · Zürichsee, Obersee, Uster, Pfäffikon ZH</p>
+          <p className="sub">Kauf bis CHF 2.5 Mio · Miete bis CHF 4'000 pro Monat · ab 4.5 Zimmer · Zürichsee, Obersee, Uster, Pfäffikon ZH</p>
         </div>
-        {!leser ? <button type="button" className="btn primary" onClick={() => setShowForm(true)}><Icon name="plus" size={18} />Inserat erfassen</button> : null}
+        <AngebotSchalter wert={angebot} onChange={(w) => { setAngebot(w); if (w !== 'alle') { setListe(w); } }} />
+        {!leser ? <button type="button" className="btn primary" onClick={() => setShowForm(true)}><Icon name="plus" size={18} />{liste === 'miete' ? 'Mietobjekt erfassen' : 'Inserat erfassen'}</button> : null}
       </div>
 
       <section className="kpis" aria-label="Kennzahlen">
-        <Link to="/inserate" className="kpi"><span className="kpi-titel"><Icon name="haus" size={18} />Aktive Inserate</span><span className="v tnum">{aktiv.length}</span><span className="muted small">von {objekte.length} im Suchgebiet</span></Link>
+        <Link to={angebot === 'miete' ? '/miete' : '/inserate'} className="kpi"><span className="kpi-titel"><Icon name="haus" size={18} />Aktive Inserate</span><span className="v tnum">{aktiv.length}</span><span className="muted small">von {objekte.length} im Suchgebiet</span></Link>
         <div className="kpi accent"><span className="kpi-titel"><Icon name="neu" size={18} />Neu heute</span><span className="v tnum">{neuHeute}</span><span className="muted small">{feed.filter((f) => f.kind === 'Neu').length} im Feed</span></div>
         <div className="kpi"><span className="kpi-titel"><Icon name="preis" size={18} />Preisänderungen</span><span className="v tnum">{preisAenderungen.length}</span><span className="muted small">{preisAenderungen.filter((s) => Number(s.neu) < Number(s.alt)).length} gesenkt, letzte 7 Tage</span></div>
         <Link to="/pipeline" className="kpi"><span className="kpi-titel"><Icon name="pipeline" size={18} />Im Prozess</span><span className="v tnum">{imProzess}</span><span className="muted small">{besichtigungen} Besichtigung{besichtigungen === 1 ? '' : 'en'} geplant</span></Link>
@@ -95,7 +103,7 @@ export default function Uebersicht() {
         <section className="card pad main" aria-labelledby="feed-h">
           <div className="card-head" style={{ paddingBottom: 8 }}>
             <h2 id="feed-h">Neu &amp; geändert</h2>
-            <Link to="/inserate" className="small">Alle Inserate</Link>
+            <Link to={angebot === 'miete' ? '/miete' : '/inserate'} className="small">Alle Inserate</Link>
           </div>
           <div className="rows feed-gitter">
             {feed.length === 0 ? <div className="empty">Noch keine Ereignisse.</div> : null}
@@ -154,14 +162,15 @@ export default function Uebersicht() {
 
       <section className="card liste-voll" aria-labelledby="list-h">
         <div className="card-head list-head">
-          <h2 id="list-h">Alle Inserate</h2>
+          <h2 id="list-h">{liste === 'miete' ? 'Alle Mietobjekte' : 'Alle Kaufobjekte'}</h2>
+          <AngebotSchalter ohneAlle wert={liste} onChange={setListe} />
           <span className="small muted">Spaltentitel antippen zum Sortieren</span>
         </div>
-        <FilterBar objekte={objekte} wert={filter} onChange={setFilter} treffer={filtered.length} />
-        {loading ? <Laden /> : <ObjektTable rows={filtered} onBewertet={reload} />}
+        <FilterBar objekte={listenObjekte} wert={filter} onChange={setFilter} treffer={filtered.length} miete={liste === 'miete'} />
+        {loading ? <Laden /> : <ObjektTable key={liste} rows={filtered} onBewertet={reload} miete={liste === 'miete'} />}
       </section>
 
-      {showForm ? <ObjektForm onClose={() => setShowForm(false)} onSaved={(id) => { setShowForm(false); reload(); nav('/inserate/' + id); }} /> : null}
+      {showForm ? <ObjektForm angebot={liste === 'miete' ? 'miete' : 'kauf'} onClose={() => setShowForm(false)} onSaved={(id) => { setShowForm(false); reload(); nav('/inserate/' + id); }} /> : null}
     </>
   );
 }

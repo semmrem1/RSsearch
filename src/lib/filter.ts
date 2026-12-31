@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { BudgetPosten, Haushalt, ObjektUebersicht, Profile } from './types';
-import { eigenkapital, tragbarkeit } from './finanz';
+import { eigenkapital, mietTragbarkeit, tragbarkeit } from './finanz';
+import { istMiete } from './format';
 import { ampel, uneinig, type AmpelStufe } from './ampel';
 
 export interface ObjektFilter {
@@ -65,7 +66,7 @@ export function filtern(objekte: ObjektUebersicht[], f: ObjektFilter, ctx?: Filt
       if (o.score_auto === null || o.score_auto === undefined || Number(o.score_auto) < f.scoreMin) { return false; }
     }
     if (f.nurTragbar && ctx !== undefined) {
-      const t = tragbarkeit(o.preis_chf, ctx.haushalt, null, eigenkapital(ctx.haushalt, ctx.profiles || []).total);
+      const t = istMiete(o) ? mietTragbarkeit(o.preis_chf, ctx.haushalt) : tragbarkeit(o.preis_chf, ctx.haushalt, null, eigenkapital(ctx.haushalt, ctx.profiles || []).total);
       if (t === null || t.stufe === 'nein') { return false; }
     }
     if (f.nurUneinig && !uneinig(o)) { return false; }

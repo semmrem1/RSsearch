@@ -40,7 +40,8 @@ export default function App() {
           <Route path="/miete" element={<Inserate key="miete" angebot="miete" />} />
           <Route path="/inserate/:id" element={<Detail />} />
           <Route path="/karte" element={<KartePage />} />
-          <Route path="/radar" element={<Radar />} />
+          <Route path="/projekte" element={<Radar bereich="projekte" />} />
+          <Route path="/radar" element={<Radar bereich="baugesuche" />} />
           <Route path="/steuern" element={<Steuern />} />
           <Route path="/bauland" element={<Bauland />} />
           <Route path="/parzellen" element={<Parzellen />} />

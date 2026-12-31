@@ -908,3 +908,25 @@ html[data-thema="dunkel"] .leaflet-control-layers-toggle { filter: invert(0.85);
 }
 
 @media (prefers-reduced-transparency: reduce) { :root { --glas: var(--card); --glas-filter: none; } }
+
+/* Projekte: Stufen Baugesuch, Angekündigt, Preise bekannt, In Vermarktung */
+.stufen-wahl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--schatten-1); }
+.stufen-wahl button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 14px 18px 16px; border: none; background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: background-color var(--kurz); }
+.stufen-wahl button:hover { background: var(--col-bg); }
+.stufen-wahl button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.stufen-wahl button[aria-pressed="true"] { background: var(--accent-soft); box-shadow: inset 0 -3px 0 var(--accent); }
+.stufen-wahl .v { font-size: 28px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.2; }
+.stufen-name { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.stufen-nr { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--neutral-soft); color: var(--ink-2); font-size: 12px; font-weight: 600; }
+.stufen-wahl button[aria-pressed="true"] .stufen-nr { background: var(--accent); color: var(--auf-accent); }
+.stufen-leiste { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.stufen-leiste li { padding-top: 6px; border-top: 4px solid var(--neutral-soft); font-size: 12px; line-height: 1.3; color: var(--ink-4); }
+.stufen-leiste li.war { border-top-color: var(--accent-bar); }
+.stufen-leiste li.jetzt { border-top-color: var(--accent); color: var(--ink); font-weight: 600; }
+.radar-notiz { margin: 0; color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.radar-notiz.kurz { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+@media (max-width: 720px) {
+  .stufen-wahl { grid-template-columns: 1fr 1fr; border-radius: 14px; }
+  .stufen-wahl button { padding: 12px 14px; }
+  .stufen-wahl .v { font-size: 24px; }
+}

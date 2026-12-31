@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, NavLink, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, NavLink, useSearchParams } from 'react-router-dom';
 import Karte from '../components/KarteLazy';
 import type { KartenPunkt } from '../components/Karte';
-import { GWR_TEXT, istMehrfamilien, kontaktSinnvoll, schonKontaktiert, zuRadarPunkt } from '../lib/radarkarte';
+import { GWR_TEXT, kontaktSinnvoll, schonKontaktiert, zuRadarPunkt } from '../lib/radarkarte';
+import { AKTIVE_STUFEN, ANGEBOT_NAME, angebotArt, BAU_STAENDE, bauStand, bauStandText, mietbauRelevant, MIET_STAENDE, mietStand, notizMitStand, notizText, passtAngebot, projektStufe, STUFE_NAME, STUFEN } from '../lib/projektstufe';
+import type { BauStand, MietStand, ProjektStufe } from '../lib/projektstufe';
 import { supabase } from '../lib/supabase';
 import Laden from '../components/Laden';
 import { useApp } from '../state/AppContext';
@@ -17,13 +19,15 @@ type Tab = 'projekte' | 'karte' | 'baugesuche' | 'domains' | 'gemeinden';
 const MONATE = ['Jan.', 'Feb.', 'März', 'April', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'];
 const monatJahr = (iso: string) => { const d = new Date(iso + 'T00:00:00'); return MONATE[d.getMonth()] + ' ' + d.getFullYear(); };
 type ProjektFilter = 'alle' | 'gemerkt' | 'kontakt';
-type KartenPhase = 'aktiv' | 'geplant' | 'vermarktung';
+type AngebotFilter = '' | 'kauf' | 'miete';
 type EinFilter = 'relevant' | 'fokus' | 'pruefen' | 'ausgeblendet';
 type StatusFilter = 'offen' | 'beobachten' | 'alle';
 
 // ---------- Sortierung und Zeitfilter (Projekte und Baugesuche) ----------
 type ProjektSort = 'empfohlen' | 'erfasst_neu' | 'erfasst_alt' | 'geaendert_neu' | 'geaendert_alt' | 'ort' | 'score';
 type Gruppierung = 'phase' | 'ort' | 'keine';
+/** So viele reine Baugesuche zeigt die ungefilterte Liste, der Rest folgt auf Klick */
+const BAUGESUCHE_KURZ = 6;
 type GesuchSort = 'empfohlen' | 'publiziert_neu' | 'publiziert_alt' | 'erfasst_neu' | 'geaendert_neu' | 'ort';
 type Zeitraum = '' | '1' | '7' | '30' | '90' | '365';
 const PROJEKT_SORT: { code: ProjektSort; name: string }[] = [
@@ -71,30 +75,31 @@ function lokal<T extends string>(key: string, erlaubt: readonly T[], standard: T
 }
 
 const BUDGET = 2500000;
+/** Bruttomiete pro Monat, Entscheid Remo 29.12.2026 */
+const BUDGET_MIETE = 4000;
 
 interface ProjektInserat { id: string; zimmer: number | null; flaeche_m2: number | null; preis_chf: number | null; markt_status: string; neubauprojekt_id: string }
 
 const PHASEN: { code: NeubauPhase; name: string; hinweis: string }[] = [
   { code: 'verkauf', name: 'Im Verkauf', hinweis: 'Preise publiziert, Reservation möglich' },
   { code: 'vormerkung', name: 'Vormerkung', hinweis: 'Interessentenliste offen, noch keine Preise' },
-  { code: 'geplant', name: 'Geplant', hinweis: 'Baugesuch oder Gestaltungsplan, Vermarktung noch offen' },
+  { code: 'geplant', name: 'Geplant oder angekündigt', hinweis: 'Vermarktung noch nicht gestartet' },
   { code: 'ausverkauft', name: 'Ausverkauft', hinweis: '' },
-  { code: 'miete', name: 'Nur Miete', hinweis: '' },
+  { code: 'miete', name: 'Miete', hinweis: '' },
   { code: 'uninteressant', name: 'Uninteressant', hinweis: '' },
 ];
-const AKTIVE_PHASEN: NeubauPhase[] = ['verkauf', 'vormerkung', 'geplant'];
+const istAktiv = (p: Neubauprojekt): boolean => AKTIVE_STUFEN.includes(projektStufe(p));
 
-function phaseChip(p: NeubauPhase): string {
-  if (p === 'verkauf') { return 'chip green'; }
-  if (p === 'vormerkung') { return 'chip accent'; }
-  if (p === 'geplant') { return 'chip outline'; }
-  return 'chip neutral';
+function stufeChip(st: ProjektStufe): string {
+  if (st === 'vermarktung') { return 'chip green'; }
+  if (st === 'preise' || st === 'angekuendigt') { return 'chip accent'; }
+  return st === 'baugesuch' ? 'chip outline' : 'chip neutral';
 }
 // ---------- Einstufung der Baugesuche ----------
 const EINSTUFUNG: Record<BaugesuchEinstufung, { name: string; chip: string; hinweis: string }> = {
-  fokus: { name: 'Fokus', chip: 'chip green', hinweis: 'Neubau mit Wohnraum, Verkauf sehr wahrscheinlich' },
-  pruefen: { name: 'Prüfen', chip: 'chip accent', hinweis: 'Neubau mit Wohnraum, Verkauf möglich aber unklar' },
-  irrelevant: { name: 'Ausgeblendet', chip: 'chip neutral', hinweis: 'Umbau, Nebenbau, Eigenbedarf, Miete oder kein Wohnbau' },
+  fokus: { name: 'Fokus', chip: 'chip green', hinweis: 'Neubau mit Wohnraum, Verkauf oder Vermietung sehr wahrscheinlich' },
+  pruefen: { name: 'Prüfen', chip: 'chip accent', hinweis: 'Neubau mit Wohnraum, Vermarktung noch unklar' },
+  irrelevant: { name: 'Ausgeblendet', chip: 'chip neutral', hinweis: 'Umbau, Nebenbau, Eigenbedarf, Alters- und Notwohnungen oder kein Wohnbau' },
 };
 const KATEGORIE: Record<BaugesuchKategorie, string> = {
   mfh: 'Mehrfamilienhaus', reihen: 'Reihen-/Doppelhäuser', mehrere_efh: 'Mehrere EFH/ZFH', efh: 'Einfamilienhaus', ueberbauung: 'Überbauung',
@@ -105,7 +110,11 @@ const BAUHERR: Record<BauherrTyp, string> = {
   gemeinnuetzig: 'Genossenschaft/Stiftung/PK', firma: 'Andere Firma', unbekannt: 'Bauherr unbekannt',
 };
 const VERMARKTUNG: Record<BaugesuchVermarktung, string> = { verkauf: 'Verkauf wahrscheinlich', offen: 'Vermarktung offen', miete: 'Miete', eigenbedarf: 'Eigenbedarf' };
-function einstufungVon(b: Baugesuch): BaugesuchEinstufung { return b.einstufung !== null ? b.einstufung : b.relevanz === 'hoch' ? 'pruefen' : 'irrelevant'; }
+function einstufungVon(b: Baugesuch): BaugesuchEinstufung {
+  // Mietwohnungsbau zählt gleich wie Verkauf (Entscheid Remo 29.12.2026), ausser ihr habt ihn selbst ausgeblendet
+  if (b.einstufung === 'irrelevant' && b.klassifiziert_von !== 'manuell' && mietbauRelevant(b)) { return 'fokus'; }
+  return b.einstufung !== null ? b.einstufung : b.relevanz === 'hoch' ? 'pruefen' : 'irrelevant';
+}
 function istRelevant(b: Baugesuch): boolean { return einstufungVon(b) !== 'irrelevant' && b.status !== 'irrelevant'; }
 function spanne(a: number | null, b: number | null, fmt: (n: number) => string): string {
   if (a === null && b === null) { return ''; }
@@ -135,7 +144,7 @@ function ProjektModal({ start, gemeinden, onClose, onSaved }: { start: Partial<N
       name: p.name.trim(), gemeinde: leer(p.gemeinde), kanton: leer(p.kanton) || (g ? g.kanton : null), adresse: leer(p.adresse), typ: leer(p.typ),
       einheiten: leer(p.einheiten), zimmer_von: leer(p.zimmer_von), zimmer_bis: leer(p.zimmer_bis), flaeche_von: leer(p.flaeche_von), flaeche_bis: leer(p.flaeche_bis),
       preis_ab: leer(p.preis_ab), preis_bis: leer(p.preis_bis), bezug: leer(p.bezug), bauherr: leer(p.bauherr), vermarkter: leer(p.vermarkter), kontakt: leer(p.kontakt),
-      website: leer(p.website), interessent_seit: leer(p.interessent_seit), notiz: leer(p.notiz),
+      website: leer(p.website), interessent_seit: leer(p.interessent_seit), notiz: p.phase === 'miete' && !/^\[MIETE:/.test(p.notiz || '') ? notizMitStand(p.notiz || null, 'geplant') : leer(p.notiz),
     };
     let id = p.id || null;
     if (id === null) {
@@ -178,8 +187,8 @@ function ProjektModal({ start, gemeinden, onClose, onSaved }: { start: Partial<N
           <div className="field"><label htmlFor="np-zb">Zimmer bis</label><input id="np-zb" className="input" inputMode="decimal" value={txt('zimmer_bis')} onChange={(e) => set('zimmer_bis', zahl(e.target.value))} /></div>
           <div className="field"><label htmlFor="np-fv">Fläche von (m²)</label><input id="np-fv" className="input" inputMode="numeric" value={txt('flaeche_von')} onChange={(e) => set('flaeche_von', zahl(e.target.value))} /></div>
           <div className="field"><label htmlFor="np-fb">Fläche bis (m²)</label><input id="np-fb" className="input" inputMode="numeric" value={txt('flaeche_bis')} onChange={(e) => set('flaeche_bis', zahl(e.target.value))} /></div>
-          <div className="field"><label htmlFor="np-pa">Preis ab (CHF)</label><input id="np-pa" className="input" inputMode="numeric" value={txt('preis_ab')} onChange={(e) => set('preis_ab', zahl(e.target.value))} /></div>
-          <div className="field"><label htmlFor="np-pb">Preis bis (CHF)</label><input id="np-pb" className="input" inputMode="numeric" value={txt('preis_bis')} onChange={(e) => set('preis_bis', zahl(e.target.value))} /></div>
+          <div className="field"><label htmlFor="np-pa">{p.phase === 'miete' ? 'Bruttomiete ab (CHF pro Monat)' : 'Preis ab (CHF)'}</label><input id="np-pa" className="input" inputMode="numeric" value={txt('preis_ab')} onChange={(e) => set('preis_ab', zahl(e.target.value))} /></div>
+          <div className="field"><label htmlFor="np-pb">{p.phase === 'miete' ? 'Bruttomiete bis (CHF pro Monat)' : 'Preis bis (CHF)'}</label><input id="np-pb" className="input" inputMode="numeric" value={txt('preis_bis')} onChange={(e) => set('preis_bis', zahl(e.target.value))} /></div>
           <div className="field"><label htmlFor="np-bez">Bezug</label><input id="np-bez" className="input" value={txt('bezug')} onChange={(e) => set('bezug', e.target.value)} placeholder="z.B. Sommer 2028" /></div>
           <div className="field"><label htmlFor="np-bh">Bauherr</label><input id="np-bh" className="input" value={txt('bauherr')} onChange={(e) => set('bauherr', e.target.value)} /></div>
           <div className="field"><label htmlFor="np-vm">Vermarkter</label><input id="np-vm" className="input" value={txt('vermarkter')} onChange={(e) => set('vermarkter', e.target.value)} /></div>
@@ -200,6 +209,8 @@ function ProjektModal({ start, gemeinden, onClose, onSaved }: { start: Partial<N
 
 const CLAUDE_FUSS = 'Einschätzung von Claude nach euren Kriterien: Budget bis CHF 2.5 Mio. (25), Zimmer mit 5.5 Zi ideal (12), Fläche ab 115 m² (13), Typ mit Haus leicht bevorzugt (10), Lage der Gemeinde (20), Phase (20). Wird bei jeder Änderung am Projekt neu gerechnet.';
 
+const CLAUDE_FUSS_MIETE = 'Einschätzung von Claude nach euren Kriterien für Miete: Bruttomiete bis CHF 4\'000 (25), Zimmer mit 5.5 Zi ideal (12), Fläche ab 110 m² (13), Typ mit Haus leicht bevorzugt (10), Lage der Gemeinde (20), Stand der Vermietung (20). Wird bei jeder Änderung am Projekt neu gerechnet.';
+
 // ---------- Bewertung auf der Karte: Claude-Score und Sterne pro Person ----------
 function ProjektBewertung({ p, profiles, meId, leser, bewertungen, onSterne }: {
   p: Neubauprojekt; profiles: Profile[]; meId: string | null; leser: boolean; bewertungen: NeubauBewertung[]; onSterne: (n: number) => void;
@@ -210,7 +221,7 @@ function ProjektBewertung({ p, profiles, meId, leser, bewertungen, onSterne }: {
     <div className="radar-bewertung">
       <div className="radar-bewertung-feld">
         <span className="xs muted">Passt zu uns</span>
-        <ScoreBadge score={score} detail={detail} titel="Claude" fuss={CLAUDE_FUSS} className="score-trigger" />
+        <ScoreBadge score={score} detail={detail} titel="Claude" fuss={p.phase === 'miete' ? CLAUDE_FUSS_MIETE : CLAUDE_FUSS} className="score-trigger" />
       </div>
       {profiles.map((pr) => {
         const b = bewertungen.find((x) => x.user_id === pr.id);
@@ -298,40 +309,67 @@ function KontaktHinweis({ p, gesuche, leser, onKontaktiert }: { p: Neubauprojekt
   );
 }
 
+// ---------- Stufen: Baugesuch, Angekündigt, Preise bekannt, In Vermarktung ----------
+function StufenLeiste({ stufe }: { stufe: ProjektStufe }) {
+  const nr = STUFEN.findIndex((x) => x.code === stufe);
+  return (
+    <ol className="stufen-leiste" aria-label={'Stufe ' + (nr + 1) + ' von ' + STUFEN.length + ': ' + STUFE_NAME[stufe]}>
+      {STUFEN.map((x, i) => <li key={x.code} className={i < nr ? 'war' : i === nr ? 'jetzt' : ''} aria-current={i === nr ? 'step' : undefined}>{x.code === 'vermarktung' ? 'Vermarktung' : x.code === 'preise' ? 'Preise' : x.name}</li>)}
+    </ol>
+  );
+}
+
+/** Lange Notizen des täglichen Laufs auf vier Zeilen kürzen */
+function ProjektNotiz({ text }: { text: string }) {
+  const [ganz, setGanz] = useState(false);
+  const lang = text.length > 260;
+  return (
+    <div>
+      <p className={'small radar-notiz' + (lang && !ganz ? ' kurz' : '')}>{text}</p>
+      {lang ? <button type="button" className="linkbtn small" onClick={() => setGanz(!ganz)} aria-expanded={ganz}>{ganz ? 'Weniger anzeigen' : 'Ganze Notiz'}</button> : null}
+    </div>
+  );
+}
+
 // ---------- Projektkarte ----------
-function ProjektKarte({ p, geaendert, gesuche, ereignisse, inserate, leser, hervorgehoben, profiles, meId, bewertungen, ueberwacht, onSterne, onMerken, onNotiz, onKontaktiert, onEdit, onPhase, onInteressent }: {
+function ProjektKarte({ p, geaendert, gesuche, ereignisse, inserate, leser, hervorgehoben, profiles, meId, bewertungen, onSterne, onMerken, onNotiz, onKontaktiert, onEdit, onPhase, onMietStand, onInteressent }: {
   p: Neubauprojekt; geaendert: string | null; gesuche: Baugesuch[]; ereignisse: NeubauEreignis[]; inserate: ProjektInserat[]; leser: boolean; hervorgehoben: boolean;
-  profiles: Profile[]; meId: string | null; bewertungen: NeubauBewertung[]; ueberwacht: boolean; onSterne: (n: number) => void;
+  profiles: Profile[]; meId: string | null; bewertungen: NeubauBewertung[]; onSterne: (n: number) => void;
   onMerken: (gemerkt: boolean) => void; onNotiz: (text: string) => Promise<boolean>; onKontaktiert: () => void;
-  onEdit: () => void; onPhase: (ph: NeubauPhase) => void; onInteressent: () => void;
+  onEdit: () => void; onPhase: (ph: NeubauPhase) => void; onMietStand: (s: MietStand) => void; onInteressent: () => void;
 }) {
   const [offen, setOffen] = useState(false);
   const zimmer = spanne(p.zimmer_von, p.zimmer_bis, (n) => String(n));
   const flaeche = spanne(p.flaeche_von, p.flaeche_bis, (n) => String(n));
-  const preis = p.preis_ab !== null ? (p.preis_bis !== null && p.preis_bis !== p.preis_ab ? chf(p.preis_ab, true) + ' – ' + chf(p.preis_bis) : 'ab ' + chf(p.preis_ab, true)) : null;
-  const imBudget = p.preis_ab !== null && p.preis_ab <= BUDGET;
+  const stufe = projektStufe(p);
+  const art = angebotArt(p, gesuche);
+  const bau = bauStand(p, gesuche, heuteIso());
+  const proMonat = p.phase === 'miete' ? ' pro Monat' : '';
+  const preis = p.preis_ab !== null ? (p.preis_bis !== null && p.preis_bis !== p.preis_ab ? chf(p.preis_ab, true) + ' – ' + chf(p.preis_bis) : 'ab ' + chf(p.preis_ab, true)) + proMonat : null;
+  const imBudget = p.preis_ab !== null && p.preis_ab <= (p.phase === 'miete' ? BUDGET_MIETE : BUDGET);
+  const notiz = notizText(p);
   const teilenInhalt = {
     titel: 'Neubauprojekt ' + p.name,
     text: [p.gemeinde, p.typ, preis, p.bezug ? 'Bezug ' + p.bezug : null].filter(Boolean).join(' · '),
-    pfad: '/radar?projekt=' + p.id,
+    pfad: '/projekte?projekt=' + p.id,
   };
   return (
     <article id={'projekt-' + p.id} className={'card radar-projekt' + (hervorgehoben ? ' geteilt' : '')}>
       <div className="radar-projekt-kopf">
         <div style={{ minWidth: 0 }}>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>
-            <span className={phaseChip(p.phase)}>{(PHASEN.find((x) => x.code === p.phase) || PHASEN[0]).name}</span>
+            <span className={stufeChip(stufe)}>{stufe === 'abgeschlossen' ? (p.phase === 'miete' ? 'Vermietet' : 'Ausverkauft') : STUFE_NAME[stufe]}</span>
+            <span className={art === 'offen' ? 'chip outline' : 'chip neutral'}>{ANGEBOT_NAME[art]}</span>
+            {stufe === 'vermarktung' && p.preis_ab === null ? <span className="chip outline" title="Verkauf oder Vermietung läuft, uns fehlen aber noch die Preise">Preise fehlen</span> : null}
+            {bau !== null ? (
+              <span className="chip outline" title={'Gebäuderegister (GWR): ' + (p.gwr_status !== undefined && p.gwr_status !== null ? (GWR_TEXT[p.gwr_status] || p.gwr_status) : 'noch nicht erfasst') + (p.gwr_geprueft_am ? ', geprüft ' + dateShort(p.gwr_geprueft_am) : '') + (p.gwr_status_seit ? ', Status seit ' + dateShort(p.gwr_status_seit) : '')}>{bauStandText(bau, gesuche)}</span>
+            ) : null}
             {p.interessent_seit ? <span className="chip green" title="Wir stehen auf der Interessentenliste">Vorgemerkt seit {dateShort(p.interessent_seit)}</span> : null}
             {p.preis_ab !== null ? <span className={imBudget ? 'chip green' : 'chip warm'}>{imBudget ? 'im Budget' : 'über Budget'}</span> : null}
             {kontaktSinnvoll(p) && !schonKontaktiert(p) ? <span className="chip warm" title={p.kontakt_grund || undefined}>Kontakt sinnvoll</span> : null}
-            {p.phase === 'geplant' && (p.vermarktung_prognose || p.pruefrhythmus) ? (
+            {stufe === 'baugesuch' && (p.vermarktung_prognose || p.pruefrhythmus) ? (
               <span className={p.pruefrhythmus === 'taeglich' ? 'chip accent' : 'chip outline'} title={'Neubau-Frühwarnung: erwarteter Vermarktungsstart = Baugesuch + 2 Monate' + (p.fruehwarnung_geprueft_am ? ', zuletzt geprüft ' + dateShort(p.fruehwarnung_geprueft_am) : '')}>
                 {p.vermarktung_prognose ? (p.vermarktung_prognose <= new Date().toISOString().slice(0, 10) ? 'Vermarktung fällig seit ' : 'Vermarktung ab ca. ') + monatJahr(p.vermarktung_prognose) : 'Frühwarnung'}{p.pruefrhythmus === 'taeglich' ? ' · täglich geprüft' : p.pruefrhythmus === 'woechentlich' ? ' · wöchentlich' : ''}
-              </span>
-            ) : null}
-            {ueberwacht ? (
-              <span className="chip outline" title={'Gebäude- und Wohnungsregister' + (p.gwr_geprueft_am ? ', geprüft ' + dateShort(p.gwr_geprueft_am) : ', noch nicht geprüft') + (p.gwr_status_seit ? ', Status seit ' + dateShort(p.gwr_status_seit) : '')}>
-                GWR: {p.gwr_status !== undefined && p.gwr_status !== null ? (GWR_TEXT[p.gwr_status] || p.gwr_status) : p.gwr_geprueft_am ? 'noch nicht erfasst' : 'offen'}
               </span>
             ) : null}
           </div>
@@ -343,6 +381,7 @@ function ProjektKarte({ p, geaendert, gesuche, ereignisse, inserate, leser, herv
           <TeilenButton className="btn sm" nurIcon inhalt={teilenInhalt} />
         </div>
       </div>
+      {AKTIVE_STUFEN.includes(stufe) ? <StufenLeiste stufe={stufe} /> : null}
       <ProjektBewertung p={p} profiles={profiles} meId={meId} leser={leser} bewertungen={bewertungen} onSterne={onSterne} />
       <MerkenNotiz p={p} profiles={profiles} meId={meId} leser={leser} bewertungen={bewertungen} onMerken={onMerken} onNotiz={onNotiz} />
       <KontaktHinweis p={p} gesuche={gesuche} leser={leser} onKontaktiert={onKontaktiert} />
@@ -350,7 +389,7 @@ function ProjektKarte({ p, geaendert, gesuche, ereignisse, inserate, leser, herv
         {p.typ ? <div><dt>Typ</dt><dd>{p.typ}{p.einheiten !== null ? ', ' + p.einheiten + ' Einheiten' : ''}</dd></div> : null}
         {zimmer !== '' ? <div><dt>Zimmer</dt><dd className="tnum">{zimmer}</dd></div> : null}
         {flaeche !== '' ? <div><dt>Fläche</dt><dd className="tnum">{flaeche} m²</dd></div> : null}
-        {preis !== null ? <div><dt>Preis</dt><dd className="tnum">{preis}</dd></div> : null}
+        {preis !== null ? <div><dt>{p.phase === 'miete' ? 'Miete' : 'Preis'}</dt><dd className="tnum">{preis}</dd></div> : null}
         {p.bezug ? <div><dt>Bezug</dt><dd>{p.bezug}</dd></div> : null}
         {p.vermarkter ? <div><dt>Vermarkter</dt><dd>{p.vermarkter}</dd></div> : null}
         {p.kontakt ? <div><dt>Kontakt</dt><dd>{p.kontakt}</dd></div> : null}
@@ -358,7 +397,7 @@ function ProjektKarte({ p, geaendert, gesuche, ereignisse, inserate, leser, herv
         {p.bauherr_projekte_url ? <div><dt>Projektseite</dt><dd><a href={p.bauherr_projekte_url} target="_blank" rel="noreferrer">{p.bauherr_projekte_url.replace(/^https?:\/\/(www\.)?/, '').slice(0, 48)}</a></dd></div> : null}
         {p.mail_entwurf_am ? <div><dt>Mail-Entwurf</dt><dd>in Gmail seit {dateShort(p.mail_entwurf_am)}</dd></div> : null}
       </dl>
-      {p.notiz ? <p className="small" style={{ color: 'var(--ink-2)', whiteSpace: 'pre-wrap' }}>{p.notiz}</p> : null}
+      {notiz !== '' ? <ProjektNotiz text={notiz} /> : null}
       {inserate.length > 0 ? (
         <div className="radar-inserate">
           <span className="xs muted">Passende Einheiten in der App</span>
@@ -380,6 +419,11 @@ function ProjektKarte({ p, geaendert, gesuche, ereignisse, inserate, leser, herv
             <select className="select radar-phase" aria-label="Phase ändern" value={p.phase} onChange={(e) => onPhase(e.target.value as NeubauPhase)}>
               {PHASEN.map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}
             </select>
+            {p.phase === 'miete' ? (
+              <select className="select radar-phase" aria-label="Stand der Vermietung ändern" value={mietStand(p)} onChange={(e) => onMietStand(e.target.value as MietStand)}>
+                {MIET_STAENDE.map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}
+              </select>
+            ) : null}
             <button type="button" className="btn sm" onClick={onEdit}>Bearbeiten</button>
           </div>
         ) : null}
@@ -400,17 +444,22 @@ function ProjektKarte({ p, geaendert, gesuche, ereignisse, inserate, leser, herv
 }
 
 // ---------- Seite ----------
-export default function Radar() {
+/** Alte Links ins Radar (/radar?projekt=…, /radar?filter=kontakt aus Push und geteilten Links) führen zu den Projekten */
+export default function Radar({ bereich }: { bereich: 'projekte' | 'baugesuche' }) {
+  const [params] = useSearchParams();
+  if (bereich === 'baugesuche' && (params.get('projekt') !== null || params.get('filter') === 'kontakt')) { return <Navigate to={'/projekte?' + params.toString()} replace />; }
+  return <RadarSeite key={bereich} bereich={bereich} />;
+}
+
+function RadarSeite({ bereich }: { bereich: 'projekte' | 'baugesuche' }) {
   const { leser, profiles, me } = useApp();
   const [params, setParams] = useSearchParams();
   // Geteilte Links: /radar?projekt=<id> oder /radar?gesuch=<id>
   const geteiltProjekt = params.get('projekt');
   const geteiltGesuch = params.get('gesuch');
   const [tab, setTab] = useState<Tab>(() => {
-    if (geteiltProjekt !== null) { return 'projekte'; }
-    if (geteiltGesuch !== null) { return 'baugesuche'; }
-    if (params.get('filter') === 'kontakt') { return 'projekte'; }
-    try { const t = localStorage.getItem('radar-tab'); return t === 'baugesuche' || t === 'gemeinden' || t === 'karte' || t === 'domains' ? t : 'projekte'; } catch { return 'projekte'; }
+    if (bereich === 'projekte') { return geteiltProjekt === null && params.get('filter') === null ? lokal('projekte-tab', ['projekte', 'karte'] as const, 'projekte') : 'projekte'; }
+    return geteiltGesuch !== null ? 'baugesuche' : lokal('radar-tab', ['baugesuche', 'domains', 'gemeinden'] as const, 'baugesuche');
   });
   // Filter für Projekte und Karte: alle, nur von mir gemerkte, nur «Kontakt sinnvoll»; Suche auch in der Kurznotiz
   const [projFilter, setProjFilter] = useState<ProjektFilter>(() => (params.get('filter') === 'kontakt' ? 'kontakt' : 'alle'));
@@ -418,14 +467,16 @@ export default function Radar() {
   // Sortierung und Gruppierung werden gemerkt, Filter nicht (sonst fehlen später unbemerkt Projekte)
   const [projSort, setProjSort] = useState<ProjektSort>(() => lokal('radar-sort', PROJEKT_SORT.map((x) => x.code), 'empfohlen'));
   const [gruppierung, setGruppierung] = useState<Gruppierung>(() => lokal('radar-gruppierung', ['phase', 'ort', 'keine'] as const, 'phase'));
-  const [projPhase, setProjPhase] = useState<'' | NeubauPhase>('');
+  const [projStufe, setProjStufe] = useState<'' | ProjektStufe>('');
+  const [projBau, setProjBau] = useState<'' | BauStand>('');
+  // Kauf und Miete gleichwertig: Standard ist immer beides, die Wahl wird bewusst nicht gemerkt
+  const [angebot, setAngebot] = useState<AngebotFilter>('');
   const [projKanton, setProjKanton] = useState('');
   const [projGemeinde, setProjGemeinde] = useState('');
   const [projErfasst, setProjErfasst] = useState<Zeitraum>('');
   const [projGeaendert, setProjGeaendert] = useState<Zeitraum>('');
   const [gesuchSort, setGesuchSort] = useState<GesuchSort>(() => lokal('radar-gesuch-sort', GESUCH_SORT.map((x) => x.code), 'empfohlen'));
   const [gesuchErfasst, setGesuchErfasst] = useState<Zeitraum>('');
-  const [kartenPhase, setKartenPhase] = useState<KartenPhase>('geplant');
   const [projekte, setProjekte] = useState<Neubauprojekt[]>([]);
   const [gesuche, setGesuche] = useState<Baugesuch[]>([]);
   const [ereignisse, setEreignisse] = useState<NeubauEreignis[]>([]);
@@ -448,9 +499,9 @@ export default function Radar() {
   const [meldung, setMeldung] = useState<string | null>(null);
   const [neueGemeinde, setNeueGemeinde] = useState({ name: '', kanton: 'ZH', bfs: '' });
 
-  useEffect(() => { try { localStorage.setItem('radar-tab', tab); } catch { /* egal */ } }, [tab]);
+  useEffect(() => { try { localStorage.setItem(bereich === 'projekte' ? 'projekte-tab' : 'radar-tab', tab); } catch { /* egal */ } }, [tab, bereich]);
   useEffect(() => { try { localStorage.setItem('radar-sort', projSort); localStorage.setItem('radar-gruppierung', gruppierung); localStorage.setItem('radar-gesuch-sort', gesuchSort); } catch { /* egal */ } }, [projSort, gruppierung, gesuchSort]);
-  const projFilterZuruecksetzen = () => { setProjFilter('alle'); setProjSuche(''); setProjPhase(''); setProjKanton(''); setProjGemeinde(''); setProjErfasst(''); setProjGeaendert(''); };
+  const projFilterZuruecksetzen = () => { setProjFilter('alle'); setProjSuche(''); setProjStufe(''); setProjBau(''); setAngebot(''); setProjKanton(''); setProjGemeinde(''); setProjErfasst(''); setProjGeaendert(''); };
   // Link aus dem Push «Kontakt sinnvoll»: /radar?filter=kontakt
   useEffect(() => {
     if (params.get('filter') === 'kontakt') { setTab('projekte'); setProjFilter('kontakt'); setParams({}, { replace: true }); }
@@ -487,7 +538,7 @@ export default function Radar() {
       setTab('projekte');
       projFilterZuruecksetzen();
       const p = projekte.find((x) => x.id === geteiltProjekt);
-      if (p !== undefined && !AKTIVE_PHASEN.includes(p.phase)) { setZeigeAlte(true); }
+      if (p !== undefined && !istAktiv(p)) { setZeigeAlte(true); }
       if (p === undefined) { setMeldung('Das geteilte Projekt wurde nicht gefunden.'); }
     } else if (geteiltGesuch !== null) {
       setTab('baugesuche');
@@ -514,6 +565,8 @@ export default function Radar() {
       if (ein === 'ausgeblendet' && istRelevant(b)) { return false; }
       if (kat !== '' && b.kategorie !== kat) { return false; }
       if (typ !== '' && b.bauherr_typ !== typ) { return false; }
+      if (angebot === 'kauf' && b.vermarktung === 'miete') { return false; }
+      if (angebot === 'miete' && b.vermarktung !== 'miete' && b.vermarktung !== 'offen') { return false; }
       if (stat === 'offen' && ein !== 'ausgeblendet' && (b.status === 'irrelevant' || b.status === 'gesichtet' || b.neubauprojekt_id !== null)) { return false; }
       if (stat === 'beobachten' && b.status !== 'beobachten' && b.neubauprojekt_id === null) { return false; }
       if (kanton !== '' && b.kanton !== kanton) { return false; }
@@ -535,24 +588,24 @@ export default function Radar() {
       const r = (b: Baugesuch) => (einstufungVon(b) === 'fokus' ? 0 : einstufungVon(b) === 'pruefen' ? 1 : 2);
       return r(x) - r(y) || pub;
     });
-  }, [gesuche, ein, kat, typ, stat, kanton, gemeinde, suche, geteiltGesuch, gesuchSort, gesuchErfasst]);
+  }, [gesuche, ein, kat, typ, stat, kanton, gemeinde, suche, geteiltGesuch, gesuchSort, gesuchErfasst, angebot]);
 
   const anzahlEin = useMemo(() => {
     const offenOk = (b: Baugesuch) => stat !== 'offen' || !(b.status === 'gesichtet' || b.neubauprojekt_id !== null);
-    const basis = gesuche.filter((b) => offenOk(b) && (kanton === '' || b.kanton === kanton) && (gemeinde === '' || b.gemeinde === gemeinde));
+    const artOk = (b: Baugesuch) => angebot === '' || (angebot === 'kauf' ? b.vermarktung !== 'miete' : b.vermarktung === 'miete' || b.vermarktung === 'offen');
+    const basis = gesuche.filter((b) => offenOk(b) && artOk(b) && (kanton === '' || b.kanton === kanton) && (gemeinde === '' || b.gemeinde === gemeinde));
     return {
       relevant: basis.filter(istRelevant).length,
       fokus: basis.filter((b) => istRelevant(b) && einstufungVon(b) === 'fokus').length,
       pruefen: basis.filter((b) => istRelevant(b) && einstufungVon(b) === 'pruefen').length,
-      ausgeblendet: gesuche.filter((b) => !istRelevant(b) && (kanton === '' || b.kanton === kanton) && (gemeinde === '' || b.gemeinde === gemeinde)).length,
+      ausgeblendet: gesuche.filter((b) => !istRelevant(b) && artOk(b) && (kanton === '' || b.kanton === kanton) && (gemeinde === '' || b.gemeinde === gemeinde)).length,
     };
-  }, [gesuche, stat, kanton, gemeinde]);
+  }, [gesuche, stat, kanton, gemeinde, angebot]);
 
   const kpiNeu = gesuche.filter((b) => einstufungVon(b) === 'fokus' && b.status === 'neu' && b.neubauprojekt_id === null).length;
   const kpiPruefen = gesuche.filter((b) => einstufungVon(b) === 'pruefen' && b.status === 'neu' && b.neubauprojekt_id === null).length;
   const kpiFrist = gesuche.filter((b) => istRelevant(b) && fristOffen(b)).length;
-  const kpiVerkauf = projekte.filter((p) => p.phase === 'verkauf').length;
-  const kpiVormerk = projekte.filter((p) => p.phase === 'vormerkung').length;
+  const kpiMiete = gesuche.filter((b) => b.vermarktung === 'miete' && istRelevant(b) && b.status === 'neu' && b.neubauprojekt_id === null).length;
   const letzterAbruf = gesuche.length > 0 ? gesuche.reduce((m, b) => (b.erfasst_am > m ? b.erfasst_am : m), gesuche[0].erfasst_am) : null;
 
   async function gesuchStatus(b: Baugesuch, s: BaugesuchStatus) {
@@ -605,6 +658,17 @@ export default function Radar() {
   async function phaseSetzen(p: Neubauprojekt, ph: NeubauPhase) {
     const { error } = await supabase.rpc('neubauprojekt_melden', { p: { id: p.id, phase: ph } });
     if (error) { setMeldung(error.message); }
+    // Mietprojekte brauchen die Markierung vorne in der Notiz, der tägliche Lauf liest sie
+    else if (ph === 'miete' && !/^\[MIETE:/.test(p.notiz || '')) { await supabase.from('neubauprojekte').update({ notiz: notizMitStand(p.notiz, 'geplant') }).eq('id', p.id); }
+    laden_();
+  }
+  async function mietStandSetzen(p: Neubauprojekt, stand: MietStand) {
+    const alt = mietStand(p);
+    if (alt === stand) { return; }
+    const notiz = notizMitStand(p.notiz, stand);
+    const { error } = await supabase.from('neubauprojekte').update({ notiz, aktualisiert_am: new Date().toISOString() }).eq('id', p.id);
+    if (error) { setMeldung(error.message); return; }
+    await supabase.from('neubau_ereignisse').insert({ neubauprojekt_id: p.id, typ: 'phase', alt: 'Miete ' + alt, neu: 'Miete ' + stand, user_id: me !== null ? me.id : null });
     laden_();
   }
   async function vorgemerkt(p: Neubauprojekt) {
@@ -655,7 +719,12 @@ export default function Radar() {
 
   const meId = me !== null ? me.id : null;
   const ichMerke = (p: Neubauprojekt) => bewertungen.some((b) => b.neubauprojekt_id === p.id && b.user_id === meId && b.gemerkt === true);
-  const ueberwacht = (p: Neubauprojekt) => p.phase === 'geplant' && istMehrfamilien(p, gesuche);
+  const gesucheJe = useMemo(() => {
+    const m = new Map<string, Baugesuch[]>();
+    gesuche.forEach((g) => { if (g.neubauprojekt_id !== null) { const l = m.get(g.neubauprojekt_id); if (l !== undefined) { l.push(g); } else { m.set(g.neubauprojekt_id, [g]); } } });
+    return m;
+  }, [gesuche]);
+  const gesucheVon = (p: Neubauprojekt): Baugesuch[] => gesucheJe.get(p.id) || [];
   // Geändert = letzte Änderung am Projekt selbst, an der Kurznotiz, «kontaktiert» oder ein Ereignis im Verlauf
   const geaendertAm = useMemo(() => {
     const m = new Map<string, string | null>();
@@ -664,10 +733,13 @@ export default function Radar() {
     return m;
   }, [projekte, ereignisse]);
   const geaendert = (p: Neubauprojekt): string | null => { const g = geaendertAm.get(p.id); return g !== undefined ? g : p.aktualisiert_am; };
+  /** Alle Filter ausser der Stufe, damit die Stufenleiste die passenden Zahlen zeigt */
   const passtFilter = (p: Neubauprojekt): boolean => {
     if (p.id === geteiltProjekt) { return true; }
     if (projFilter === 'gemerkt' && !ichMerke(p)) { return false; }
     if (projFilter === 'kontakt' && !kontaktSinnvoll(p)) { return false; }
+    if (!passtAngebot(angebotArt(p, gesucheVon(p)), angebot)) { return false; }
+    if (projBau !== '' && bauStand(p, gesucheVon(p), heuteIso()) !== projBau) { return false; }
     if (projKanton !== '' && p.kanton !== projKanton) { return false; }
     if (projGemeinde !== '' && p.gemeinde !== projGemeinde) { return false; }
     if (!imZeitraum(p.erfasst_am, projErfasst)) { return false; }
@@ -694,20 +766,23 @@ export default function Radar() {
       default: return rang(a) - rang(b) || gb - ga;
     }
   };
-  // Phase-Filter: leer = alle aktiven (die übrigen unten einklappbar), sonst genau diese Phase
-  const aktiv = projekte.filter((p) => (projPhase === '' ? AKTIVE_PHASEN.includes(p.phase) : p.phase === projPhase || p.id === geteiltProjekt) && passtFilter(p)).sort(sortieren);
-  const alt = projPhase === '' ? projekte.filter((p) => !AKTIVE_PHASEN.includes(p.phase) && passtFilter(p)).sort(sortieren) : [];
-  const projFilterAktiv = projFilter !== 'alle' || projSuche.trim() !== '' || projPhase !== '' || projKanton !== '' || projGemeinde !== '' || projErfasst !== '' || projGeaendert !== '';
+  // Stufen-Filter: leer = alle aktiven (die übrigen unten einklappbar), sonst genau diese Stufe
+  const passende = projekte.filter(passtFilter);
+  const aktiv = passende.filter((p) => (projStufe === '' ? istAktiv(p) : projektStufe(p) === projStufe || p.id === geteiltProjekt)).sort(sortieren);
+  const alt = projStufe === '' ? passende.filter((p) => !istAktiv(p)).sort(sortieren) : [];
+  const anzahlStufe = (st: ProjektStufe) => passende.filter((p) => projektStufe(p) === st).length;
+  const projFilterAktiv = projFilter !== 'alle' || projSuche.trim() !== '' || projStufe !== '' || projBau !== '' || angebot !== '' || projKanton !== '' || projGemeinde !== '' || projErfasst !== '' || projGeaendert !== '';
   const projektGemeinden = Array.from(new Set(projekte.filter((p) => projKanton === '' || p.kanton === projKanton).map((p) => p.gemeinde).filter(Boolean) as string[]))
     .sort((a, b) => a.localeCompare(b, 'de-CH'));
-  const anzahlInGemeinde = (g: string) => projekte.filter((p) => p.gemeinde === g && (projPhase === '' ? AKTIVE_PHASEN.includes(p.phase) : p.phase === projPhase)).length;
+  const anzahlInGemeinde = (g: string) => projekte.filter((p) => p.gemeinde === g && (projStufe === '' ? istAktiv(p) : projektStufe(p) === projStufe)).length;
   // Gruppen für die Projektliste: nach Phase (wie bisher), nach Ortschaft oder eine einzige Liste
   const gruppen: { key: string; titel: string; hinweis: string; liste: Neubauprojekt[] }[] = (() => {
     if (gruppierung === 'phase') {
-      return PHASEN.filter((ph) => (projPhase === '' ? AKTIVE_PHASEN.includes(ph.code) : ph.code === projPhase)).map((ph) => ({
-        key: ph.code, titel: ph.name, liste: aktiv.filter((p) => p.phase === ph.code),
-        hinweis: ph.code === 'geplant' ? 'Mehrfamilienhäuser, Überbauungen und Reihenhäuser. Täglicher Abgleich mit dem Gebäuderegister (GWR): sobald bewilligt, im Bau oder ein Vermarkter auftaucht, heisst es «Kontakt sinnvoll».' : ph.hinweis,
-      }));
+      const codes: ProjektStufe[] = projStufe === '' ? AKTIVE_STUFEN : [projStufe];
+      return codes.map((c) => {
+        const st = STUFEN.find((x) => x.code === c);
+        return { key: c, titel: STUFE_NAME[c], hinweis: st !== undefined ? st.hinweis : '', liste: aktiv.filter((p) => projektStufe(p) === c || (projStufe !== '' && p.id === geteiltProjekt)) };
+      });
     }
     if (gruppierung === 'ort') {
       const orte = Array.from(new Set(aktiv.map((p) => p.gemeinde || ''))).sort((a, b) => ortVergleich(a || null, b || null));
@@ -715,31 +790,49 @@ export default function Radar() {
     }
     return [{ key: 'alle', titel: '', hinweis: '', liste: aktiv }];
   })();
-  const anzahlAktiv = projekte.filter((p) => AKTIVE_PHASEN.includes(p.phase)).length;
+  const anzahlAktiv = projekte.filter(istAktiv).length;
   const kpiKontakt = projekte.filter((p) => kontaktSinnvoll(p) && !schonKontaktiert(p)).length;
-  const anzahlGemerkt = projekte.filter((p) => AKTIVE_PHASEN.includes(p.phase) && ichMerke(p)).length;
+  const anzahlGemerkt = projekte.filter((p) => istAktiv(p) && ichMerke(p)).length;
   const anzahlKontakt = projekte.filter((p) => kontaktSinnvoll(p)).length;
 
-  const kartenProjekte = projekte.filter((p) => AKTIVE_PHASEN.includes(p.phase) && passtFilter(p)
-    && (kartenPhase === 'aktiv' || (kartenPhase === 'geplant' ? p.phase === 'geplant' : p.phase !== 'geplant')));
+  const kartenProjekte = aktiv.filter(istAktiv);
   const kartenPunkte: KartenPunkt[] = [];
   kartenProjekte.forEach((p) => { const k = zuRadarPunkt(p, gesuche, bewertungen, profiles); if (k !== null) { kartenPunkte.push(k); } });
   const ohnePosition = kartenProjekte.filter((p) => p.lat === undefined || p.lat === null);
 
   const karteFuer = (p: Neubauprojekt) => (
     <ProjektKarte key={p.id} p={p} geaendert={geaendert(p)} leser={leser} hervorgehoben={p.id === geteiltProjekt}
-      gesuche={gesuche.filter((g) => g.neubauprojekt_id === p.id)}
+      gesuche={gesucheVon(p)}
       ereignisse={ereignisse.filter((e) => e.neubauprojekt_id === p.id)}
       inserate={inserate.filter((o) => o.neubauprojekt_id === p.id)}
-      profiles={profiles} meId={meId} ueberwacht={ueberwacht(p)}
+      profiles={profiles} meId={meId}
       bewertungen={bewertungen.filter((b) => b.neubauprojekt_id === p.id)} onSterne={(n) => sterneSetzen(p, n)}
       onMerken={(g) => merkenSetzen(p, g)} onNotiz={(t) => notizSetzen(p, t)} onKontaktiert={() => kontaktiert(p)}
       onEdit={() => setModal({ start: { ...p }, gesuchId: null })}
-      onPhase={(x) => phaseSetzen(p, x)} onInteressent={() => vorgemerkt(p)} />
+      onPhase={(x) => phaseSetzen(p, x)} onMietStand={(x) => mietStandSetzen(p, x)} onInteressent={() => vorgemerkt(p)} />
   );
 
+  const angebotWahl = (
+    <div className="seg" role="group" aria-label="Kauf oder Miete">
+      <button type="button" aria-pressed={angebot === ''} onClick={() => setAngebot('')}>Kauf und Miete</button>
+      <button type="button" aria-pressed={angebot === 'kauf'} onClick={() => setAngebot('kauf')} title="Kauf und alles, bei dem es noch offen ist">Kauf</button>
+      <button type="button" aria-pressed={angebot === 'miete'} onClick={() => setAngebot('miete')} title="Miete und alles, bei dem es noch offen ist">Miete</button>
+    </div>
+  );
+  const stufenWahl = (
+    <div className="stufen-wahl" role="group" aria-label="Nach Stufe filtern">
+      {STUFEN.map((x, i) => (
+        <button key={x.code} type="button" aria-pressed={projStufe === x.code} onClick={() => setProjStufe(projStufe === x.code ? '' : x.code)}>
+          <span className="stufen-name"><span className="stufen-nr" aria-hidden="true">{i + 1}</span>{x.name}</span>
+          <span className="v tnum">{anzahlStufe(x.code)}</span>
+          <span className="xs muted">{x.hinweis}</span>
+        </button>
+      ))}
+    </div>
+  );
   const projektFilterLeiste = (
     <div className="radar-projektfilter">
+      {angebotWahl}
       <div className="seg" aria-label="Projekte filtern">
         <button type="button" aria-pressed={projFilter === 'alle'} onClick={() => setProjFilter('alle')}>Alle</button>
         <button type="button" aria-pressed={projFilter === 'gemerkt'} onClick={() => setProjFilter('gemerkt')} title="Von mir gemerkte Projekte">★ Gemerkt <span className="tnum muted">{anzahlGemerkt}</span></button>
@@ -754,12 +847,14 @@ export default function Radar() {
           <option value="">Alle Ortschaften</option>
           {projektGemeinden.map((g) => <option key={g} value={g}>{g} ({anzahlInGemeinde(g)})</option>)}
         </select>
-        {tab === 'projekte' ? (
-          <select className="select" aria-label="Phase" value={projPhase} onChange={(e) => setProjPhase(e.target.value as '' | NeubauPhase)}>
-            <option value="">Aktive Phasen</option>
-            {PHASEN.map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}
-          </select>
-        ) : null}
+        <select className="select" aria-label="Stufe" value={projStufe} onChange={(e) => setProjStufe(e.target.value as '' | ProjektStufe)}>
+          <option value="">Alle aktiven Stufen</option>
+          {(Object.keys(STUFE_NAME) as ProjektStufe[]).map((c) => <option key={c} value={c}>{STUFE_NAME[c]}</option>)}
+        </select>
+        <select className="select" aria-label="Stand des Baugesuchs" value={projBau} onChange={(e) => setProjBau(e.target.value as '' | BauStand)}>
+          <option value="">Baugesuch: jeder Stand</option>
+          {BAU_STAENDE.map((x) => <option key={x.code} value={x.code}>Baugesuch: {x.name}</option>)}
+        </select>
         <select className="select" aria-label="Erfasst" value={projErfasst} onChange={(e) => setProjErfasst(e.target.value as Zeitraum)}>
           <option value="">Erfasst: jederzeit</option>
           {ZEITRAEUME.map((z) => <option key={z.code} value={z.code}>Erfasst: {z.name}</option>)}
@@ -774,7 +869,7 @@ export default function Radar() {
               {PROJEKT_SORT.map((x) => <option key={x.code} value={x.code}>Sortierung: {x.name}</option>)}
             </select>
             <select className="select" aria-label="Gruppierung" value={gruppierung} onChange={(e) => setGruppierung(e.target.value as Gruppierung)}>
-              <option value="phase">Gruppiert nach Phase</option>
+              <option value="phase">Gruppiert nach Stufe</option>
               <option value="ort">Gruppiert nach Ortschaft</option>
               <option value="keine">Ohne Gruppen</option>
             </select>
@@ -790,11 +885,14 @@ export default function Radar() {
     <>
       <div className="page-head">
         <div>
-          <h1>Neubau-Radar</h1>
-          <p className="sub">Neubauprojekte rund um den Zürichsee, bevor sie auf den Portalen erscheinen. Baugesuche aus den Amtsblättern ZH, SZ und SG werden täglich um 07:15 geladen.</p>
+          <h1>{bereich === 'projekte' ? 'Projekte' : 'Baugesuche'}</h1>
+          <p className="sub">{bereich === 'projekte'
+            ? 'Neubauprojekte zum Kaufen und Mieten rund um den Zürichsee, vom Baugesuch bis zur Vermarktung. Funde der Neubau-Frühwarnung landen hier.'
+            : 'Baugesuche aus den Amtsblättern ZH, SZ und SG, täglich um 07:15 geladen. Sobald daraus ein Projekt wird, steht es unter Projekte.'}</p>
         </div>
-        <nav className="seg" aria-label="Radar">
-          <NavLink to="/radar">Neubauprojekte</NavLink>
+        <nav className="seg" aria-label="Neubau und Land">
+          <NavLink to="/projekte">Projekte</NavLink>
+          <NavLink to="/radar">Baugesuche</NavLink>
           <NavLink to="/parzellen">Parzellen</NavLink>
         </nav>
         {!leser ? (
@@ -805,23 +903,30 @@ export default function Radar() {
         ) : null}
       </div>
 
-      <div className="kpis">
-        <div className={'kpi' + (kpiKontakt > 0 ? ' accent' : '')}><span className="small muted">Kontakt sinnvoll</span><span className="v tnum">{kpiKontakt}</span><span className="xs muted">geplant, bewilligt oder Vermarkter da</span></div>
-        <div className="kpi"><span className="small muted">Im Verkauf</span><span className="v tnum">{kpiVerkauf}</span><span className="xs muted">Projekte mit Preisen</span></div>
-        <div className="kpi"><span className="small muted">Vormerkung</span><span className="v tnum">{kpiVormerk}</span><span className="xs muted">Interessentenliste offen</span></div>
-        <div className="kpi"><span className="small muted">Baugesuche im Fokus</span><span className="v tnum">{kpiNeu}</span><span className="xs muted">neu, Verkauf wahrscheinlich</span></div>
-        <div className="kpi"><span className="small muted">Zu prüfen</span><span className="v tnum">{kpiPruefen}</span><span className="xs muted">neu, Vermarktung unklar</span></div>
-        <div className="kpi"><span className="small muted">Auflage läuft</span><span className="v tnum">{kpiFrist}</span><span className="xs muted">relevante Gesuche mit offener Frist</span></div>
-      </div>
+      {bereich === 'projekte' ? stufenWahl : (
+        <div className="kpis">
+          <div className="kpi"><span className="small muted">Baugesuche im Fokus</span><span className="v tnum">{kpiNeu}</span><span className="xs muted">neu, Verkauf oder Miete wahrscheinlich</span></div>
+          <div className="kpi"><span className="small muted">Davon Miete</span><span className="v tnum">{kpiMiete}</span><span className="xs muted">neuer Mietwohnungsbau</span></div>
+          <div className="kpi"><span className="small muted">Zu prüfen</span><span className="v tnum">{kpiPruefen}</span><span className="xs muted">neu, Vermarktung unklar</span></div>
+          <div className="kpi"><span className="small muted">Auflage läuft</span><span className="v tnum">{kpiFrist}</span><span className="xs muted">relevante Gesuche mit offener Frist</span></div>
+        </div>
+      )}
 
       {meldung !== null ? <div className="notice" role="status" style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}><span>{meldung}</span><button type="button" className="linkbtn" onClick={() => setMeldung(null)}>Schliessen</button></div> : null}
 
       <div className="seg" role="tablist" aria-label="Ansicht" style={{ alignSelf: 'flex-start' }}>
-        <button type="button" role="tab" aria-pressed={tab === 'projekte'} aria-selected={tab === 'projekte'} onClick={() => setTab('projekte')}>Projekte <span className="tnum muted">{anzahlAktiv}</span>{kpiKontakt > 0 ? <span className="chip warm" style={{ marginLeft: 6 }} title="Kontakt sinnvoll">{kpiKontakt}</span> : null}</button>
-        <button type="button" role="tab" aria-pressed={tab === 'karte'} aria-selected={tab === 'karte'} onClick={() => setTab('karte')}>Karte</button>
-        <button type="button" role="tab" aria-pressed={tab === 'baugesuche'} aria-selected={tab === 'baugesuche'} onClick={() => setTab('baugesuche')}>Baugesuche{kpiNeu > 0 ? <span className="chip warm" style={{ marginLeft: 6 }}>{kpiNeu}</span> : null}</button>
-        <button type="button" role="tab" aria-pressed={tab === 'domains'} aria-selected={tab === 'domains'} onClick={() => setTab('domains')}>Domains{domains.filter((d) => d.status === 'neu').length > 0 ? <span className="chip warm" style={{ marginLeft: 6 }}>{domains.filter((d) => d.status === 'neu').length}</span> : null}</button>
-        <button type="button" role="tab" aria-pressed={tab === 'gemeinden'} aria-selected={tab === 'gemeinden'} onClick={() => setTab('gemeinden')}>Gemeinden</button>
+        {bereich === 'projekte' ? (
+          <>
+            <button type="button" role="tab" aria-pressed={tab === 'projekte'} aria-selected={tab === 'projekte'} onClick={() => setTab('projekte')}>Liste <span className="tnum muted">{anzahlAktiv}</span>{kpiKontakt > 0 ? <span className="chip warm" style={{ marginLeft: 6 }} title="Kontakt sinnvoll">{kpiKontakt}</span> : null}</button>
+            <button type="button" role="tab" aria-pressed={tab === 'karte'} aria-selected={tab === 'karte'} onClick={() => setTab('karte')}>Karte</button>
+          </>
+        ) : (
+          <>
+            <button type="button" role="tab" aria-pressed={tab === 'baugesuche'} aria-selected={tab === 'baugesuche'} onClick={() => setTab('baugesuche')}>Baugesuche{kpiNeu > 0 ? <span className="chip warm" style={{ marginLeft: 6 }}>{kpiNeu}</span> : null}</button>
+            <button type="button" role="tab" aria-pressed={tab === 'domains'} aria-selected={tab === 'domains'} onClick={() => setTab('domains')}>Domains{domains.filter((d) => d.status === 'neu').length > 0 ? <span className="chip warm" style={{ marginLeft: 6 }}>{domains.filter((d) => d.status === 'neu').length}</span> : null}</button>
+            <button type="button" role="tab" aria-pressed={tab === 'gemeinden'} aria-selected={tab === 'gemeinden'} onClick={() => setTab('gemeinden')}>Gemeinden</button>
+          </>
+        )}
       </div>
 
       {laden ? <div className="card"><Laden /></div> : null}
@@ -832,20 +937,24 @@ export default function Radar() {
           <div className="small muted">{aktiv.length} Projekte{projFilterAktiv ? ' (gefiltert)' : ''} · sortiert nach {(PROJEKT_SORT.find((x) => x.code === projSort) || PROJEKT_SORT[0]).name}</div>
           {gruppen.map((gr) => {
             if (gr.liste.length === 0) { return null; }
+            // Reine Baugesuche sind mit Abstand am meisten: ohne Filter nur die ersten zeigen
+            const kurz = gr.key === 'baugesuch' && !projFilterAktiv && gr.liste.length > BAUGESUCHE_KURZ;
+            const liste = kurz ? gr.liste.filter((p, i) => i < BAUGESUCHE_KURZ || p.id === geteiltProjekt) : gr.liste;
             return (
               <section key={gr.key} className="radar-gruppe">
                 {gr.titel !== '' ? <div className="radar-gruppe-kopf"><h2>{gr.titel} <span className="muted">({gr.liste.length})</span></h2>{gr.hinweis !== '' ? <span className="xs muted">{gr.hinweis}</span> : null}</div> : null}
                 <div className="radar-projekte">
-                  {gr.liste.map(karteFuer)}
+                  {liste.map(karteFuer)}
                 </div>
+                {kurz ? <button type="button" className="btn" style={{ alignSelf: 'center' }} onClick={() => { setProjStufe('baugesuch'); window.scrollTo({ top: 0 }); }}>Alle {gr.liste.length} Baugesuche anzeigen</button> : null}
               </section>
             );
           })}
-          {aktiv.length === 0 && (anzahlAktiv > 0 || projPhase !== '') ? <div className="card empty">Keine Projekte für diesen Filter.{projFilterAktiv ? <> <button type="button" className="linkbtn" onClick={projFilterZuruecksetzen}>Filter zurücksetzen</button></> : null}</div> : null}
+          {aktiv.length === 0 && (anzahlAktiv > 0 || projStufe !== '') ? <div className="card empty">{angebot === 'miete' && passende.length === 0 ? 'Noch keine Mietprojekte erfasst.' : 'Keine Projekte für diesen Filter.'}{projFilterAktiv ? <> <button type="button" className="linkbtn" onClick={projFilterZuruecksetzen}>Filter zurücksetzen</button></> : null}</div> : null}
           {anzahlAktiv === 0 ? <div className="card empty">Noch keine aktiven Projekte. Der tägliche Lauf erfasst Neubauprojekte von Vermarktern und Banken, ihr könnt Projekte auch selbst erfassen oder aus einem Baugesuch anlegen.</div> : null}
           {alt.length > 0 ? (
             <section className="radar-gruppe">
-              <button type="button" className="linkbtn" style={{ alignSelf: 'flex-start' }} onClick={() => setZeigeAlte(!zeigeAlte)} aria-expanded={zeigeAlte}>{zeigeAlte ? 'Ausverkaufte und uninteressante ausblenden' : 'Ausverkauft, nur Miete, uninteressant (' + alt.length + ')'}</button>
+              <button type="button" className="linkbtn" style={{ alignSelf: 'flex-start' }} onClick={() => setZeigeAlte(!zeigeAlte)} aria-expanded={zeigeAlte}>{zeigeAlte ? 'Abgeschlossene und uninteressante ausblenden' : 'Ausverkauft, vermietet, uninteressant (' + alt.length + ')'}</button>
               {zeigeAlte ? (
                 <div className="radar-projekte">
                   {alt.map(karteFuer)}
@@ -861,19 +970,15 @@ export default function Radar() {
           {projektFilterLeiste}
           <section className="card">
             <div className="radar-karte-kopf">
-              <div className="seg" aria-label="Phase auf der Karte">
-                <button type="button" aria-pressed={kartenPhase === 'geplant'} onClick={() => setKartenPhase('geplant')}>Geplant</button>
-                <button type="button" aria-pressed={kartenPhase === 'vermarktung'} onClick={() => setKartenPhase('vermarktung')}>Vormerkung &amp; Verkauf</button>
-                <button type="button" aria-pressed={kartenPhase === 'aktiv'} onClick={() => setKartenPhase('aktiv')}>Alle aktiven</button>
-              </div>
               <span className="small muted">{kartenPunkte.length} Projekte auf der Karte</span>
             </div>
             <Karte punkte={kartenPunkte} hoehe="var(--karte-hoehe)" onNavigieren={(id) => setParams({ projekt: id })} />
             <div className="karte-legende">
               <span><i style={{ background: '#A4470B' }} />Kontakt sinnvoll</span>
-              <span><i style={{ background: '#5E6670' }} />Geplant</span>
-              <span><i style={{ background: '#1D5B84' }} />Vormerkung</span>
-              <span><i className="neubau" />⌂ Im Verkauf (Preis ab)</span>
+              <span><i style={{ background: '#5E6670' }} />Baugesuch</span>
+              <span><i style={{ background: '#1D5B84' }} />Angekündigt</span>
+              <span><i style={{ background: '#0F766E' }} />Preise bekannt</span>
+              <span><i className="neubau" />⌂ In Vermarktung (Preis oder Miete ab)</span>
               <span>★ gemerkt</span>
               <span><i className="ungenau" />Gestrichelt: nur Ort bekannt</span>
             </div>
@@ -900,6 +1005,7 @@ export default function Radar() {
                 <button type="button" aria-pressed={ein === 'pruefen'} onClick={() => setEin('pruefen')} title={EINSTUFUNG.pruefen.hinweis}>Prüfen <span className="tnum muted">{anzahlEin.pruefen}</span></button>
                 <button type="button" aria-pressed={ein === 'ausgeblendet'} onClick={() => setEin('ausgeblendet')} title={EINSTUFUNG.irrelevant.hinweis}>Ausgeblendet <span className="tnum muted">{anzahlEin.ausgeblendet}</span></button>
               </div>
+              {angebotWahl}
               <div className="seg" aria-label="Status">
                 <button type="button" aria-pressed={stat === 'offen'} onClick={() => setStat('offen')}>Offen</button>
                 <button type="button" aria-pressed={stat === 'beobachten'} onClick={() => setStat('beobachten')}>Beobachtet</button>
@@ -932,7 +1038,7 @@ export default function Radar() {
               <input className="input radar-suche" type="search" aria-label="Suche" placeholder="Adresse, Bauherr, Architekt …" value={suche} onChange={(e) => setSuche(e.target.value)} />
             </div>
           </div>
-          <div className="list-head small muted">{gefiltert.length} Baugesuche{letzterAbruf ? ' · zuletzt neu erfasst ' + dateLong(letzterAbruf) : ''} · Fokus: Entwickler, Architekten und Private, die mehrere Einheiten bauen. Ausgeblendet: Umbauten, Nebenbauten, ein EFH für den Eigenbedarf, Mietwohnungsbau.</div>
+          <div className="list-head small muted">{gefiltert.length} Baugesuche{letzterAbruf ? ' · zuletzt neu erfasst ' + dateLong(letzterAbruf) : ''} · Fokus: Entwickler, Architekten und Private, die mehrere Einheiten bauen, sowie Mietwohnungsbau. Prüfen: unklare Fälle. Ausgeblendet: Umbauten, Nebenbauten, ein EFH für den Eigenbedarf, Alters- und Notwohnungen.</div>
           <div className="radar-gesuche">
             {gefiltert.slice(0, anzahl).map((b) => {
               const projekt = b.neubauprojekt_id !== null ? projekte.find((p) => p.id === b.neubauprojekt_id) : undefined;
@@ -975,7 +1081,7 @@ export default function Radar() {
                     </div>
                     {!leser ? (
                       <div className="radar-aktionen">
-                        {b.neubauprojekt_id === null ? <button type="button" className="btn sm" onClick={() => setModal({ start: { name: (b.adresse || 'Projekt') + ', ' + (b.gemeinde || ''), gemeinde: b.gemeinde, kanton: b.kanton, adresse: b.adresse, phase: 'geplant', bauherr: b.bauherr, einheiten: b.wohnungen, notiz: b.beschreibung }, gesuchId: b.id })}>Projekt anlegen</button> : null}
+                        {b.neubauprojekt_id === null ? <button type="button" className="btn sm" onClick={() => setModal({ start: { name: (b.adresse || 'Projekt') + ', ' + (b.gemeinde || ''), gemeinde: b.gemeinde, kanton: b.kanton, adresse: b.adresse, phase: b.vermarktung === 'miete' ? 'miete' : 'geplant', typ: b.vermarktung === 'miete' ? 'Mietwohnungen' : null, bauherr: b.bauherr, einheiten: b.wohnungen, notiz: b.vermarktung === 'miete' ? notizMitStand(b.beschreibung, 'geplant') : b.beschreibung }, gesuchId: b.id })}>Projekt anlegen</button> : null}
                         {b.neubauprojekt_id === null && projekte.length > 0 ? (
                           <select className="select radar-phase" aria-label="Bestehendem Projekt zuordnen" value="" onChange={async (e) => { if (e.target.value === '') { return; } const { error } = await supabase.rpc('baugesuch_zuordnen', { p_baugesuch: b.id, p_projekt: e.target.value }); if (error) { setMeldung(error.message); } laden_(); }}>
                             <option value="">Zuordnen …</option>

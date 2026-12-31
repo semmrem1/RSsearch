@@ -15,7 +15,7 @@ const LAYER = 'ch.bfs.gebaeude_wohnungs_register';
 const HDR = { 'User-Agent': 'PRimmo/1.0 (privater Neubau-Radar, 1 Abgleich pro Tag)', Accept: 'application/json' };
 
 interface Projekt {
-  id: string; name: string; gemeinde: string | null; adresse: string | null; phase: string; typ: string | null;
+  id: string; name: string; gemeinde: string | null; adresse: string | null; phase: string; typ: string | null; notiz: string | null;
   lat: number | null; lng: number | null; geo_genauigkeit: string | null; geo_suchtext: string | null;
   gwr_status: number | null; gwr_egid: number | null;
 }
@@ -162,6 +162,11 @@ async function pruefe(p: Projekt, ueberwacht: boolean): Promise<Ergebnis> {
   return erg;
 }
 
+/** Stand eines Mietprojekts aus der Markierung vorne in notiz, gleiche Regel wie public.miet_stand() */
+function mietStand(p: Projekt): string { const m = /^\[MIETE:([a-z]+)\]/.exec(p.notiz || ''); return m !== null ? m[1] : 'geplant'; }
+/** Vor dem Verkaufs- bzw. Vermietungsstart, gleiche Regel wie public.neubau_vor_start() */
+function vorStart(p: Projekt): boolean { return p.phase === 'geplant' || (p.phase === 'miete' && ['geplant', 'bewilligt', 'bau'].includes(mietStand(p))); }
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') { return new Response('ok', { headers: cors }); }
   const a = admin();
@@ -173,11 +178,11 @@ Deno.serve(async (req) => {
   const ids = Array.isArray(body.ids) ? (body.ids as string[]) : null;
   const start = new Date().toISOString();
 
-  let q = a.from('neubauprojekte').select('id, name, gemeinde, adresse, phase, typ, lat, lng, geo_genauigkeit, geo_suchtext, gwr_status, gwr_egid').in('phase', ['geplant', 'vormerkung', 'verkauf']);
+  let q = a.from('neubauprojekte').select('id, name, gemeinde, adresse, phase, typ, lat, lng, geo_genauigkeit, geo_suchtext, gwr_status, gwr_egid, notiz').in('phase', ['geplant', 'vormerkung', 'verkauf', 'miete']);
   if (ids !== null) { q = q.in('id', ids); }
   const { data, error } = await q;
   if (error) { return json({ fehler: error.message }, 500); }
-  const projekte = (data || []) as Projekt[];
+  const projekte = ((data || []) as Projekt[]).filter((p) => !(p.phase === 'miete' && mietStand(p) === 'vermietet'));
 
   // Welche Projekte sind überwachte Mehrfamilienbauten? (gleiche Regel wie public.neubau_mehrfamilien)
   const { data: bg } = await a.from('baugesuche').select('neubauprojekt_id, kategorie').not('neubauprojekt_id', 'is', null);
@@ -189,7 +194,7 @@ Deno.serve(async (req) => {
   };
 
   const arbeit = projekte.filter((p) => {
-    const ueberwacht = p.phase === 'geplant' && istMfh(p);
+    const ueberwacht = vorStart(p) && istMfh(p);
     const suchtext = (p.adresse || '') + '|' + (p.gemeinde || '');
     const geoFehlt = p.geo_genauigkeit !== 'manuell' && (p.lat === null || p.geo_suchtext !== suchtext);
     return ueberwacht || geoFehlt;
@@ -198,7 +203,7 @@ Deno.serve(async (req) => {
   // Parallel in kleinen Gruppen, damit geo.admin.ch nicht überlastet wird
   const ergebnisse: Ergebnis[] = [];
   for (let i = 0; i < arbeit.length; i += 5) {
-    const teil = await Promise.all(arbeit.slice(i, i + 5).map((p) => pruefe(p, p.phase === 'geplant' && istMfh(p))));
+    const teil = await Promise.all(arbeit.slice(i, i + 5).map((p) => pruefe(p, vorStart(p) && istMfh(p))));
     ergebnisse.push(...teil);
   }
 

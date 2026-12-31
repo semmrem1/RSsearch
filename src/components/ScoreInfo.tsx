@@ -22,6 +22,8 @@ export function ScoreBadge({ score, detail, className, style, gross, titel, fuss
 
 const FUSS_OBJEKT = 'Objektive Faktoren: Tragbarkeit, Budget, Preis pro m², Fläche, Zimmer, Typ, Baujahr, Heizung, Steuern, Pendeln. Eure Bewertungen fliessen nicht ein. Wird beim Eintreffen, bei Änderungen und täglich neu gerechnet. Ein manuell gesetzter Score (✎) übersteuert die Berechnung.';
 
+export const FUSS_MIETE = 'Objektive Faktoren für Mietobjekte: Miete (bis CHF 4\'000), Miete pro m², Fläche ab 110 m², Zimmer, Typ, Baujahr, Steuern, Pendeln. Eure Bewertungen fliessen nicht ein. Wird beim Eintreffen, bei Änderungen und täglich neu gerechnet. Ein manuell gesetzter Score (✎) übersteuert die Berechnung.';
+
 export default function ScoreInfo({ score, detail, children, className, style, titel, fuss }: { score: number | null | undefined; detail: ScoreDetail | null | undefined; children: ReactNode; className?: string; style?: CSSProperties; titel?: string; fuss?: string }) {
   const farbe = scoreFarbe(score);
   const faktoren = detail !== null && detail !== undefined ? detail.faktoren : [];

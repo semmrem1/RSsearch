@@ -27,7 +27,8 @@ const GRUPPEN: { name: string; ziele: Ziel[] }[] = [
     { pfad: '/pipeline', name: 'Pipeline', icon: 'pipeline' },
   ] },
   { name: 'Neubau und Land', ziele: [
-    { pfad: '/radar', name: 'Radar', icon: 'radar' },
+    { pfad: '/projekte', name: 'Projekte', icon: 'projekte' },
+    { pfad: '/radar', name: 'Baugesuche', icon: 'radar' },
     { pfad: '/parzellen', name: 'Parzellen', icon: 'parzellen' },
     { pfad: '/bauland', name: 'Bauland', icon: 'bauland' },
   ] },
@@ -37,7 +38,7 @@ const GRUPPEN: { name: string; ziele: Ziel[] }[] = [
   ] },
 ];
 /** Handy: vier Haupttabs, alles Weitere unter «Mehr» */
-const TABS = ['/', '/inserate', '/karte', '/radar'];
+const TABS = ['/', '/inserate', '/karte', '/projekte'];
 const ALLE_ZIELE = GRUPPEN.flatMap((g) => g.ziele);
 
 const THEMEN: { wert: Thema; name: string; icon: IconName }[] = [

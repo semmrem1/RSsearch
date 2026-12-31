@@ -18,7 +18,7 @@ import { ampel, AMPEL_FARBE, AMPEL_LABEL } from '../lib/ampel';
 import AmpelInfo from '../components/AmpelInfo';
 import FinanzierungKarte from '../components/FinanzierungKarte';
 import { eigenkapital, tragbarkeit, quoteText, stufeFarbe, unterhaltEffektivPct } from '../lib/finanz';
-import ScoreInfo, { scoreFarbe } from '../components/ScoreInfo';
+import ScoreInfo, { FUSS_MIETE, scoreFarbe } from '../components/ScoreInfo';
 import TeilenButton from '../components/TeilenButton';
 import ScoreManuell from '../components/ScoreManuell';
 import type { ExposeExtrakt, Gemeinde, ObjektUebersicht } from '../lib/types';
@@ -112,7 +112,7 @@ export default function Detail() {
 
   if (missing) { return <div className="empty">Objekt nicht gefunden. <Link to="/inserate">Zurück</Link></div>; }
   if (o === null) { return <Laden />; }
-  // Mietobjekt: preis_chf ist die Bruttomiete pro Monat; Finanzierung, Budget, Ampel und Score gelten nur für den Kauf
+  // Mietobjekt: preis_chf ist die Bruttomiete pro Monat; nur die Karte Finanzierung (Hypothek) gilt allein für den Kauf
   const miete = istMiete(o);
 
   const stufe = stufeByCode(o.stufe_code);
@@ -289,7 +289,7 @@ export default function Detail() {
         const ek = eigenkapital(haushalt, profiles, budgetDaten);
         const t = tragbarkeit(o.preis_chf, haushalt, zEff, ek.total, unterhaltEffektivPct(haushalt, budgetDaten));
         const gs = gemeinde !== null ? { name: gemeinde.name, kanton: gemeinde.kanton, steuerfuss: gemeinde.steuerfuss, steuerfuss_kanton: gemeinde.steuerfuss_kanton !== undefined ? gemeinde.steuerfuss_kanton : null, steuerfuss_bezirk: gemeinde.steuerfuss_bezirk !== undefined ? gemeinde.steuerfuss_bezirk : null } : null;
-        const b = budget(o.preis_chf, haushalt, profiles, budgetPosten, budgetDaten, gs);
+        const b = budget(o.preis_chf, haushalt, profiles, budgetPosten, budgetDaten, gs, miete);
         const scoreAuto = ue !== null ? ue.score_auto : (o.score_auto !== undefined ? o.score_auto : null);
         const scoreDetail = ue !== null ? ue.score_auto_detail : (o.score_auto_detail !== undefined ? o.score_auto_detail : null);
         const amp = ue !== null ? ampel(ue, haushalt, profiles, budgetPosten, budgetDaten) : null;
@@ -301,61 +301,73 @@ export default function Detail() {
             {sub !== undefined ? <span className="xs muted ek-sub">{sub}</span> : null}
           </div>
         );
-        if (miete) {
-          const m2 = mieteProM2Jahr(o.preis_chf, o.flaeche_m2);
-          const anteil = o.preis_chf !== null && haushalt.einkommen_jahr ? (o.preis_chf * 12) / Number(haushalt.einkommen_jahr) : null;
-          return (
-            <section className="ek-strip" aria-label="Mietobjekt auf einen Blick">
-              {kpi('Miete pro Monat', chf(o.preis_chf, true), (o.nebenkosten_chf !== null && o.nebenkosten_chf !== undefined ? 'inkl. NK CHF ' + chf(o.nebenkosten_chf) : 'brutto laut Inserat') + (m2 !== null ? ' · CHF ' + chf(m2) + '/m² im Jahr' : '') + (lastPriceChange ? ' · geändert ' + dateShort(lastPriceChange.datum) : ''))}
-              {kpi('Objekt', (o.zimmer !== null ? o.zimmer + ' Zi' : '–') + ' · ' + (o.flaeche_m2 !== null ? o.flaeche_m2 + ' m²' : '–'), typLabel(o.typ) + (o.baujahr !== null ? ' · Baujahr ' + o.baujahr : '') + (o.heizung ? ' · ' + o.heizung : ''))}
-              {kpi('Bezug', o.verfuegbar_ab ? o.verfuegbar_ab : '–', 'verfügbar ab, laut Inserat')}
-              {kpi('Am Markt', (ue !== null ? ue.tage_am_markt : 0) + ' Tage', 'seit ' + dateShort(o.erstmals_gesehen) + ' · zuletzt ' + dateShort(o.zuletzt_gesehen), ue !== null && ue.tage_am_markt > 90 ? 'var(--warm-dark)' : undefined)}
-              {kpi('Anteil am Einkommen', anteil !== null ? (anteil * 100).toFixed(0) + ' %' : '–', anteil !== null ? 'Miete im Jahr CHF ' + chf((o.preis_chf as number) * 12) + ' · Faustregel max. 33 % vom Brutto' : 'Einkommen in Einstellungen', anteil !== null ? (anteil > 0.33 ? 'var(--warm)' : 'var(--green)') : undefined)}
-              {kpi('Pendeln ÖV', profiles.map((p) => p.kuerzel + ' ' + (pz[p.id] ? pz[p.id].minuten + "'" : '–')).join(' · '), profiles.map((p) => (pz[p.id] && pz[p.id].nach ? p.kuerzel + ' → ' + pz[p.id].nach : null)).filter((x) => x !== null).join(' · ') || 'Arbeitsort in Einstellungen')}
-              {kpi('Objektbewertung', ue !== null && ue.score_gesamt !== null ? Number(ue.score_gesamt).toFixed(1) : '–', profiles.map((p) => p.kuerzel + ' ' + (ue !== null && ue.kriterien_scores[p.id] !== undefined ? Number(ue.kriterien_scores[p.id]).toFixed(1) : '–')).join(' · ') + ' · gewichtete Kriterien')}
-              {kpi('Steuerfuss', gemeinde !== null && gemeinde.steuerfuss !== null ? gemeinde.steuerfuss + ' %' : '–', gemeinde !== null ? gemeinde.name + ' ' + gemeinde.kanton + (gemeinde.steuerfuss_jahr ? ' · ' + gemeinde.steuerfuss_jahr : '') + (gemeinde.steuerfuss_kanton ? ' · gesamt ' + (Number(gemeinde.steuerfuss) + Number(gemeinde.steuerfuss_kanton) + Number(gemeinde.steuerfuss_bezirk || 0)) + ' %' : '') : o.ort)}
-            </section>
-          );
-        }
-        return (
-          <>
-          <section className="ek-strip" aria-label="Entscheid auf einen Blick">
-            {amp !== null ? (
+        const ampelKpi = amp !== null ? (
               <AmpelInfo ampel={amp} className="kpi ek ek-ampel" style={{ borderColor: AMPEL_FARBE[amp.stufe], cursor: 'help' }}>
                 <span className="xs muted">Einschätzung</span>
                 <span className="ek-wert" style={{ color: AMPEL_FARBE[amp.stufe] }}><span className="ampel-dot" style={{ background: AMPEL_FARBE[amp.stufe] }} />{AMPEL_LABEL[amp.stufe]}</span>
                 <span className="xs muted ek-sub">{amp.stufe === 'gruen' || amp.stufe === 'grau' ? amp.gruende[0] : amp.pruefungen.filter((x) => x.stufe === 'rot' || x.stufe === 'gelb').map((x) => x.name).join(' · ')} · Details beim Überfahren</span>
               </AmpelInfo>
-            ) : null}
+            ) : null;
+        const scoreKpi = (
+            <ScoreInfo key="score" score={scoreAuto} detail={scoreDetail} fuss={miete ? FUSS_MIETE : undefined} className="kpi ek ek-ampel" style={{ borderColor: scoreFarbe(scoreAuto), cursor: 'help' }}>
+              <span className="xs muted">Score</span>
+              <span className="tnum ek-wert" style={{ color: scoreFarbe(scoreAuto) }}>{scoreAuto !== null && scoreAuto !== undefined ? scoreAuto + ' / 100' : '–'}</span>
+              <span className="xs muted ek-sub">{scoreDetail !== null && scoreDetail !== undefined && scoreDetail.manuell === true ? '✎ manuell gesetzt · berechnet ' + (scoreDetail.score_berechnet !== null && scoreDetail.score_berechnet !== undefined ? scoreDetail.score_berechnet : '–') + ' · Details beim Überfahren' : scoreDetail !== null && scoreDetail !== undefined && scoreDetail.faktoren.length > 0 ? 'schwach: ' + (scoreDetail.faktoren.filter((f) => f.max > 0 && f.punkte / f.max < 0.4).map((f) => f.name).join(', ') || 'nichts') + ' · Details beim Überfahren' : 'automatisch, Details beim Überfahren'}</span>
+            </ScoreInfo>
+        );
+        const budgetKpi = kpi('Budget', b.vollstaendig ? (b.ueberschuss < 0 ? '−' : '+') + 'CHF ' + chf(Math.abs(b.ueberschuss)) + '/Mt' : '–', b.vollstaendig && b.sparquote !== null ? (b.sparquote * 100).toFixed(0) + ' % Sparquote' + (b.steuer !== null ? ' · Steuern ~' + chf(b.steuer.monat) + '/Mt' : '') : 'Nettolohn in Einstellungen', b.vollstaendig ? ueberschussFarbe(b) : undefined);
+        const scoreManuell = <ScoreManuell key={'sm-' + (o.score_manuell !== undefined && o.score_manuell !== null ? o.score_manuell : 'x')} objektId={o.id} wert={o.score_manuell} grund={o.score_manuell_grund} detail={scoreDetail} userId={me !== null ? me.id : null} leser={leser} onGespeichert={load} />;
+        if (miete) {
+          const m2 = mieteProM2Jahr(o.preis_chf, o.flaeche_m2);
+          const anteil = o.preis_chf !== null && haushalt.einkommen_jahr ? (o.preis_chf * 12) / Number(haushalt.einkommen_jahr) : null;
+          return (
+            <>
+            <section className="ek-strip" aria-label="Mietobjekt auf einen Blick">
+              {ampelKpi}
+              {kpi('Miete pro Monat', chf(o.preis_chf, true), (o.nebenkosten_chf !== null && o.nebenkosten_chf !== undefined ? 'inkl. NK CHF ' + chf(o.nebenkosten_chf) : 'brutto laut Inserat') + (m2 !== null ? ' · CHF ' + chf(m2) + '/m² im Jahr' : '') + (lastPriceChange ? ' · geändert ' + dateShort(lastPriceChange.datum) : ''))}
+              {kpi('Objekt', (o.zimmer !== null ? o.zimmer + ' Zi' : '–') + ' · ' + (o.flaeche_m2 !== null ? o.flaeche_m2 + ' m²' : '–'), typLabel(o.typ) + (o.baujahr !== null ? ' · Baujahr ' + o.baujahr : '') + (o.heizung ? ' · ' + o.heizung : ''))}
+              {kpi('Bezug', o.verfuegbar_ab ? o.verfuegbar_ab : '–', 'verfügbar ab, laut Inserat')}
+              {kpi('Am Markt', (ue !== null ? ue.tage_am_markt : 0) + ' Tage', 'seit ' + dateShort(o.erstmals_gesehen) + ' · zuletzt ' + dateShort(o.zuletzt_gesehen), ue !== null && ue.tage_am_markt > 90 ? 'var(--warm-dark)' : undefined)}
+              {kpi('Anteil am Einkommen', anteil !== null ? (anteil * 100).toFixed(0) + ' %' : '–', anteil !== null ? 'Miete im Jahr CHF ' + chf((o.preis_chf as number) * 12) + ' · Faustregel max. 33 % vom Brutto' : 'Einkommen in Einstellungen', anteil !== null ? (anteil > 0.33 ? 'var(--warm)' : 'var(--green)') : undefined)}
+              {budgetKpi}
+              {kpi('Pendeln ÖV', profiles.map((p) => p.kuerzel + ' ' + (pz[p.id] ? pz[p.id].minuten + "'" : '–')).join(' · '), profiles.map((p) => (pz[p.id] && pz[p.id].nach ? p.kuerzel + ' → ' + pz[p.id].nach : null)).filter((x) => x !== null).join(' · ') || 'Arbeitsort in Einstellungen')}
+              {scoreKpi}
+              {kpi('Objektbewertung', ue !== null && ue.score_gesamt !== null ? Number(ue.score_gesamt).toFixed(1) : '–', profiles.map((p) => p.kuerzel + ' ' + (ue !== null && ue.kriterien_scores[p.id] !== undefined ? Number(ue.kriterien_scores[p.id]).toFixed(1) : '–')).join(' · ') + ' · gewichtete Kriterien')}
+              {kpi('Steuerfuss', gemeinde !== null && gemeinde.steuerfuss !== null ? gemeinde.steuerfuss + ' %' : '–', gemeinde !== null ? gemeinde.name + ' ' + gemeinde.kanton + (gemeinde.steuerfuss_jahr ? ' · ' + gemeinde.steuerfuss_jahr : '') + (gemeinde.steuerfuss_kanton ? ' · gesamt ' + (Number(gemeinde.steuerfuss) + Number(gemeinde.steuerfuss_kanton) + Number(gemeinde.steuerfuss_bezirk || 0)) + ' %' : '') : o.ort)}
+            </section>
+            {scoreManuell}
+            </>
+          );
+        }
+        return (
+          <>
+          <section className="ek-strip" aria-label="Entscheid auf einen Blick">
+            {ampelKpi}
             {kpi('Preis', chf(o.preis_chf, true), o.preis_chf !== null && o.flaeche_m2 ? 'CHF ' + chf(o.preis_chf / o.flaeche_m2) + '/m²' + (lastPriceChange ? ' · geändert ' + dateShort(lastPriceChange.datum) : '') : (lastPriceChange ? 'geändert ' + dateShort(lastPriceChange.datum) : 'unverändert'))}
             {kpi('Objekt', (o.zimmer !== null ? o.zimmer + ' Zi' : '–') + ' · ' + (o.flaeche_m2 !== null ? o.flaeche_m2 + ' m²' : '–'), typLabel(o.typ) + (o.baujahr !== null ? ' · Baujahr ' + o.baujahr : '') + (o.grundstueck_m2 !== null ? ' · ' + o.grundstueck_m2 + ' m² Land' : ''))}
             {kpi('Am Markt', (ue !== null ? ue.tage_am_markt : 0) + ' Tage', 'seit ' + dateShort(o.erstmals_gesehen) + ' · zuletzt ' + dateShort(o.zuletzt_gesehen), ue !== null && ue.tage_am_markt > 90 ? 'var(--warm-dark)' : undefined)}
             {kpi('Tragbarkeit Bank', t !== null && (t.bank.quote !== null || t.ekZuTief) ? (t.ekZuTief ? 'EK zu tief' : quoteText(t.bank)) : '–', 'kalk. ' + haushalt.zins_kalk + ' % · max. ' + haushalt.tragbarkeit_max + ' %', t !== null ? stufeFarbe(t.bank.stufe) : undefined)}
             {kpi('Belastung pro Monat', t !== null && haushalt.eigenkapital !== null ? 'CHF ' + chf(t.effektiv.kosten / 12) : '–', 'Zins ' + zEff + ' % effektiv · Hypothek ' + (t !== null ? chf(t.hypothek) : '–'))}
             {kpi('Eigenkapital', t !== null && haushalt.eigenkapital !== null ? 'CHF ' + chf(t.ekEingesetzt) : '–', t !== null ? (t.belehnung * 100).toFixed(0) + ' % Belehnung · Mittelbedarf ' + chf(t.mittelbedarf) + (ek.angepasst ? ' · für dieses Objekt angepasst' : '') : 'in Einstellungen', t !== null && t.ekZuTief ? 'var(--warm)' : undefined)}
-            {kpi('Budget', b.vollstaendig ? (b.ueberschuss < 0 ? '−' : '+') + 'CHF ' + chf(Math.abs(b.ueberschuss)) + '/Mt' : '–', b.vollstaendig && b.sparquote !== null ? (b.sparquote * 100).toFixed(0) + ' % Sparquote' + (b.steuer !== null ? ' · Steuern ~' + chf(b.steuer.monat) + '/Mt' : '') : 'Nettolohn in Einstellungen', b.vollstaendig ? ueberschussFarbe(b) : undefined)}
+            {budgetKpi}
             {kpi('Pendeln ÖV', profiles.map((p) => p.kuerzel + ' ' + (pz[p.id] ? pz[p.id].minuten + "'" : '–')).join(' · '), profiles.map((p) => (pz[p.id] && pz[p.id].nach ? p.kuerzel + ' → ' + pz[p.id].nach : null)).filter((x) => x !== null).join(' · ') || 'Arbeitsort in Einstellungen')}
-            <ScoreInfo key="score" score={scoreAuto} detail={scoreDetail} className="kpi ek ek-ampel" style={{ borderColor: scoreFarbe(scoreAuto), cursor: 'help' }}>
-              <span className="xs muted">Score</span>
-              <span className="tnum ek-wert" style={{ color: scoreFarbe(scoreAuto) }}>{scoreAuto !== null && scoreAuto !== undefined ? scoreAuto + ' / 100' : '–'}</span>
-              <span className="xs muted ek-sub">{scoreDetail !== null && scoreDetail !== undefined && scoreDetail.manuell === true ? '✎ manuell gesetzt · berechnet ' + (scoreDetail.score_berechnet !== null && scoreDetail.score_berechnet !== undefined ? scoreDetail.score_berechnet : '–') + ' · Details beim Überfahren' : scoreDetail !== null && scoreDetail !== undefined && scoreDetail.faktoren.length > 0 ? 'schwach: ' + (scoreDetail.faktoren.filter((f) => f.max > 0 && f.punkte / f.max < 0.4).map((f) => f.name).join(', ') || 'nichts') + ' · Details beim Überfahren' : 'automatisch, Details beim Überfahren'}</span>
-            </ScoreInfo>
+            {scoreKpi}
             {kpi('Objektbewertung', ue !== null && ue.score_gesamt !== null ? Number(ue.score_gesamt).toFixed(1) : '–', profiles.map((p) => p.kuerzel + ' ' + (ue !== null && ue.kriterien_scores[p.id] !== undefined ? Number(ue.kriterien_scores[p.id]).toFixed(1) : '–')).join(' · ') + ' · gewichtete Kriterien')}
             {kpi('Steuerfuss', gemeinde !== null && gemeinde.steuerfuss !== null ? gemeinde.steuerfuss + ' %' : '–', gemeinde !== null ? gemeinde.name + ' ' + gemeinde.kanton + (gemeinde.steuerfuss_jahr ? ' · ' + gemeinde.steuerfuss_jahr : '') + (gemeinde.steuerfuss_kanton ? ' · gesamt ' + (Number(gemeinde.steuerfuss) + Number(gemeinde.steuerfuss_kanton) + Number(gemeinde.steuerfuss_bezirk || 0)) + ' %' : '') : o.ort)}
           </section>
-          <ScoreManuell key={'sm-' + (o.score_manuell !== undefined && o.score_manuell !== null ? o.score_manuell : 'x')} objektId={o.id} wert={o.score_manuell} grund={o.score_manuell_grund} detail={scoreDetail} userId={me !== null ? me.id : null} leser={leser} onGespeichert={load} />
+          {scoreManuell}
           </>
         );
       })()}
 
-      <div className={miete ? undefined : 'entscheid-grid'}>
+      <div className={miete ? 'two-col' : 'entscheid-grid'}>
         {miete ? null : <section className="card pad" aria-labelledby="fin-h">
           <FinanzierungKarte preis={o.preis_chf} daten={budgetDaten} speichern={budgetSpeichern} gemeinde={gemeinde} ort={o.ort} />
         </section>}
-        {miete ? null : <section className="card pad" aria-labelledby="budget-h">
+        <section className="card pad" aria-labelledby="budget-h">
           <div className="card-head"><h2 id="budget-h">Budget pro Monat</h2><span className="xs muted">Einkommen nach Pensum, Wohnkosten, Ausgaben</span></div>
-          <BudgetKarte preis={o.preis_chf} daten={budgetDaten} speichern={budgetSpeichern} gemeinde={gemeinde} />
-        </section>}
+          <BudgetKarte preis={o.preis_chf} daten={budgetDaten} speichern={budgetSpeichern} gemeinde={gemeinde} miete={miete} />
+        </section>
         <section className="card pad" aria-labelledby="krit-h">
           <div className="card-head"><h2 id="krit-h">Kriterien &amp; Bewertung</h2><span className="xs muted">1 schlecht · 5 sehr gut · gewichtet nach eurem Score-Modell</span></div>
           <KriterienGrid objektId={o.id} onChange={() => load()} />

@@ -7,14 +7,14 @@ import { StarsInput, StarsText } from './Stars';
 import { supabase } from '../lib/supabase';
 import ObjektBild from './ObjektBild';
 import { quelleDirekt } from '../lib/links';
-import { eigenkapital, tragbarkeit, quoteText, stufeFarbe } from '../lib/finanz';
+import { eigenkapital, mietTragbarkeit, tragbarkeit, quoteText, stufeFarbe } from '../lib/finanz';
 import type { BudgetPosten, Haushalt, Profile } from '../lib/types';
 import { budget, ueberschussFarbe } from '../lib/budget';
 import { gemeindeAusZeile } from '../lib/steuern';
 import { ampel, AMPEL_FARBE, AMPEL_LABEL } from '../lib/ampel';
 import Icon from './Icon';
 import AmpelInfo from './AmpelInfo';
-import { ScoreBadge } from './ScoreInfo';
+import { FUSS_MIETE, ScoreBadge } from './ScoreInfo';
 
 type Richtung = 'asc' | 'desc';
 interface Sortierung { key: string; dir: Richtung }
@@ -26,11 +26,11 @@ interface SortCtx { h: Haushalt; me: string | null; profiles: Profile[]; posten:
 function wert(r: ObjektUebersicht, key: string, ctx: SortCtx): number | string | null {
   switch (key) {
     case 'ampel': { const a = ampel(r, ctx.h, ctx.profiles, ctx.posten).stufe; return a === 'gruen' ? 3 : a === 'gelb' ? 2 : a === 'rot' ? 1 : 0; }
-    case 'budget': { const b = budget(r.preis_chf, ctx.h, ctx.profiles, ctx.posten, null, gemeindeAusZeile(r)); return b.vollstaendig ? b.ueberschuss : null; }
+    case 'budget': { const b = budget(r.preis_chf, ctx.h, ctx.profiles, ctx.posten, null, gemeindeAusZeile(r), ctx.miete); return b.vollstaendig ? b.ueberschuss : null; }
     case 'tage': return r.tage_am_markt;
     case 'score': return r.score_auto !== null && r.score_auto !== undefined ? Number(r.score_auto) : null;
     case 'bewertung': return r.score_gesamt;
-    case 'tragbar': { const t = tragbarkeit(r.preis_chf, ctx.h, null, ctx.ek); return t !== null && t.quote !== null ? (t.ekZuTief ? 9 : t.quote) : null; }
+    case 'tragbar': { if (ctx.miete) { return mietTragbarkeit(r.preis_chf, ctx.h).quote; } const t = tragbarkeit(r.preis_chf, ctx.h, null, ctx.ek); return t !== null && t.quote !== null ? (t.ekZuTief ? 9 : t.quote) : null; }
     case 'pendeln': { if (ctx.me === null) { return null; } const pz = r.pendelzeiten[ctx.me]; return pz ? pz.minuten : null; }
     case 'ort': return r.ort + ' ' + (r.adresse || '');
     case 'zimmer': return r.zimmer !== null ? Number(r.zimmer) : null;
@@ -77,9 +77,6 @@ function sortieren(rows: ObjektUebersicht[], s: Sortierung, ctx: SortCtx): Objek
     return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
   });
 }
-
-/** Spalten, die nur beim Kauf Sinn ergeben (Ampel, Tragbarkeit, Budget, Score) */
-const NUR_KAUF = ['ampel', 'tragbar', 'budget', 'score'];
 
 export default function ObjektTable({ rows, onBewertet, miete = false }: { rows: ObjektUebersicht[]; onBewertet?: () => void; miete?: boolean }) {
   const { profiles, haushalt, me, budgetPosten, leser } = useApp();
@@ -148,7 +145,7 @@ export default function ObjektTable({ rows, onBewertet, miete = false }: { rows:
   const ungelesen = (r: ObjektUebersicht): boolean => me !== null && !leser && r.mein_besuch_am === null;
   const meinePendel = (r: ObjektUebersicht) => (me !== null && r.pendelzeiten[me.id] ? r.pendelzeiten[me.id] : null);
 
-  const spaltenAlle: { key: string; label: ReactNode; titel?: string; r?: boolean; breit?: boolean; sterne?: boolean }[] = [
+  const spalten: { key: string; label: ReactNode; titel?: string; r?: boolean; breit?: boolean; sterne?: boolean }[] = [
     { key: 'ampel', label: '', titel: 'Einschätzung (Ampel)' },
     { key: 'ort', label: 'Objekt' },
     { key: 'zimmer', label: 'Zi', r: true },
@@ -157,7 +154,7 @@ export default function ObjektTable({ rows, onBewertet, miete = false }: { rows:
     { key: 'chfm2', label: miete ? 'CHF/m² J.' : 'CHF/m²', titel: miete ? 'Miete pro m² und Jahr' : undefined, r: true },
     ...(miete ? [{ key: 'bezug', label: 'Bezug', titel: 'Verfügbar ab (laut Inserat)' }] : []),
     { key: 'quelle', label: 'Quelle' },
-    { key: 'tragbar', label: 'Tragbar', titel: 'Tragbarkeit Bank (Anteil am Einkommen)', r: true },
+    { key: 'tragbar', label: 'Tragbar', titel: miete ? 'Miete im Verhältnis zum Einkommen' : 'Tragbarkeit Bank (Anteil am Einkommen)', r: true },
     { key: 'pendeln', label: 'ÖV', titel: 'Pendelzeit zu meinem Arbeitsort', r: true },
     { key: 'budget', label: 'Budget', titel: 'Budget-Überschuss pro Monat', r: true },
     { key: 'stufe', label: 'Pipeline' },
@@ -167,7 +164,6 @@ export default function ObjektTable({ rows, onBewertet, miete = false }: { rows:
     { key: 'tage', label: 'Tage', titel: 'Tage am Markt', r: true },
     { key: 'erfasst', label: 'Erfasst', breit: true },
   ];
-  const spalten = miete ? spaltenAlle.filter((s) => NUR_KAUF.indexOf(s.key) === -1) : spaltenAlle;
   const m2Wert = (r: ObjektUebersicht): number | null => (miete ? mieteProM2Jahr(r.preis_chf, r.flaeche_m2) : (r.preis_chf !== null && r.flaeche_m2 ? r.preis_chf / r.flaeche_m2 : null));
 
   const kopf = (s: { key: string; label: ReactNode; titel?: string; r?: boolean; breit?: boolean; sterne?: boolean }) => {
@@ -196,29 +192,21 @@ export default function ObjektTable({ rows, onBewertet, miete = false }: { rows:
 
   const kennzahlChips = (r: ObjektUebersicht) => {
     const pz = meinePendel(r);
-    if (miete) {
-      const m2 = m2Wert(r);
-      return (
-        <>
-          {neuFuerMich(r) ? <span className="chip accent"><Icon name="nachricht" size={13} />neu für dich</span> : null}
-          <span className={'chip ' + (r.tage_am_markt > 90 ? 'warm' : 'neutral')} title="Tage am Markt">{r.tage_am_markt} Tage</span>
-          {m2 !== null ? <span className="chip neutral" title="Miete pro m² und Jahr">CHF {chf(m2)}/m² J.</span> : null}
-          {r.verfuegbar_ab ? <span className="chip neutral" title="Verfügbar ab">Bezug {r.verfuegbar_ab}</span> : null}
-          {pz !== null ? <span className="chip neutral" title={'ÖV ab ' + (pz.von || '')}><Icon name="zug" size={13} />{pz.minuten} Min</span> : null}
-          {r.score_gesamt !== null ? <span className="chip neutral" title="Gemeinsame Objektbewertung (gewichtete Kriterien)">Bewertung {Number(r.score_gesamt).toFixed(1)}</span> : null}
-        </>
-      );
-    }
-    const t = tragbarkeit(r.preis_chf, haushalt, null, ctx.ek);
+    const m2 = miete ? m2Wert(r) : null;
+    const mt = miete ? mietTragbarkeit(r.preis_chf, haushalt) : null;
+    const t = miete ? null : tragbarkeit(r.preis_chf, haushalt, null, ctx.ek);
     return (
       <>
         {(() => { const a = ampel(r, haushalt, profiles, budgetPosten); return <AmpelInfo ampel={a} className="chip neutral" style={{ color: AMPEL_FARBE[a.stufe], fontWeight: 700 }}><span className="ampel-dot" style={{ background: AMPEL_FARBE[a.stufe] }} />{AMPEL_LABEL[a.stufe]}</AmpelInfo>; })()}
         {neuFuerMich(r) ? <span className="chip accent"><Icon name="nachricht" size={13} />neu für dich</span> : null}
         <span className={'chip ' + (r.tage_am_markt > 90 ? 'warm' : 'neutral')} title="Tage am Markt">{r.tage_am_markt} Tage</span>
+        {m2 !== null ? <span className="chip neutral" title="Miete pro m² und Jahr">CHF {chf(m2)}/m² J.</span> : null}
+        {miete && r.verfuegbar_ab ? <span className="chip neutral" title="Verfügbar ab">Bezug {r.verfuegbar_ab}</span> : null}
+        {mt !== null && mt.quote !== null ? <span className="chip neutral" style={{ color: stufeFarbe(mt.stufe), fontWeight: 700 }} title="Miete im Verhältnis zum Einkommen">Tragbarkeit {(mt.quote * 100).toFixed(0)} %</span> : null}
         {t !== null && t.quote !== null ? <span className="chip neutral" style={{ color: stufeFarbe(t.stufe), fontWeight: 700 }} title="Tragbarkeit">{t.ekZuTief ? 'EK zu tief' : 'Tragbarkeit ' + quoteText(t)}</span> : null}
         {pz !== null ? <span className="chip neutral" title={'ÖV ab ' + (pz.von || '')}><Icon name="zug" size={13} />{pz.minuten} Min</span> : null}
-        {(() => { const b = budget(r.preis_chf, haushalt, profiles, budgetPosten, null, gemeindeAusZeile(r)); return b.vollstaendig ? <span className="chip neutral" style={{ color: ueberschussFarbe(b), fontWeight: 700 }} title="Budget-Überschuss pro Monat mit Standardwerten">{b.ueberschuss < 0 ? '−' : '+'}{chf(Math.abs(b.ueberschuss))}/Mt</span> : null; })()}
-        <ScoreBadge score={r.score_auto} detail={r.score_auto_detail} className="chip neutral" style={{ gap: 6, fontWeight: 700 }} />
+        {(() => { const b = budget(r.preis_chf, haushalt, profiles, budgetPosten, null, gemeindeAusZeile(r), miete); return b.vollstaendig ? <span className="chip neutral" style={{ color: ueberschussFarbe(b), fontWeight: 700 }} title="Budget-Überschuss pro Monat mit Standardwerten">{b.ueberschuss < 0 ? '−' : '+'}{chf(Math.abs(b.ueberschuss))}/Mt</span> : null; })()}
+        <ScoreBadge score={r.score_auto} detail={r.score_auto_detail} fuss={miete ? FUSS_MIETE : undefined} className="chip neutral" style={{ gap: 6, fontWeight: 700 }} />
         {r.score_gesamt !== null ? <span className="chip neutral" title="Gemeinsame Objektbewertung (gewichtete Kriterien)">Bewertung {Number(r.score_gesamt).toFixed(1)}</span> : null}
       </>
     );
@@ -299,7 +287,7 @@ export default function ObjektTable({ rows, onBewertet, miete = false }: { rows:
               const steuer = r.steuerfuss !== null ? (r.gemeinde !== null && r.gemeinde !== r.ort ? r.gemeinde + ' · ' : '') + 'Steuerfuss ' + r.steuerfuss + ' %' : null;
               return (
                 <tr key={r.id} className={[r.stufe_phase === 9 ? 'aus' : '', ungelesen(r) ? 'ungelesen' : ''].join(' ').trim() || undefined} title={ungelesen(r) ? 'Noch nicht geöffnet' : undefined}>
-                  {miete ? null : <td className="ampel-zelle">{(() => { const a = ampel(r, haushalt, profiles, budgetPosten); return <AmpelInfo ampel={a} className="ampel-trigger"><span className="ampel-dot" style={{ background: AMPEL_FARBE[a.stufe], marginRight: 0 }} /></AmpelInfo>; })()}</td>}
+                  <td className="ampel-zelle">{(() => { const a = ampel(r, haushalt, profiles, budgetPosten); return <AmpelInfo ampel={a} className="ampel-trigger"><span className="ampel-dot" style={{ background: AMPEL_FARBE[a.stufe], marginRight: 0 }} /></AmpelInfo>; })()}</td>
                   <td className="objekt-zelle">
                     <Link to={'/inserate/' + r.id} className="obj" style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
                       <ObjektBild o={r} className="thumb" />
@@ -321,9 +309,9 @@ export default function ObjektTable({ rows, onBewertet, miete = false }: { rows:
                   <td className="r" style={{ color: 'var(--ink-2)' }}>{(() => { const v = m2Wert(r); return v !== null ? chf(v) : '–'; })()}</td>
                   {miete ? <td className="small">{r.verfuegbar_ab ? r.verfuegbar_ab : <span className="muted">–</span>}</td> : null}
                   <td><div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>{quellenChips(r)}</div></td>
-                  {miete ? null : <td className="r tnum">{(() => { const t = tragbarkeit(r.preis_chf, haushalt, null, ctx.ek); if (t === null || (t.quote === null && !t.ekZuTief)) { return <span className="muted">–</span>; } return <span style={{ color: stufeFarbe(t.stufe), fontWeight: 600 }} title={'Kosten/Jahr CHF ' + chf(t.kosten) + (t.ekZuTief ? ' · Belehnung ' + (t.belehnung * 100).toFixed(0) + ' %' : '')}>{t.ekZuTief ? 'EK' : quoteText(t)}</span>; })()}</td>}
+                  <td className="r tnum">{(() => { if (miete) { const m = mietTragbarkeit(r.preis_chf, haushalt); return m.quote === null ? <span className="muted">–</span> : <span style={{ color: stufeFarbe(m.stufe), fontWeight: 600 }}>{(m.quote * 100).toFixed(0)} %</span>; } const t = tragbarkeit(r.preis_chf, haushalt, null, ctx.ek); if (t === null || (t.quote === null && !t.ekZuTief)) { return <span className="muted">–</span>; } return <span style={{ color: stufeFarbe(t.stufe), fontWeight: 600 }} title={'Kosten/Jahr CHF ' + chf(t.kosten) + (t.ekZuTief ? ' · Belehnung ' + (t.belehnung * 100).toFixed(0) + ' %' : '')}>{t.ekZuTief ? 'EK' : quoteText(t)}</span>; })()}</td>
                   <td className="r tnum">{(() => { const pz = meinePendel(r); return pz !== null ? <span title={'ab ' + (pz.von || '') + ' nach ' + (pz.nach || '')}>{pz.minuten}'</span> : <span className="muted">–</span>; })()}</td>
-                  {miete ? null : <td className="r tnum">{(() => { const b = budget(r.preis_chf, haushalt, profiles, budgetPosten, null, gemeindeAusZeile(r)); return b.vollstaendig ? <span style={{ color: ueberschussFarbe(b), fontWeight: 600 }} title={'Einkommen ' + chf(b.einkommen) + ' − Wohnen ' + chf(b.wohnen.total) + ' − Ausgaben ' + chf(b.ausgabenTotal)}>{b.ueberschuss < 0 ? '−' : ''}{chf(Math.abs(b.ueberschuss))}</span> : <span className="muted">–</span>; })()}</td>}
+                  <td className="r tnum">{(() => { const b = budget(r.preis_chf, haushalt, profiles, budgetPosten, null, gemeindeAusZeile(r), miete); return b.vollstaendig ? <span style={{ color: ueberschussFarbe(b), fontWeight: 600 }} title={'Einkommen ' + chf(b.einkommen) + ' − Wohnen ' + chf(b.wohnen.total) + ' − Ausgaben ' + chf(b.ausgabenTotal)}>{b.ueberschuss < 0 ? '−' : ''}{chf(Math.abs(b.ueberschuss))}</span> : <span className="muted">–</span>; })()}</td>
                   <td>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 130 }}>
                       <span className="small" style={{ fontWeight: 500 }}>{r.stufe_name}{neuFuerMich(r) ? <span className="chip accent" style={{ marginLeft: 6 }}><Icon name="nachricht" size={13} />neu</span> : null}</span>
@@ -332,7 +320,7 @@ export default function ObjektTable({ rows, onBewertet, miete = false }: { rows:
                       </div>
                     </div>
                   </td>
-                  {miete ? null : <td className="r tnum"><ScoreBadge score={r.score_auto} detail={r.score_auto_detail} className="score-trigger" /></td>}
+                  <td className="r tnum"><ScoreBadge score={r.score_auto} detail={r.score_auto_detail} className="score-trigger" fuss={miete ? FUSS_MIETE : undefined} /></td>
                   <td className="r tnum">{r.score_gesamt !== null ? <span style={{ fontWeight: 600 }} title={'Gemeinsame Objektbewertung · ' + profiles.map((p) => p.kuerzel + ' ' + (r.kriterien_scores[p.id] !== undefined ? Number(r.kriterien_scores[p.id]).toFixed(1) : '–')).join(' · ')}>{Number(r.score_gesamt).toFixed(1)}</span> : <span className="muted">–</span>}</td>
                   {profiles.map((p) => <td key={p.id} className="sterne-zelle">{sterneZelle(r, p)}</td>)}
                   <td className={'r tnum' + (r.tage_am_markt > 90 ? '' : ' muted')} style={r.tage_am_markt > 90 ? { color: 'var(--warm-dark)', fontWeight: 600 } : undefined}>{r.tage_am_markt}</td>

@@ -27,7 +27,7 @@ export default function Inserate({ angebot = 'kauf' }: { angebot?: Angebot }) {
       <div className="page-head">
         <div>
           <h1>{miete ? 'Mietobjekte' : 'Inserate'}</h1>
-          <p className="sub">{miete ? 'Gleiche Kriterien wie beim Kauf, Miete bis CHF 3\'500 pro Monat' : 'Alle erfassten Objekte, inklusive ausgeschiedene'}</p>
+          <p className="sub">{miete ? 'Ab 4.5 Zimmer, ab 110 m², Bruttomiete bis CHF 4\'000 pro Monat' : 'Alle erfassten Objekte, inklusive ausgeschiedene'}</p>
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
           <nav className="seg angebot-seg" aria-label="Kauf oder Miete">
@@ -38,7 +38,7 @@ export default function Inserate({ angebot = 'kauf' }: { angebot?: Angebot }) {
         </div>
       </div>
       <section className="card liste-voll">
-        <FilterBar objekte={objekte} wert={filter} onChange={setFilter} treffer={rows.length} ohne={miete ? ['ampel', 'tragbar', 'score'] : undefined} miete={miete} />
+        <FilterBar objekte={objekte} wert={filter} onChange={setFilter} treffer={rows.length} miete={miete} />
         {loading ? <Laden /> : objekte.length === 0 && miete ? <div className="empty">Noch keine Mietobjekte erfasst. Der tägliche Lauf sucht sie ab jetzt mit und trägt sie hier ein.</div> : <ObjektTable rows={rows} onBewertet={reload} miete={miete} />}
       </section>
       {showForm ? <ObjektForm angebot={angebot} onClose={() => setShowForm(false)} onSaved={(id) => { setShowForm(false); reload(); nav('/inserate/' + id); }} /> : null}

@@ -150,3 +150,17 @@ Alle Verbesserungsvorschläge, die Budgetrechnung und der «Entscheid auf einen 
 - Letzter Abschnitt in `src/index.css` («Liquid Glass»): Glas nur für die Bedienebene (Kopfzeile, Tab-Leiste, Umschalter, Popover, Dialoge), Inhalte deckend. Werte über `--glas*`
 - Gleitende Marke in der Handy-Leiste: `TABS`/`tabIndex` in `Layout.tsx`; bei neuen Reitern dort und die Breite `/ 7` in `.tab-marke` anpassen
 - `.card` ohne `backdrop-filter` lassen (sonst wird das fixierte Ortschaften-Panel eingesperrt). Deckende Variante bei `prefers-reduced-transparency`. Service-Worker-Cache `rssearch-v4`
+
+## Stand 31.12.2026: Seite "Projekte" mit Stufen, Kauf und Miete
+- Route `/projekte` (Navigation und Handy-Tab), `/radar` heisst neu "Baugesuche" (Tabs Baugesuche, Domains, Gemeinden). Beides ist `Radar.tsx` mit Prop `bereich`. Alte Links `/radar?projekt=...` und `/radar?filter=kontakt` leiten auf `/projekte` um
+- Stufen in `src/lib/projektstufe.ts`, abgeleitet, keine DB-Änderung: Baugesuch (nur Amtsblatt), Angekündigt (Website, Vermarkter, Vormerkung oder Inserat, kein Preis), Preise bekannt (Preis da, Phase noch nicht verkauf), In Vermarktung (Phase verkauf bzw. [MIETE:vermietung]), Abgeschlossen (ausverkauft, [MIETE:vermietet])
+- Stand des Baugesuchs separat als Chip und Filter: Auflage läuft, Bewilligung offen, bewilligt, im Bau, fertig (GWR vor Auflagefrist)
+- Kauf/Miete: `angebotArt()`; "offen" erscheint in beiden Filtern. Mietprojekte: phase `miete`, Stand als Markierung vorne in `notiz`, in der App per Auswahl änderbar (schreibt `neubau_ereignisse`). preis_ab ist dort die Bruttomiete pro Monat, Budget CHF 4'000
+
+## Stand 31.12.2026: Miete gleich wie Kauf (Migration `20261231_miete_gleich_kauf.sql`, `radar-gwr` v3)
+- Mietprojekte: `miet_stand(notiz)`, `neubau_vor_start(phase, notiz)`. Score "Passt zu uns", "Kontakt sinnvoll", Erinnerungen, Prognose und Prüfrhythmus, GWR-Abgleich und Karte gelten auch für phase `miete`
+- Baugesuche: Trigger `baugesuche_miete` hebt Mietwohnungsbau (mfh, ueberbauung, reihen) von irrelevant auf fokus, damit auch der Push kommt. Ausgenommen: Alters-, Sozial-, Not- und Studentenwohnungen und von Hand Ausgeblendetes
+- Mietinserate: `objekt_score_miete()` (Miete 30, Miete pro m² 14, Fläche 15, Zimmer 12, Typ 4, Baujahr 8, Steuern 7, Pendeln 10; über CHF 4'000 höchstens 45). Einschätzung, Tragbarkeit (Miete zu Bruttoeinkommen), Budget und manueller Score auch bei Miete (`mietTragbarkeit()`, `budget(..., miete)`)
+- Übersicht, Karte und Pipeline zeigen Kauf und Miete mit Umschalter (`AngebotSchalter.tsx`, `useObjekte('alle')`)
+- Scheduled Task Neubau-Frühwarnung: Prompt Kauf und Miete seit 31.12. aktiv
+- Nur Kauf bleibt die Karte Finanzierung (Hypothek, Eigenkapital). Offen: iOS-App zeigt weiterhin die alten Phasen, der Lauf um 10:00 nutzt noch die alten Mietgrenzen

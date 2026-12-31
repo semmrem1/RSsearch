@@ -12,7 +12,7 @@ export interface Budget {
   unterhaltPct: number;
   ek: Eigenkapital;
   hypothek: number;
-  wohnen: { zins: number; nebenkosten: number; amortisation: number; total: number };
+  wohnen: { zins: number; nebenkosten: number; amortisation: number; miete: number; total: number };
   ausgaben: BudgetZeile[];
   ausgabenTotal: number;
   ueberschuss: number;
@@ -34,7 +34,7 @@ export function steuerFuerBudget(gemeinde: GemeindeSteuer | null | undefined, h:
  * minus Ausgaben. Überschreibungen pro Objekt aus objekt_budget.daten. Der Posten mit «Steuer» im Namen nimmt
  * die Schätzung für die Gemeinde, solange er nicht pro Objekt überschrieben ist.
  */
-export function budget(preis: number | null, h: Haushalt, profiles: Profile[], posten: BudgetPosten[], o?: ObjektBudgetDaten | null, gemeinde?: GemeindeSteuer | null): Budget {
+export function budget(preis: number | null, h: Haushalt, profiles: Profile[], posten: BudgetPosten[], o?: ObjektBudgetDaten | null, gemeinde?: GemeindeSteuer | null, miete = false): Budget {
   const ov = o !== undefined && o !== null ? o : {};
   const personen: BudgetPerson[] = profiles.map((p) => {
     const nettolohn100 = p.nettolohn_100_monat !== null && p.nettolohn_100_monat !== undefined ? Number(p.nettolohn_100_monat) : 0;
@@ -47,13 +47,15 @@ export function budget(preis: number | null, h: Haushalt, profiles: Profile[], p
 
   const zinsEffektiv = ov.zins_effektiv !== undefined ? Number(ov.zins_effektiv) : Number(h.zins_effektiv);
   const ek = eigenkapital(h, profiles, o);
-  const p = preis !== null ? preis : 0;
+  // Mietobjekt: die Wohnkosten sind die Bruttomiete, Hypothek, Unterhalt und Amortisation entfallen
+  const p = preis !== null && !miete ? preis : 0;
   const hypothek = Math.max(0, p - ek.total);
   const zins = runden(hypothek * zinsEffektiv / 100 / 12);
   const unterhaltPct = unterhaltEffektivPct(h, o);
   const nebenkosten = runden(p * unterhaltPct / 100 / 12);
   const amortisation = runden(amortisationJahr(p, hypothek, h.amortisation_jahre) / 12);
-  const wohnen = { zins, nebenkosten, amortisation, total: zins + nebenkosten + amortisation };
+  const mietzins = miete && preis !== null ? runden(preis) : 0;
+  const wohnen = { zins, nebenkosten, amortisation, miete: mietzins, total: zins + nebenkosten + amortisation + mietzins };
 
   const steuer = einkommen > 0 ? steuerFuerBudget(gemeinde, h, personen, weitereEinkuenfte) : null;
   const ausgaben: BudgetZeile[] = posten.slice().sort((a, b) => a.sort - b.sort).map((x) => {

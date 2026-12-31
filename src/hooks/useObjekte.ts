@@ -32,11 +32,11 @@ function cacheLesen(): { daten: ObjektUebersicht[]; stand: string } | null {
   } catch { return null; }
 }
 
-/**
- * Lädt alle Objekte und gibt jene des gewünschten Angebots zurück (Standard: Kauf).
- * Mietobjekte erscheinen nur auf der Seite "Miete"; Übersicht, Pipeline, Karte und Inserate bleiben beim Kauf.
- */
-export function useObjekte(angebot: Angebot = 'kauf') {
+/** Was eine Seite zeigt: nur Kauf, nur Miete oder beides */
+export type AngebotWahl = Angebot | 'alle';
+
+/** Lädt alle Objekte und gibt jene des gewünschten Angebots zurück. Kauf und Miete sind gleichwertig (Entscheid Remo 31.12.2026). */
+export function useObjekte(angebot: AngebotWahl = 'kauf') {
   const { leser } = useApp();
   const [alle, setObjekte] = useState<ObjektUebersicht[]>(() => { const c = cacheLesen(); return c !== null ? c.daten : []; });
   const [loading, setLoading] = useState(() => cacheLesen() === null);
@@ -107,7 +107,7 @@ export function useObjekte(angebot: Angebot = 'kauf') {
     });
   }, [loading, alle, reload]);
 
-  const objekte = useMemo(() => alle.filter((o) => (o.angebot === 'miete' ? 'miete' : 'kauf') === angebot), [alle, angebot]);
+  const objekte = useMemo(() => (angebot === 'alle' ? alle : alle.filter((o) => (o.angebot === 'miete' ? 'miete' : 'kauf') === angebot)), [alle, angebot]);
 
   return { objekte, loading, error, reload, geoOffen, offlineStand };
 }

@@ -2,15 +2,17 @@ import { useState, type DragEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useApp } from '../state/AppContext';
-import { useObjekte } from '../hooks/useObjekte';
-import { chf, relative } from '../lib/format';
+import { useObjekte, type AngebotWahl } from '../hooks/useObjekte';
+import AngebotSchalter from '../components/AngebotSchalter';
+import { chf, istMiete, relative } from '../lib/format';
 import { StarsText } from '../components/Stars';
 import ObjektBild from '../components/ObjektBild';
 import type { ObjektUebersicht, Stufe } from '../lib/types';
 
 export default function Pipeline() {
   const { stufen, profiles, leser } = useApp();
-  const { objekte, reload } = useObjekte();
+  const [angebot, setAngebot] = useState<AngebotWahl>('alle');
+  const { objekte, reload } = useObjekte(angebot);
   const [hideEmpty, setHideEmpty] = useState(false);
   const [onlyFav, setOnlyFav] = useState(false);
   const [over, setOver] = useState<string | null>(null);
@@ -52,6 +54,7 @@ export default function Pipeline() {
           <p className="sub">{leser ? 'Ein gemeinsamer Prozess pro Objekt' : 'Ein gemeinsamer Prozess pro Objekt · Karten per Drag & Drop verschieben oder über das Menü in der Karte'}</p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <AngebotSchalter wert={angebot} onChange={setAngebot} />
           <button type="button" className="btn md" aria-pressed={hideEmpty} onClick={() => setHideEmpty(!hideEmpty)} style={hideEmpty ? { background: 'var(--accent-soft)', borderColor: 'var(--accent)' } : undefined}>Leere Stufen ausblenden</button>
           <button type="button" className="btn md" aria-pressed={onlyFav} onClick={() => setOnlyFav(!onlyFav)} style={onlyFav ? { background: 'var(--accent-soft)', borderColor: 'var(--accent)' } : undefined}>Nur Favoriten</button>
         </div>
@@ -87,7 +90,7 @@ export default function Pipeline() {
                       </div>
                       {cards.length === 0 ? <div className="stage-empty">leer</div> : null}
                       {cards.map((o) => {
-                        const facts = [o.zimmer !== null ? o.zimmer + ' Zi' : null, o.flaeche_m2 !== null ? o.flaeche_m2 + ' m²' : null, chf(o.preis_chf)].filter((x) => x !== null).join(' · ');
+                        const facts = [o.zimmer !== null ? o.zimmer + ' Zi' : null, o.flaeche_m2 !== null ? o.flaeche_m2 + ' m²' : null, (istMiete(o) ? 'Miete ' : '') + chf(o.preis_chf) + (istMiete(o) && o.preis_chf !== null ? '/Mt' : '')].filter((x) => x !== null).join(' · ');
                         const next = o.notizen;
                         return (
                           <div
@@ -132,7 +135,7 @@ export default function Pipeline() {
 
       <section className="card pad" aria-labelledby="def-h">
         <h2 id="def-h">Stufen-Definition</h2>
-        <p className="muted small" style={{ marginTop: 4 }}>Abgeleitet vom Schweizer Kaufablauf: verbindlich wird der Kauf erst mit der öffentlichen Beurkundung, Eigentum geht erst mit dem Grundbucheintrag über.</p>
+        <p className="muted small" style={{ marginTop: 4 }}>Abgeleitet vom Schweizer Kaufablauf: verbindlich wird der Kauf erst mit der öffentlichen Beurkundung, Eigentum geht erst mit dem Grundbucheintrag über. Mietobjekte laufen durch dieselben Stufen bis zur Zusage, Finanzierung und Beurkundung entfallen.</p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 20, marginTop: 16 }}>
           {phases.filter(([p]) => p !== 9).map(([phase, phaseName], idx) => (
             <div key={phase} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

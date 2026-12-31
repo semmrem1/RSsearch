@@ -1,6 +1,6 @@
 import { budget } from './budget';
-import { eigenkapital, tragbarkeit, unterhaltEffektivPct } from './finanz';
-import { chf } from './format';
+import { eigenkapital, MIETE_GUT, MIETE_MAX, mietTragbarkeit, tragbarkeit, unterhaltEffektivPct } from './finanz';
+import { chf, istMiete } from './format';
 import { gemeindeAusZeile } from './steuern';
 import type { BudgetPosten, Haushalt, ObjektBudgetDaten, ObjektUebersicht, Profile } from './types';
 
@@ -33,15 +33,27 @@ export function ampel(o: ObjektUebersicht, h: Haushalt, profiles: Profile[], pos
   const kuerzel = (id: string) => { const pr = profiles.find((x) => x.id === id); return pr ? pr.kuerzel : '?'; };
 
   // 1. Markt
-  if (o.markt_status === 'verkauft') { p.push({ name: 'Markt', stufe: 'rot', text: 'verkauft' }); }
+  if (o.markt_status === 'verkauft') { p.push({ name: 'Markt', stufe: 'rot', text: istMiete(o) ? 'vermietet' : 'verkauft' }); }
   else if (o.markt_status === 'offline') { p.push({ name: 'Markt', stufe: 'rot', text: 'offline genommen' + (o.offline_seit ? ' seit ' + o.offline_seit.slice(8, 10) + '.' + o.offline_seit.slice(5, 7) + '.' : '') }); }
   else if (o.markt_status === 'reserviert') { p.push({ name: 'Markt', stufe: 'gelb', text: 'beim Makler reserviert' }); }
   else { p.push({ name: 'Markt', stufe: 'ok', text: 'aktiv, ' + o.tage_am_markt + ' Tage am Markt' }); }
 
+  // Miete statt Eigenkapital und Bank-Tragbarkeit: Mietgrenze und Anteil am Einkommen
+  const miete = istMiete(o);
+  if (miete) {
+    const m = o.preis_chf;
+    if (m === null) { p.push({ name: 'Miete', stufe: 'offen', text: 'keine Miete bekannt' }); }
+    else { p.push({ name: 'Miete', stufe: m > MIETE_MAX ? 'rot' : m > MIETE_GUT ? 'gelb' : 'ok', text: 'CHF ' + chf(m) + ' pro Monat, Grenze CHF ' + chf(MIETE_MAX) }); }
+    const mt = mietTragbarkeit(m, h);
+    if (mt.quote === null) { p.push({ name: 'Tragbarkeit', stufe: 'offen', text: m === null ? 'keine Miete bekannt' : 'Einkommen in den Einstellungen fehlt' }); }
+    else { p.push({ name: 'Tragbarkeit', stufe: mt.stufe === 'nein' ? 'rot' : mt.stufe === 'knapp' ? 'gelb' : 'ok', text: 'Miete ist ' + pctText(mt.quote) + ' vom Einkommen (max. ' + h.tragbarkeit_max + ' %)' }); }
+  }
+
   // 2. Eigenkapital und 3. Tragbarkeit (Bank-Sicht, kalkulatorischer Zins)
   const ek = eigenkapital(h, profiles, daten);
   const t = tragbarkeit(o.preis_chf, h, daten !== undefined && daten !== null && daten.zins_effektiv !== undefined ? daten.zins_effektiv : null, ek.total, unterhaltEffektivPct(h, daten));
-  if (t === null) {
+  if (miete) { /* oben geprüft */ }
+  else if (t === null) {
     p.push({ name: 'Eigenkapital', stufe: 'offen', text: 'kein Preis bekannt' });
     p.push({ name: 'Tragbarkeit', stufe: 'offen', text: 'kein Preis bekannt' });
   } else {
@@ -59,14 +71,15 @@ export function ampel(o: ObjektUebersicht, h: Haushalt, profiles: Profile[], pos
   }
 
   // 4. Budget (effektiver Zins, Pensen, Ausgaben; mit Überschreibungen pro Objekt, falls übergeben)
-  const b = budget(o.preis_chf, h, profiles, posten, daten, gemeindeAusZeile(o));
+  const b = budget(o.preis_chf, h, profiles, posten, daten, gemeindeAusZeile(o), miete);
+  const zinsText = miete ? '' : ' bei ' + b.zinsEffektiv + ' % effektivem Zins';
   if (o.preis_chf === null) { p.push({ name: 'Budget', stufe: 'offen', text: 'kein Preis bekannt' }); }
   else if (!b.vollstaendig) { p.push({ name: 'Budget', stufe: 'offen', text: 'Nettolöhne und Pensen in den Einstellungen fehlen' }); }
   else {
     const sq = b.sparquote !== null ? ', Sparquote ' + pctText(b.sparquote) : '';
-    if (b.ueberschuss < 0) { p.push({ name: 'Budget', stufe: 'rot', text: 'Fehlbetrag CHF ' + chf(Math.abs(b.ueberschuss)) + '/Mt bei ' + b.zinsEffektiv + ' % effektivem Zins' }); }
+    if (b.ueberschuss < 0) { p.push({ name: 'Budget', stufe: 'rot', text: 'Fehlbetrag CHF ' + chf(Math.abs(b.ueberschuss)) + '/Mt' + zinsText }); }
     else if (b.sparquote !== null && b.sparquote < 0.1) { p.push({ name: 'Budget', stufe: 'gelb', text: 'Überschuss CHF ' + chf(b.ueberschuss) + '/Mt' + sq + ' (unter 10 %)' }); }
-    else { p.push({ name: 'Budget', stufe: 'ok', text: 'Überschuss CHF ' + chf(b.ueberschuss) + '/Mt' + sq + ' bei ' + b.zinsEffektiv + ' % effektivem Zins' + (b.steuer !== null ? ', Steuern geschätzt CHF ' + chf(b.steuer.monat) + '/Mt' : '') }); }
+    else { p.push({ name: 'Budget', stufe: 'ok', text: 'Überschuss CHF ' + chf(b.ueberschuss) + '/Mt' + sq + zinsText + (b.steuer !== null ? ', Steuern geschätzt CHF ' + chf(b.steuer.monat) + '/Mt' : '') }); }
   }
 
   // 5. Automatischer Score (0 bis 100, objektive Faktoren, in der DB gerechnet)

@@ -44,14 +44,14 @@ function Betrag({ wert, onChange, breit, aria }: { wert: number; onChange: (v: n
 }
 
 /** Monatsbudget pro Objekt: Standardwerte aus den Einstellungen, Überschreibungen in objekt_budget. */
-export default function BudgetKarte({ preis, daten, speichern, gemeinde }: { preis: number | null; daten: ObjektBudgetDaten | null; speichern: (d: ObjektBudgetDaten) => void; gemeinde: Gemeinde | null }) {
+export default function BudgetKarte({ preis, daten, speichern, gemeinde, miete = false }: { miete?: boolean; preis: number | null; daten: ObjektBudgetDaten | null; speichern: (d: ObjektBudgetDaten) => void; gemeinde: Gemeinde | null }) {
   const { haushalt, profiles, budgetPosten, leser } = useApp();
   const [extraName, setExtraName] = useState('');
   const [extraBetrag, setExtraBetrag] = useState('');
 
   if (daten === null) { return <div className="small muted">Lade Budget …</div>; }
   const gs = gemeinde !== null ? { name: gemeinde.name, kanton: gemeinde.kanton, steuerfuss: gemeinde.steuerfuss, steuerfuss_kanton: gemeinde.steuerfuss_kanton !== undefined ? gemeinde.steuerfuss_kanton : null, steuerfuss_bezirk: gemeinde.steuerfuss_bezirk !== undefined ? gemeinde.steuerfuss_bezirk : null } : null;
-  const b = budget(preis, haushalt, profiles, budgetPosten, daten, gs);
+  const b = budget(preis, haushalt, profiles, budgetPosten, daten, gs, miete);
   const ov = daten;
   const istStandard = Object.keys(ov).length === 0;
   const steuerText = gemeinde !== null && gemeinde.steuerfuss !== null ? 'Steuerfuss ' + gemeinde.name + ' ' + gemeinde.steuerfuss + ' %' + (gemeinde.steuerfuss_jahr ? ' (' + gemeinde.steuerfuss_jahr + ')' : '') : null;
@@ -115,9 +115,13 @@ export default function BudgetKarte({ preis, daten, speichern, gemeinde }: { pre
 
       <div className="budget-block">
         <div className="budget-kopf"><span>Wohnkosten dieses Objekts</span><span className="tnum">− CHF {chf(b.wohnen.total)}</span></div>
-        <div className="budget-zeile"><span>Hypozins {b.zinsEffektiv} % effektiv <span className="xs muted">auf CHF {chf(b.hypothek)} (Eigenkapital {chf(b.ek.total)}){leser ? '' : ' · Zins und Eigenkapital bei «Finanzierung» anpassbar'}</span></span><span /><span className="tnum">{chf(b.wohnen.zins)}</span></div>
-        <div className="budget-zeile"><span>Nebenkosten, Unterhalt <span className="xs muted">{b.unterhaltPct} % vom Preis (effektiv)</span></span><span /><span className="tnum">{chf(b.wohnen.nebenkosten)}</span></div>
-        <div className="budget-zeile"><span>Amortisation 2. Hypothek <span className="xs muted">auf 2/3 Belehnung in {haushalt.amortisation_jahre} Jahren</span></span><span /><span className="tnum">{chf(b.wohnen.amortisation)}</span></div>
+        {miete ? <div className="budget-zeile"><span>Bruttomiete <span className="xs muted">inkl. Nebenkosten</span></span><span /><span className="tnum">{chf(b.wohnen.miete)}</span></div> : (
+          <>
+            <div className="budget-zeile"><span>Hypozins {b.zinsEffektiv} % effektiv <span className="xs muted">auf CHF {chf(b.hypothek)} (Eigenkapital {chf(b.ek.total)}){leser ? '' : ' · Zins und Eigenkapital bei «Finanzierung» anpassbar'}</span></span><span /><span className="tnum">{chf(b.wohnen.zins)}</span></div>
+            <div className="budget-zeile"><span>Nebenkosten, Unterhalt <span className="xs muted">{b.unterhaltPct} % vom Preis (effektiv)</span></span><span /><span className="tnum">{chf(b.wohnen.nebenkosten)}</span></div>
+            <div className="budget-zeile"><span>Amortisation 2. Hypothek <span className="xs muted">auf 2/3 Belehnung in {haushalt.amortisation_jahre} Jahren</span></span><span /><span className="tnum">{chf(b.wohnen.amortisation)}</span></div>
+          </>
+        )}
       </div>
 
       <div className="budget-block">
